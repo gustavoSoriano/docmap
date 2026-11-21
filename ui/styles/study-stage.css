@@ -1,0 +1,398 @@
+/* ════════════════════════════════════════════════════════════════
+   Estudo — o palco: só a seção escolhida, um passo por vez.
+   Pensado para quem tem pouca paciência para ler: frases curtas em linhas
+   próprias, texto grande, uma ação principal (âmbar) por passo.
+   ════════════════════════════════════════════════════════════════ */
+
+#study-stage {
+  --read-size: 18px;
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 30px 44px 80px;
+}
+#study-stage[data-size='large'] {
+  --read-size: 21px;
+}
+
+/* ── Onde estou: seção e passo ── */
+.st-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 26px;
+}
+.st-where {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-3);
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+}
+.st-steps {
+  list-style: none;
+  margin: 0;
+  padding: 3px;
+  display: flex;
+  gap: 2px;
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+.st-steps li {
+  height: 26px;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 7px;
+  color: var(--text-3);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  transition: background var(--dur), color var(--dur);
+}
+.st-steps li.done {
+  color: var(--text-2);
+}
+.st-steps li.now {
+  background: var(--info-dim);
+  color: var(--info);
+}
+
+.st-title {
+  margin: 0 0 22px;
+  font-size: var(--fs-2xl);
+  font-weight: 650;
+  font-stretch: var(--stretch-display);
+  letter-spacing: -.02em;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+.st-reinforce {
+  max-width: 36em;
+  margin: -6px 0 22px;
+  padding: 10px 14px;
+  border-left: 3px solid var(--info-line);
+  border-radius: 0 var(--r-md) var(--r-md) 0;
+  background: var(--info-dim);
+  color: var(--text-2);
+  font-size: var(--fs-md);
+  line-height: 1.55;
+}
+.st-reinforce b {
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* ── Leitura: uma frase por linha, espaço de sobra ── */
+.st-read {
+  margin-top: 2px;
+}
+.st-line,
+.st-lead {
+  max-width: 36em;
+  font-size: var(--read-size);
+  line-height: 1.8;
+  letter-spacing: .012em;
+  word-spacing: .05em;
+  color: var(--text);
+}
+.st-line {
+  margin: 0 0 18px;
+  padding-left: 14px;
+  border-left: 2px solid transparent;
+  transition: border-color var(--dur);
+}
+/* régua de leitura: a frase sob o mouse ganha uma barra */
+.st-read .st-line:hover {
+  border-left-color: var(--info-line);
+}
+.st-lead {
+  margin: 0 0 8px;
+  font-size: calc(var(--read-size) + 2px);
+  line-height: 1.7;
+}
+.st-hit {
+  padding: 0 2px;
+  border-radius: 3px;
+  background: var(--info-dim);
+  color: inherit;
+  box-shadow: inset 0 -2px 0 var(--info-line);
+}
+.st-code-inline {
+  padding: 1px 6px;
+  border: 1px solid var(--border-mid);
+  border-radius: var(--r-xs);
+  background: var(--surface-3);
+  font-family: var(--font-mono);
+  font-size: .86em;
+  letter-spacing: 0;
+}
+pre.st-code {
+  max-width: 40em;
+  margin: 0 0 20px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: var(--fs-md);
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-x: auto;
+}
+
+.st-sub {
+  margin: 0 0 8px;
+  color: var(--text-3);
+  font-size: var(--fs-sm);
+}
+.st-sub.st-gap {
+  margin-top: 22px;
+}
+.st-meta {
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+/* ── Pergunta ── */
+.st-ask {
+  max-width: 36em;
+  margin-top: 26px;
+}
+.field.st-q {
+  width: 100%;
+  height: 54px;
+  padding: 0 18px;
+  border-radius: var(--r-md);
+  font-size: var(--fs-xl);
+}
+.st-starters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.st-starter {
+  height: 32px;
+  padding: 0 14px;
+  border: 1px solid var(--border-mid);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  color: var(--text-2);
+  font: inherit;
+  font-size: var(--fs-md);
+  font-weight: 560;
+  cursor: pointer;
+  transition: background var(--dur), border-color var(--dur), color var(--dur);
+}
+.st-starter:hover {
+  background: var(--info-dim);
+  border-color: var(--info-line);
+  color: var(--text);
+}
+.st-qbar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  max-width: 36em;
+  margin: 0 0 24px;
+  padding: 11px 16px;
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  border: 1px solid var(--info-line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+}
+.st-qbar span {
+  flex-shrink: 0;
+  color: var(--text-3);
+  font-size: var(--fs-sm);
+}
+.st-qbar b {
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  line-height: 1.4;
+}
+.st-qbar em {
+  color: var(--text-3);
+  font-style: normal;
+  font-size: var(--fs-md);
+}
+.st-qbar .ghost-btn {
+  margin-left: auto;
+  flex-shrink: 0;
+  align-self: center;
+}
+.st-qbar.editing {
+  align-items: center;
+  gap: 8px;
+}
+.st-qbar.editing .st-qedit {
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+}
+.st-qbar.editing .ghost-btn {
+  margin-left: 0;
+}
+
+/* ── Explicar ── */
+.st-note {
+  max-width: 36em;
+  margin: 0 0 12px;
+  color: var(--text-2);
+  font-size: var(--fs-lg);
+}
+.st-area {
+  display: block;
+  width: 100%;
+  max-width: 36em;
+  min-height: 200px;
+  padding: 16px 18px;
+  resize: vertical;
+  border: 1px solid var(--border-mid);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-xl);
+  line-height: 1.7;
+  outline: none;
+  transition: border-color var(--dur), box-shadow var(--dur);
+}
+.st-area::placeholder {
+  color: var(--text-3);
+}
+.st-area:focus {
+  border-color: var(--info-line);
+  box-shadow: 0 0 0 3px var(--info-dim);
+}
+.st-peek {
+  display: none;
+  max-width: 38em;
+  margin-top: 20px;
+  padding: 16px 18px 2px;
+  border: 1px dashed var(--border-hi);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+}
+#study-stage.peeking .st-peek {
+  display: block;
+}
+.st-peek-label {
+  margin-bottom: 10px;
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+}
+
+/* ── Conferir ── */
+.st-score {
+  margin-bottom: 20px;
+}
+.st-score .status {
+  font-size: var(--fs-lg);
+  font-weight: 650;
+  color: var(--text);
+}
+.st-score .status::before {
+  width: 10px;
+  height: 10px;
+}
+.st-recital {
+  max-width: 38em;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  color: var(--text-2);
+  font-size: var(--fs-lg);
+  line-height: 1.7;
+  white-space: pre-wrap;
+}
+.st-keys {
+  max-width: 38em;
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--surface-2);
+  overflow: hidden;
+}
+.st-key {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 14px 18px;
+  border-top: 1px solid var(--border);
+  font-size: var(--fs-xl);
+  line-height: 1.5;
+  cursor: pointer;
+  transition: background var(--dur);
+}
+.st-key:first-child {
+  border-top: 0;
+}
+.st-key:hover {
+  background: var(--surface-3);
+}
+.st-key input {
+  width: 20px;
+  height: 20px;
+  margin-top: 3px;
+  flex-shrink: 0;
+  accent-color: var(--accent);
+}
+.st-traces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 14px;
+}
+.st-details {
+  max-width: 38em;
+  margin-top: 26px;
+}
+.st-details summary {
+  margin-bottom: 14px;
+  color: var(--info);
+  font-size: var(--fs-md);
+  font-weight: 560;
+  cursor: pointer;
+}
+
+/* ── Ações e dicas ── */
+.st-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 30px;
+}
+.app-primary-btn.st-cta,
+.app-secondary-btn.st-cta {
+  height: 44px;
+  padding: 0 22px;
+  font-size: var(--fs-md);
+}
+.st-hint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 18px;
+  margin-top: 14px;
+  color: var(--text-3);
+  font-size: var(--fs-sm);
+}
+.st-hint b {
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 900px) {
+  #study-stage {
+    padding: 22px 22px 60px;
+  }
+}

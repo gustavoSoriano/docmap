@@ -1,7 +1,7 @@
 // ════ Headless API — manual para agentes externos ════
 // Fonte canônica das instruções que Claude Code, Codex, opencode e outros
 // agentes usam para operar o docmap pela API local sem depender da UI.
-export const HEADLESS_MANUAL_VERSION = '13.4.0';
+export const HEADLESS_MANUAL_VERSION = '13.5.0';
 
 export type HeadlessManualRole = 'orchestrator' | 'executor' | 'reviewer';
 
@@ -69,6 +69,14 @@ export const HEADLESS_FEATURES: readonly HeadlessManualFeature[] = [
     summary:
       'Relógio + ledger: long-poll entrega runs, guardrails e orçamento barram loops; a IA traz as fontes.',
     tags: ['monitors', 'automation', 'agents', 'scheduling', 'guardrails'],
+  },
+  {
+    id: 'study',
+    title: 'Estudo',
+    heading: 'Estudo — sessões guiadas (a IA publica, o humano estuda)',
+    summary:
+      'Sessões temporárias de estudo: a IA publica seções, lê o progresso ao vivo e reforça onde o humano travou.',
+    tags: ['study', 'learning', 'agents', 'realtime', 'sq3r'],
   },
   {
     id: 'tasks',
@@ -1218,6 +1226,88 @@ decide em \`POST /monitors/<id>/decide\` com
 - **Prazo final** (default 7 dias) → \`halted\`.
 - \`paused\`, \`halted\`, \`review\` e \`done\` **não entregam tick**. Só o humano
   retoma ou decide.
+
+## Estudo — sessões guiadas (a IA publica, o humano estuda)
+
+O Estudo é **temporário**: a sessão vive na memória do docmap (some após 12 h
+parada ou quando o app fecha) e **não vai para o KV, para o backup nem para as
+notas**. A IA escreve o **conteúdo**; o humano escreve o **progresso**
+(perguntas, explicações, conferência). A regra é de mão única: você **lê** o
+progresso, nunca escreve nele (\`PUT /study/:id/progress/:sectionId\` na AI API
+devolve 403). O docmap não chama LLM. Não existe botão de criar na UI: quem
+cria a sessão é você, com \`POST /study\`.
+
+### Ciclo do agente
+
+1. **Publique** (a sessão já nasce com o conteúdo):
+\`\`\`bash
+curl -s -X POST "http://127.0.0.1:3334/study" -H 'Content-Type: application/json' -d '{
+  "title": "Título curto do tema",
+  "sections": [
+    { "heading": "Título da seção",
+      "body": ["Frase curta 1.", "Frase curta 2."],
+      "keyPoints": ["Ponto essencial 1", "Ponto essencial 2"] }
+  ]
+}'
+\`\`\`
+- Resposta 201: \`{ id, title, rev, sections, deepLink }\`. **Entregue o
+  \`deepLink\`** (\`http://127.0.0.1:3333/#study/<id>\`) ao humano.
+- 422 traz \`problems\` com tudo que faltou; 409 = \`id\` de seção repetido.
+
+2. **Acompanhe ao vivo** (long-poll, não gasta token enquanto espera):
+\`\`\`bash
+curl -s "http://127.0.0.1:3334/study/<id>/wait?since=<rev>&wait=60"
+\`\`\`
+- \`{ "changed": false, "rev": N }\` = nada novo; chame de novo com o mesmo \`rev\`.
+- \`{ "changed": true, ...sessão }\` = algo mudou; guarde o novo \`rev\` e leia.
+- Cada seção traz \`progress\` (pergunta, explicação, \`covered\`, \`peeks\`,
+  \`pasted\`) e \`status\` (\`level\`: \`strong|partial|weak\`, \`missed\`, \`signals\`).
+- \`summary.needs\` já lista o que pede reforço: seções conferidas com nível
+  abaixo de \`strong\` ou com sinais (\`peeked\`, \`pasted\`, \`skipped-question\`,
+  \`short-question\`, \`empty-explanation\`), junto dos pontos que faltaram.
+
+3. **Reforce só onde o humano precisou** (aparece na hora, com selo "Reforço"):
+\`\`\`bash
+curl -s -X POST "http://127.0.0.1:3334/study/<id>/sections" -H 'Content-Type: application/json' -d '{
+  "afterId": "<id-da-seção>",
+  "sections": [{ "heading": "Reforço: ...", "reason": "Faltou entender ...",
+                 "body": ["..."], "keyPoints": ["..."] }]
+}'
+\`\`\`
+- \`reason\` marca a seção como reforço e é mostrada ao humano.
+- Para corrigir uma seção: \`PUT /study/<id>/sections/<sectionId>\` com
+  \`heading\`, \`body\`, \`keyPoints\` ou \`reason\` (parcial).
+
+### Como escrever para quem tem pouca paciência para ler
+
+- De 4 a 8 seções, de 3 a 7 frases cada. Uma ideia por frase, até 18 palavras.
+- Palavras simples; explique todo termo técnico na primeira vez.
+- \`keyPoints\`: de 2 a 5 pontos curtos. O humano só os vê depois de explicar a
+  seção com as próprias palavras; viram o gabarito da conferência.
+- Código ou JSON: um item do \`body\` entre \`\`\` e \`\`\`. \`crases\` simples viram
+  código inline.
+- Tetos: 40 seções, 40 linhas por seção, 800 caracteres por linha, 12
+  \`keyPoints\`, corpo de até 256 KiB, 20 sessões na memória.
+
+### Endpoints
+
+| Método | Endpoint | Quem | Descrição |
+|--------|----------|------|-----------|
+| GET | \`/study\` | ambos | Lista sessões (\`total\`, \`checked\`, \`rev\`, \`deepLink\`) |
+| POST | \`/study\` | IA | Publica \`{ title, sections[] }\` |
+| GET | \`/study/:id\` | ambos | Sessão + \`sections[]\` (conteúdo, \`progress\`, \`status\`) + \`summary\` |
+| GET | \`/study/:id/wait?since=&wait=60\` | ambos | Long-poll até \`rev\` passar de \`since\` (máx. 120 s) |
+| GET | \`/study/:id/stream\` | ambos | SSE sem payload: \`event: change\` (refaça o GET) |
+| GET | \`/study/:id/export\` | ambos | Resumo do humano em Markdown |
+| GET | \`/study/prompt\` | ambos | Instrução copiável para colar numa IA |
+| POST | \`/study/:id/sections\` | IA | Acrescenta seções \`{ afterId?, sections[] }\` |
+| PUT | \`/study/:id/sections/:sectionId\` | IA | Edita uma seção (parcial) |
+| PUT | \`/study/:id/progress/:sectionId\` | humano | Grava o progresso (só pela UI) |
+| DELETE | \`/study/:id/progress\` | humano | Recomeça do zero (só pela UI) |
+| DELETE | \`/study/:id\` | humano | Descarta a sessão (só pela UI) |
+
+\`rev\` muda a cada alteração; \`contentRev\`, só quando você publica ou edita
+conteúdo.
 
 ---
 

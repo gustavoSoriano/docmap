@@ -13,6 +13,7 @@ import { podcastsHandler } from '../podcasts/handler.ts';
 import { trilhasHandler } from '../trilhas/handler.ts';
 import { agentChatsHandler } from '../agentchats/handler.ts';
 import { monitorsHandler } from '../monitors/handler.ts';
+import { studyHandler } from '../study/handler.ts';
 import { headlessHandler } from '../headless/handler.ts';
 import { notFound } from '../server/response.ts';
 import { isLoopbackOrigin } from '../server/security.ts';
@@ -56,6 +57,7 @@ export const createApiRouter = (deps: HandlerDeps) => {
   const podcasts = podcastsHandler(deps.kv);
   const trilhas = trilhasHandler(deps.kv);
   const monitors = monitorsHandler(deps.kv);
+  const study = studyHandler('api');
   const agentChats = agentChatsHandler(deps.kv);
   const debug = createDebugApiHandler();
 
@@ -97,6 +99,8 @@ export const createApiRouter = (deps: HandlerDeps) => {
       res = await agentChats(req, url);
     } else if (pathname.startsWith('/monitors')) {
       res = await monitors(req, url);
+    } else if (pathname.startsWith('/study')) {
+      res = await study(req, url);
     } else res = notFound();
 
     return withCors(res, origin);

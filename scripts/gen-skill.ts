@@ -20,9 +20,9 @@ description: >
   Bootstrap da Headless API local do docmap desktop. Use para descobrir as
   instruções atualizadas via GET /headless/capabilities e /headless/manual,
   incluindo notas, desenhos, skills de usuário, macros, tasks, trilhas,
-  monitores autônomos, podcasts, mocks, favoritos, canvas e debug.
+  monitores autônomos, estudo guiado, podcasts, mocks, favoritos, canvas e debug.
   Use quando o usuário mencionar notas, desenhos, diagramas, skills, macros, tasks,
-  trilhas, fluxos, kanban, agentes, chats, monitores, favoritos, podcasts, slides, mocks,
+  trilhas, fluxos, kanban, agentes, chats, monitores, estudo, favoritos, podcasts, slides, mocks,
   canvas, canva, ou compartilhar um ID/link do docmap. O app precisa estar rodando.
 metadata:
   category: productivity

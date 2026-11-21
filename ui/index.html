@@ -45,6 +45,8 @@
     <link rel="stylesheet" href="/styles/graph.css">
     <link rel="stylesheet" href="/styles/agentchats.css">
     <link rel="stylesheet" href="/styles/monitors.css">
+    <link rel="stylesheet" href="/styles/study.css">
+    <link rel="stylesheet" href="/styles/study-stage.css">
   </head>
   <body>
     <div id="body-main">
@@ -79,6 +81,9 @@
           </button>
           <button class="nav-btn" id="nav-podcasts" onclick="setMode('podcasts')" data-tip="Podcasts" aria-label="Podcasts">
             <span class="nav-ico" data-icon="mic"></span><span class="nav-lbl">Podcasts</span>
+          </button>
+          <button class="nav-btn" id="nav-study" onclick="setMode('study')" data-tip="Estudo" aria-label="Estudo">
+            <span class="nav-ico" data-icon="study"></span><span class="nav-lbl">Estudo</span>
           </button>
           </div>
           <span class="nav-sep" aria-hidden="true"></span>
@@ -1457,6 +1462,108 @@
           </section>
         </main>
 
+        <!-- ═══ MODE: STUDY ═══ -->
+        <main id="mode-study" class="mode">
+          <aside id="study-sidebar">
+            <div id="study-sidebar-head">
+              <div>
+                <div id="study-sidebar-title">Estudo</div>
+                <div id="study-sidebar-count">Nenhuma sessão</div>
+              </div>
+              <button id="study-prompt-btn" onclick="copyStudyPrompt()"
+                title="Copiar instrução para a IA"
+                aria-label="Copiar instrução para a IA"
+                data-icon="copy"></button>
+            </div>
+            <div id="study-sessions"></div>
+            <div id="study-outline-head">
+              <span>Esqueleto</span>
+              <span id="study-outline-count" class="chip">0</span>
+            </div>
+            <nav id="study-outline" aria-label="Seções do estudo"></nav>
+            <div id="study-pomo" data-phase="focus" aria-label="Pomodoro">
+              <div class="st-pomo-ring" aria-hidden="true">
+                <svg viewBox="0 0 44 44">
+                  <circle class="st-ring-bg" cx="22" cy="22" r="19"></circle>
+                  <circle class="st-ring-fg" id="study-pomo-ring" cx="22" cy="22" r="19"
+                    stroke-dasharray="119.38" stroke-dashoffset="0"
+                    transform="rotate(-90 22 22)"></circle>
+                </svg>
+              </div>
+              <div class="st-pomo-info">
+                <div id="study-pomo-time">25:00</div>
+                <div id="study-pomo-label">Foco</div>
+              </div>
+              <div class="st-pomo-ctrl">
+                <button class="icon-btn" id="study-pomo-toggle" data-st="pomo-toggle"
+                  title="Começar" aria-label="Começar ou pausar o pomodoro"></button>
+                <button class="icon-btn" data-st="pomo-skip"
+                  title="Pular para a próxima fase" aria-label="Pular para a próxima fase"
+                  data-icon="fast-forward"></button>
+                <button class="icon-btn" data-st="pomo-reset"
+                  title="Zerar o pomodoro" aria-label="Zerar o pomodoro"
+                  data-icon="rotate-ccw"></button>
+              </div>
+              <div id="study-pomo-dots" aria-hidden="true"></div>
+            </div>
+          </aside>
+
+          <section id="study-workspace">
+            <div id="study-empty" class="empty-state">
+              <div class="empty-mark" data-icon="study"></div>
+              <div class="empty-title">Estudo guiado pela sua IA</div>
+              <div class="empty-hint">Peça para a IA montar um estudo sobre
+                qualquer tema. As seções aparecem aqui na hora, e ela acompanha
+                o seu progresso para reforçar o que faltar.</div>
+              <ol id="study-empty-steps">
+                <li>Copie a instrução e cole na sua IA</li>
+                <li>Estude uma seção por vez, no seu ritmo</li>
+                <li>A IA vê onde você travou e publica reforços</li>
+              </ol>
+              <button class="app-primary-btn" onclick="copyStudyPrompt()">
+                <span data-icon="copy"></span> Copiar instrução para a IA
+              </button>
+              <div id="study-empty-note">Nada é salvo: o estudo some depois de
+                12 horas parado ou quando o docmap fecha.</div>
+            </div>
+
+            <div id="study-active" hidden>
+              <header id="study-head" class="island-head">
+                <div id="study-title" class="display"></div>
+                <span id="study-live" class="status"></span>
+                <div id="study-head-actions">
+                  <span id="study-progress" class="chip"></span>
+                  <button class="ghost-btn" data-st="text-size" id="study-size-btn"
+                    title="Aumentar o texto" aria-label="Aumentar o texto"
+                    aria-pressed="false">Aa</button>
+                  <button class="tool-btn" id="study-weak-btn" data-st="weak"
+                    title="Voltar às seções em que você foi mal">
+                    <span data-icon="rotate-ccw"></span>
+                    <span id="study-weak-label">Revisar fracas</span>
+                  </button>
+                  <button class="tool-btn" data-st="copy"
+                    title="Copiar o resumo em Markdown">
+                    <span data-icon="copy"></span><span>Copiar resumo</span>
+                  </button>
+                  <button class="icon-btn" data-st="reset"
+                    title="Recomeçar do zero" aria-label="Recomeçar do zero"
+                    data-icon="refresh-cw"></button>
+                  <button class="icon-btn danger" data-st="drop"
+                    title="Descartar estudo" aria-label="Descartar estudo"
+                    data-icon="trash"></button>
+                </div>
+              </header>
+              <div id="study-break" hidden>
+                <span data-icon="clock"></span>
+                <span>Pausa de <b id="study-break-time">05:00</b>. Levante, beba água e descanse os olhos. Nada aqui foge.</span>
+              </div>
+              <div id="study-body">
+                <div id="study-stage"></div>
+              </div>
+            </div>
+          </section>
+        </main>
+
         <!-- Monitor: criar/editar -->
         <div class="app-modal-overlay" id="mon-modal-overlay"
           onclick="closeMonitorModal(event)">
@@ -2108,6 +2215,13 @@
     <script src="/scripts/trilhas-live.js"></script>
     <script src="/scripts/agentchats.js"></script>
     <script src="/scripts/monitors.js"></script>
+    <script src="/scripts/study-read.js"></script>
+    <script src="/scripts/study-api.js"></script>
+    <script src="/scripts/study.js"></script>
+    <script src="/scripts/study-sidebar.js"></script>
+    <script src="/scripts/study-stage.js"></script>
+    <script src="/scripts/study-pomodoro.js"></script>
+    <script src="/scripts/study-actions.js"></script>
     <script src="/scripts/mocks.js"></script>
     <script src="/scripts/favorites.js"></script>
     <script src="/scripts/podcasts.js"></script>

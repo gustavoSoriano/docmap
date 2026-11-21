@@ -25,6 +25,7 @@ src/
   fs/                  ← walker e extração de links (funções puras)
   graph/               ← construção do grafo (função pura)
   podcasts/            ← tipos, store KV, pipeline de geração (edge-tts + ffmpeg), TTS
+  study/               ← sessões de estudo em memória (IA publica, humano estuda)
   server/              ← servidor :3333 (handlers da UI)
   api/                 ← servidor :3334 (handlers da AI API)
   window/              ← webview e folder picker
@@ -165,6 +166,23 @@ puras em `policy.ts` e `criteria.ts`;
 leases/relatórios em `runs.ts`; relatórios completos ficam em
 `<dataDir>/monitors/<id>/<runId>.md` (KV só guarda metadados). O prompt
 copiável sai de `GET /monitors/:id/prompt`; a UI mostra timeline por run.
+
+**Estudo (sessões temporárias):** `src/study/` guia o método SQ3R sobre um
+conteúdo que a IA publica (`POST /study`, só na AI API). **Não usa o KV**: as
+sessões vivem num `Map` em `sessions.ts` (única exceção de estado de runtime,
+como os watchers das trilhas), somem após 12 h paradas e ficam fora do backup.
+A regra é de mão única: a IA escreve **conteúdo** (seções, reforços) e lê o
+**progresso**; o humano escreve o progresso (`PUT /study/:id/progress/:sec`,
+só na UI). O mesmo `studyHandler(side)` atende `:3333` (`'ui'`) e `:3334`
+(`'api'`) e devolve 403 para a escrita do lado errado. Tempo real: `rev`
+sobe a cada mudança; `GET /study/:id/wait?since=` (long-poll, para agentes) e
+`/study/:id/stream` (SSE sem payload, para a UI) avisam; quem recebe refaz o
+GET. Validação em `validate*.ts` (puras, 422 com `problems`); nota/sinais e o
+`summary.needs` que a IA lê vêm de `progress.ts` (puro). UI em
+`ui/scripts/study-*.js` (read, api, sidebar, stage, actions, pomodoro) e
+`study.css` + `study-stage.css`; o pomodoro (25/5/15) é só da tela. Teste
+isolado: `DOCMAP_UI_PORT`/`DOCMAP_API_PORT` e `HOME` isolado; os servidores
+sobem por `src/worker.ts` dentro de um `Worker` (ele usa `self.postMessage`).
 
 **Canvas (lousa única):** `src/canvas/` não usa o KV — o board persiste em
 `<dataDir>/canvas/board.json` (`src/canvas/board-file.ts`, teto 20MB).

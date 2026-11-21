@@ -24,7 +24,9 @@ const readNode = (
   }
   return {
     id: value.id,
-    label: typeof value.label === 'string' && value.label ? value.label : value.id,
+    label: typeof value.label === 'string' && value.label
+      ? value.label
+      : value.id,
   };
 };
 
@@ -49,6 +51,10 @@ export const handleDebugAdd = async (req: Request): Promise<Response> => {
   const body = await readDebugBody(req);
   if (body === undefined) return badRequest('invalid_json');
   if (!isValidBody(body)) return badRequest('sessionId_required');
-  const result = addDebugEntry(body.sessionId, body.payload, readLink(body.link));
+  const result = addDebugEntry(
+    body.sessionId,
+    body.payload,
+    readLink(body.link),
+  );
   return json(result, 201);
 };

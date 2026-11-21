@@ -43,7 +43,9 @@ const resolveSupersededBy = async (
 ): Promise<string | undefined> => {
   const trimmed = (raw ?? '').trim();
   if (!trimmed) return undefined;
-  if (selfId && trimmed === selfId) throw new Error('supersededBy cannot be self');
+  if (selfId && trimmed === selfId) {
+    throw new Error('supersededBy cannot be self');
+  }
   const target = await getNoteById(kv, trimmed);
   if (!target) throw new Error('supersededBy target not found');
   if (selfId && target.supersededBy === selfId) {
@@ -71,7 +73,9 @@ export const createNote = async (
   const supersededBy = input.supersededBy !== undefined
     ? await resolveSupersededBy(kv, null, input.supersededBy)
     : undefined;
-  const obsoleteReason = supersededBy ? cleanReason(input.obsoleteReason) : undefined;
+  const obsoleteReason = supersededBy
+    ? cleanReason(input.obsoleteReason)
+    : undefined;
   const now = new Date().toISOString();
   const note: Note = {
     id: crypto.randomUUID(),
@@ -118,7 +122,9 @@ export const updateNote = async (
     supersededBy = resolved;
     supersededAt = resolved ? new Date().toISOString() : undefined;
     obsoleteReason = resolved
-      ? (input.obsoleteReason !== undefined ? cleanReason(input.obsoleteReason) : existing.obsoleteReason)
+      ? (input.obsoleteReason !== undefined
+        ? cleanReason(input.obsoleteReason)
+        : existing.obsoleteReason)
       : undefined;
   } else if (input.obsoleteReason !== undefined && supersededBy) {
     obsoleteReason = cleanReason(input.obsoleteReason);
@@ -133,7 +139,9 @@ export const updateNote = async (
       supersededBy: undefined,
       supersededAt: undefined,
     }),
-    ...(obsoleteReason && supersededBy ? { obsoleteReason } : { obsoleteReason: undefined }),
+    ...(obsoleteReason && supersededBy
+      ? { obsoleteReason }
+      : { obsoleteReason: undefined }),
     updatedAt: new Date().toISOString(),
   };
   // Remove chaves undefined para não poluir o KV.

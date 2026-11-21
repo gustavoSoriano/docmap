@@ -20,12 +20,14 @@ const cleanGuardrails = (
     if (!text || seen.has(text)) continue;
     seen.add(text);
     const prev = byText.get(text);
-    out.push(prev ?? {
-      id: crypto.randomUUID(),
-      text,
-      createdAt: now,
-      updatedAt: now,
-    });
+    out.push(
+      prev ?? {
+        id: crypto.randomUUID(),
+        text,
+        createdAt: now,
+        updatedAt: now,
+      },
+    );
   }
   return out;
 };
@@ -90,7 +92,10 @@ export const updateTrilha = async (
       : {}),
     ...(input.tags !== undefined ? { tags: normalizeTags(input.tags) } : {}),
     ...(input.guardrails !== undefined
-      ? { guardrails: cleanGuardrails(input.guardrails, existing.guardrails) ?? [] }
+      ? {
+        guardrails: cleanGuardrails(input.guardrails, existing.guardrails) ??
+          [],
+      }
       : {}),
     status,
     ...(status === 'done' && !existing.completedAt ? { completedAt: now } : {}),

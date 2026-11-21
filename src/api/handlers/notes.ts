@@ -42,7 +42,9 @@ async (
     try {
       return json(await createNote(kv, input), 201);
     } catch (err) {
-      return badRequest(err instanceof Error ? err.message : 'invalid supersededBy');
+      return badRequest(
+        err instanceof Error ? err.message : 'invalid supersededBy',
+      );
     }
   }
 
@@ -57,7 +59,9 @@ async (
       const updated = await updateNote(kv, noteId, body as UpdateNoteInput);
       return updated ? json(updated) : notFound();
     } catch (err) {
-      return badRequest(err instanceof Error ? err.message : 'invalid supersededBy');
+      return badRequest(
+        err instanceof Error ? err.message : 'invalid supersededBy',
+      );
     }
   }
 

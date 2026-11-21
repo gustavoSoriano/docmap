@@ -154,3 +154,11 @@ Deno.test('headless handler returns json when requested', async () => {
     'json deveria incluir markdown renderizado',
   );
 });
+
+Deno.test('study manual documents the one-way rule and the live loop', () => {
+  const manual = renderHeadlessManual({ features: ['study'] });
+  assert(manual.includes('## Estudo'), 'manual filtrado deveria conter estudo');
+  assert(manual.includes('/study/<id>/wait'), 'long-poll do estudo ausente');
+  assert(manual.includes('403'), 'regra de mão única (403) ausente');
+  assert(!manual.includes('## Monitores'), 'não deveria vazar monitores');
+});

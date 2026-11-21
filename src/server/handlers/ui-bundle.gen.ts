@@ -23882,9 +23882,9 @@ textarea {
    Todo painel que preenche um modo. Os arquivos por modo cuidam só do
    conteúdo interno (nunca de borda/raio/fundo da ilha). */
 #notes-col, #macros-col, #skills-col, #mocks-col, #fav-sidebar, #pod-col,
-#trilha-sidebar, #ac-sidebar, #mon-sidebar,
+#trilha-sidebar, #ac-sidebar, #mon-sidebar, #study-sidebar,
 #notes-editor, #macros-editor, #skills-editor, #mocks-editor, #fav-main,
-#pod-player, #trilha-workspace, #ac-workspace, #mon-workspace,
+#pod-player, #trilha-workspace, #ac-workspace, #mon-workspace, #study-workspace,
 #mode-graph, #canvas-container {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -23894,7 +23894,7 @@ textarea {
   overflow: hidden;
 }
 #notes-editor, #macros-editor, #skills-editor, #mocks-editor, #fav-main,
-#pod-player, #trilha-workspace, #ac-workspace, #mon-workspace {
+#pod-player, #trilha-workspace, #ac-workspace, #mon-workspace, #study-workspace {
   flex: 1;
 }
 #mode-graph {
@@ -23921,7 +23921,7 @@ textarea {
 
 /* sidebars: largura padrão + recolher (botão do topbar) */
 #notes-col, #skills-col, #pod-col, #trilha-sidebar, #macros-col, #mocks-col,
-#fav-sidebar, #ac-sidebar, #mon-sidebar {
+#fav-sidebar, #ac-sidebar, #mon-sidebar, #study-sidebar {
   width: var(--sidebar-w);
   flex-shrink: 0;
   display: flex;
@@ -23937,7 +23937,8 @@ textarea {
 .col-collapsed#pod-col,
 .col-collapsed#trilha-sidebar,
 .col-collapsed#ac-sidebar,
-.col-collapsed#mon-sidebar {
+.col-collapsed#mon-sidebar,
+.col-collapsed#study-sidebar {
   width: 0;
   min-width: 0;
   margin-right: calc(-1 * var(--gap));
@@ -23969,7 +23970,7 @@ textarea {
 }
 /* botão "novo": contorno âmbar, preenche no hover */
 #notes-new-btn, #skills-new-btn, #macros-new-btn, #mocks-new-btn,
-#trilha-new-btn, #ac-new-btn, #mon-new-btn {
+#trilha-new-btn, #ac-new-btn, #mon-new-btn, #study-prompt-btn {
   width: 32px;
   height: 32px;
   border: 1px solid var(--accent-line);
@@ -23984,18 +23985,18 @@ textarea {
 }
 #notes-new-btn:hover, #skills-new-btn:hover, #macros-new-btn:hover,
 #mocks-new-btn:hover, #trilha-new-btn:hover, #ac-new-btn:hover,
-#mon-new-btn:hover {
+#mon-new-btn:hover, #study-prompt-btn:hover {
   background: var(--accent);
   color: var(--on-accent);
 }
 #notes-new-btn:active, #skills-new-btn:active, #macros-new-btn:active,
 #mocks-new-btn:active, #trilha-new-btn:active, #ac-new-btn:active,
-#mon-new-btn:active {
+#mon-new-btn:active, #study-prompt-btn:active {
   transform: scale(.94);
 }
 #notes-new-btn .ico, #skills-new-btn .ico, #macros-new-btn .ico,
 #mocks-new-btn .ico, #trilha-new-btn .ico, #ac-new-btn .ico,
-#mon-new-btn .ico {
+#mon-new-btn .ico, #study-prompt-btn .ico {
   width: 17px;
   height: 17px;
 }
@@ -34333,6 +34334,846 @@ svg#kg-svg.kg-has-sel .kg-node:not(.kg-dim) .kg-label {
 }
 
 </style>
+    <style>
+/* ════════════════════════════════════════════════════════════════
+   Estudo — sessões publicadas pela IA, estudadas uma seção por vez.
+   Ilhas vêm de layout.css; aqui só o conteúdo interno.
+   Esta camada cuida da casca: sidebar, cabeçalho, estado vazio, pomodoro.
+   O palco (leitura, perguntas, conferência) fica em study-stage.css.
+   ════════════════════════════════════════════════════════════════ */
+
+#mode-study {
+  flex-direction: row;
+}
+
+/* ponto de novidade no menu: a IA publicou um estudo e você está noutro modo */
+.nav-btn.has-news::before {
+  content: '';
+  position: absolute;
+  top: 6px;
+  right: 7px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 2px var(--surface);
+}
+
+/* ════════ Sidebar ════════ */
+#study-sidebar-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: var(--head-h);
+  padding: 0 14px 0 20px;
+  flex-shrink: 0;
+}
+#study-sidebar-head > div:first-child {
+  flex: 1;
+  min-width: 0;
+}
+#study-sidebar-title {
+  font-size: var(--fs-xl);
+  font-weight: 650;
+  font-stretch: var(--stretch-display);
+  letter-spacing: -.015em;
+  color: var(--text);
+}
+#study-sidebar-count {
+  margin-top: 1px;
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+
+#study-sessions {
+  flex-shrink: 0;
+  max-height: 34%;
+  overflow-y: auto;
+  padding: 2px 10px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.st-side-empty {
+  padding: 18px 12px 22px;
+  text-align: center;
+  color: var(--text-3);
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+}
+
+.st-session {
+  width: 100%;
+  text-align: left;
+  border: 1px solid transparent;
+  border-radius: var(--r-md);
+  background: transparent;
+  padding: 10px 12px;
+  cursor: pointer;
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  transition: background var(--dur), border-color var(--dur);
+}
+.st-session:hover {
+  background: var(--surface-2);
+}
+.st-session.active {
+  background: var(--accent-dim);
+  border-color: var(--accent-line);
+}
+.st-session-title {
+  font-size: var(--fs-md);
+  font-weight: 560;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.st-session-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+.st-meter {
+  display: flex;
+  gap: 2px;
+}
+.st-meter i {
+  flex: 1;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--surface-4);
+}
+.st-meter i.on {
+  background: var(--text-2);
+}
+.st-session.active .st-meter i.on {
+  background: var(--accent-text);
+}
+
+#study-outline-head {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 20px 6px;
+  border-top: 1px solid var(--border);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-2);
+}
+#study-outline {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 2px 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+#study-outline[hidden],
+#study-outline-head[hidden] {
+  display: none;
+}
+
+.st-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  border: 0;
+  border-radius: var(--r-md);
+  background: transparent;
+  padding: 9px 12px;
+  color: var(--text-2);
+  font: inherit;
+  font-size: var(--fs-md);
+  cursor: pointer;
+  transition: background var(--dur), color var(--dur);
+}
+.st-item:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+.st-item.active {
+  background: var(--surface-3);
+  color: var(--text);
+  font-weight: 600;
+}
+.st-item-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.st-item-num {
+  display: inline-block;
+  min-width: 18px;
+  margin-right: 6px;
+  color: var(--text-3);
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+}
+.st-dot {
+  width: 9px;
+  height: 9px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--text-4);
+  transition: background var(--dur), box-shadow var(--dur);
+}
+.st-dot.read {
+  background: var(--info);
+  box-shadow: none;
+}
+.st-dot.explain {
+  box-shadow: inset 0 0 0 2.5px var(--info);
+}
+.st-dot.strong {
+  background: var(--ok);
+  box-shadow: none;
+}
+.st-dot.partial {
+  background: var(--warn);
+  box-shadow: none;
+}
+.st-dot.weak {
+  background: var(--danger);
+  box-shadow: none;
+}
+
+/* ════════ Pomodoro (rodapé do esqueleto) ════════ */
+#study-pomo {
+  flex-shrink: 0;
+  margin-top: auto;
+  display: grid;
+  grid-template-columns: 44px 1fr auto;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 12px 14px 14px 20px;
+  border-top: 1px solid var(--border);
+}
+.st-pomo-ring svg {
+  width: 44px;
+  height: 44px;
+  display: block;
+}
+.st-ring-bg,
+.st-ring-fg {
+  fill: none;
+  stroke-width: 3;
+}
+.st-ring-bg {
+  stroke: var(--surface-4);
+}
+.st-ring-fg {
+  stroke: var(--info);
+  stroke-linecap: round;
+  transition: stroke-dashoffset .5s linear, stroke var(--dur);
+}
+#study-pomo[data-phase='short'] .st-ring-fg,
+#study-pomo[data-phase='long'] .st-ring-fg {
+  stroke: var(--ok);
+}
+.st-pomo-info {
+  min-width: 0;
+}
+#study-pomo-time {
+  font-size: var(--fs-xl);
+  font-weight: 650;
+  font-stretch: var(--stretch-display);
+  letter-spacing: -.01em;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+#study-pomo-label {
+  margin-top: 2px;
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+}
+#study-pomo.running #study-pomo-label {
+  color: var(--text-2);
+}
+.st-pomo-ctrl {
+  display: flex;
+  gap: 0;
+}
+.st-pomo-ctrl .icon-btn {
+  width: 30px;
+  height: 30px;
+}
+#study-pomo-dots {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 4px;
+  padding-top: 4px;
+}
+#study-pomo-dots i {
+  flex: 1;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--surface-4);
+}
+#study-pomo-dots i.on {
+  background: var(--info);
+}
+#study-pomo[data-phase='short'] #study-pomo-dots i.on,
+#study-pomo[data-phase='long'] #study-pomo-dots i.on {
+  background: var(--ok);
+}
+
+/* ════════ Workspace ════════ */
+#study-workspace {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+#study-empty[hidden],
+#study-active[hidden] {
+  display: none !important;
+}
+#study-active {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+#study-head {
+  gap: 12px;
+}
+#study-title {
+  flex: 0 1 auto;
+  min-width: 0;
+  font-size: var(--fs-xl);
+  line-height: 1.2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#study-live {
+  flex-shrink: 0;
+}
+#study-head-actions {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+#study-progress {
+  margin-right: 6px;
+  font-variant-numeric: tabular-nums;
+}
+#study-size-btn {
+  width: 32px;
+  padding: 0;
+  justify-content: center;
+  font-weight: 700;
+  letter-spacing: -.02em;
+}
+#study-size-btn.on {
+  background: var(--surface-3);
+  color: var(--text);
+}
+
+/* aviso de pausa: acompanha, não bloqueia */
+#study-break {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 22px;
+  background: var(--info-dim);
+  border-bottom: 1px solid var(--info-line);
+  color: var(--text-2);
+  font-size: var(--fs-md);
+}
+#study-break[hidden] {
+  display: none;
+}
+#study-break .ico {
+  width: 16px;
+  height: 16px;
+  color: var(--info);
+}
+#study-break b {
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+#study-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/* ════════ Estado vazio ════════ */
+#study-empty-steps {
+  list-style: none;
+  counter-reset: st-step;
+  margin: 14px 0 8px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: left;
+}
+#study-empty-steps li {
+  counter-increment: st-step;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--text-2);
+  font-size: var(--fs-md);
+}
+#study-empty-steps li::before {
+  content: counter(st-step);
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--surface-3);
+  color: var(--text-2);
+  font-size: var(--fs-xs);
+  font-weight: 650;
+}
+#study-empty-note {
+  margin-top: 6px;
+  color: var(--text-3);
+  font-size: var(--fs-sm);
+}
+
+/* ════════ Responsivo ════════ */
+@media (max-width: 900px) {
+  #study-head-actions .tool-btn span:not([data-icon]),
+  #study-progress {
+    display: none;
+  }
+}
+@media (max-width: 600px) {
+  #study-sidebar {
+    width: 100%;
+    max-height: 38%;
+  }
+  #study-pomo {
+    display: none;
+  }
+}
+
+</style>
+    <style>
+/* ════════════════════════════════════════════════════════════════
+   Estudo — o palco: só a seção escolhida, um passo por vez.
+   Pensado para quem tem pouca paciência para ler: frases curtas em linhas
+   próprias, texto grande, uma ação principal (âmbar) por passo.
+   ════════════════════════════════════════════════════════════════ */
+
+#study-stage {
+  --read-size: 18px;
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 30px 44px 80px;
+}
+#study-stage[data-size='large'] {
+  --read-size: 21px;
+}
+
+/* ── Onde estou: seção e passo ── */
+.st-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 26px;
+}
+.st-where {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-3);
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+}
+.st-steps {
+  list-style: none;
+  margin: 0;
+  padding: 3px;
+  display: flex;
+  gap: 2px;
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+.st-steps li {
+  height: 26px;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 7px;
+  color: var(--text-3);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  transition: background var(--dur), color var(--dur);
+}
+.st-steps li.done {
+  color: var(--text-2);
+}
+.st-steps li.now {
+  background: var(--info-dim);
+  color: var(--info);
+}
+
+.st-title {
+  margin: 0 0 22px;
+  font-size: var(--fs-2xl);
+  font-weight: 650;
+  font-stretch: var(--stretch-display);
+  letter-spacing: -.02em;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+.st-reinforce {
+  max-width: 36em;
+  margin: -6px 0 22px;
+  padding: 10px 14px;
+  border-left: 3px solid var(--info-line);
+  border-radius: 0 var(--r-md) var(--r-md) 0;
+  background: var(--info-dim);
+  color: var(--text-2);
+  font-size: var(--fs-md);
+  line-height: 1.55;
+}
+.st-reinforce b {
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* ── Leitura: uma frase por linha, espaço de sobra ── */
+.st-read {
+  margin-top: 2px;
+}
+.st-line,
+.st-lead {
+  max-width: 36em;
+  font-size: var(--read-size);
+  line-height: 1.8;
+  letter-spacing: .012em;
+  word-spacing: .05em;
+  color: var(--text);
+}
+.st-line {
+  margin: 0 0 18px;
+  padding-left: 14px;
+  border-left: 2px solid transparent;
+  transition: border-color var(--dur);
+}
+/* régua de leitura: a frase sob o mouse ganha uma barra */
+.st-read .st-line:hover {
+  border-left-color: var(--info-line);
+}
+.st-lead {
+  margin: 0 0 8px;
+  font-size: calc(var(--read-size) + 2px);
+  line-height: 1.7;
+}
+.st-hit {
+  padding: 0 2px;
+  border-radius: 3px;
+  background: var(--info-dim);
+  color: inherit;
+  box-shadow: inset 0 -2px 0 var(--info-line);
+}
+.st-code-inline {
+  padding: 1px 6px;
+  border: 1px solid var(--border-mid);
+  border-radius: var(--r-xs);
+  background: var(--surface-3);
+  font-family: var(--font-mono);
+  font-size: .86em;
+  letter-spacing: 0;
+}
+pre.st-code {
+  max-width: 40em;
+  margin: 0 0 20px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: var(--fs-md);
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-x: auto;
+}
+
+.st-sub {
+  margin: 0 0 8px;
+  color: var(--text-3);
+  font-size: var(--fs-sm);
+}
+.st-sub.st-gap {
+  margin-top: 22px;
+}
+.st-meta {
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+/* ── Pergunta ── */
+.st-ask {
+  max-width: 36em;
+  margin-top: 26px;
+}
+.field.st-q {
+  width: 100%;
+  height: 54px;
+  padding: 0 18px;
+  border-radius: var(--r-md);
+  font-size: var(--fs-xl);
+}
+.st-starters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.st-starter {
+  height: 32px;
+  padding: 0 14px;
+  border: 1px solid var(--border-mid);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  color: var(--text-2);
+  font: inherit;
+  font-size: var(--fs-md);
+  font-weight: 560;
+  cursor: pointer;
+  transition: background var(--dur), border-color var(--dur), color var(--dur);
+}
+.st-starter:hover {
+  background: var(--info-dim);
+  border-color: var(--info-line);
+  color: var(--text);
+}
+.st-qbar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  max-width: 36em;
+  margin: 0 0 24px;
+  padding: 11px 16px;
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  border: 1px solid var(--info-line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+}
+.st-qbar span {
+  flex-shrink: 0;
+  color: var(--text-3);
+  font-size: var(--fs-sm);
+}
+.st-qbar b {
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  line-height: 1.4;
+}
+.st-qbar em {
+  color: var(--text-3);
+  font-style: normal;
+  font-size: var(--fs-md);
+}
+.st-qbar .ghost-btn {
+  margin-left: auto;
+  flex-shrink: 0;
+  align-self: center;
+}
+.st-qbar.editing {
+  align-items: center;
+  gap: 8px;
+}
+.st-qbar.editing .st-qedit {
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+}
+.st-qbar.editing .ghost-btn {
+  margin-left: 0;
+}
+
+/* ── Explicar ── */
+.st-note {
+  max-width: 36em;
+  margin: 0 0 12px;
+  color: var(--text-2);
+  font-size: var(--fs-lg);
+}
+.st-area {
+  display: block;
+  width: 100%;
+  max-width: 36em;
+  min-height: 200px;
+  padding: 16px 18px;
+  resize: vertical;
+  border: 1px solid var(--border-mid);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-xl);
+  line-height: 1.7;
+  outline: none;
+  transition: border-color var(--dur), box-shadow var(--dur);
+}
+.st-area::placeholder {
+  color: var(--text-3);
+}
+.st-area:focus {
+  border-color: var(--info-line);
+  box-shadow: 0 0 0 3px var(--info-dim);
+}
+.st-peek {
+  display: none;
+  max-width: 38em;
+  margin-top: 20px;
+  padding: 16px 18px 2px;
+  border: 1px dashed var(--border-hi);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+}
+#study-stage.peeking .st-peek {
+  display: block;
+}
+.st-peek-label {
+  margin-bottom: 10px;
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+}
+
+/* ── Conferir ── */
+.st-score {
+  margin-bottom: 20px;
+}
+.st-score .status {
+  font-size: var(--fs-lg);
+  font-weight: 650;
+  color: var(--text);
+}
+.st-score .status::before {
+  width: 10px;
+  height: 10px;
+}
+.st-recital {
+  max-width: 38em;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  color: var(--text-2);
+  font-size: var(--fs-lg);
+  line-height: 1.7;
+  white-space: pre-wrap;
+}
+.st-keys {
+  max-width: 38em;
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--surface-2);
+  overflow: hidden;
+}
+.st-key {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 14px 18px;
+  border-top: 1px solid var(--border);
+  font-size: var(--fs-xl);
+  line-height: 1.5;
+  cursor: pointer;
+  transition: background var(--dur);
+}
+.st-key:first-child {
+  border-top: 0;
+}
+.st-key:hover {
+  background: var(--surface-3);
+}
+.st-key input {
+  width: 20px;
+  height: 20px;
+  margin-top: 3px;
+  flex-shrink: 0;
+  accent-color: var(--accent);
+}
+.st-traces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 14px;
+}
+.st-details {
+  max-width: 38em;
+  margin-top: 26px;
+}
+.st-details summary {
+  margin-bottom: 14px;
+  color: var(--info);
+  font-size: var(--fs-md);
+  font-weight: 560;
+  cursor: pointer;
+}
+
+/* ── Ações e dicas ── */
+.st-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 30px;
+}
+.app-primary-btn.st-cta,
+.app-secondary-btn.st-cta {
+  height: 44px;
+  padding: 0 22px;
+  font-size: var(--fs-md);
+}
+.st-hint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 18px;
+  margin-top: 14px;
+  color: var(--text-3);
+  font-size: var(--fs-sm);
+}
+.st-hint b {
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 900px) {
+  #study-stage {
+    padding: 22px 22px 60px;
+  }
+}
+
+</style>
   </head>
   <body>
     <div id="body-main">
@@ -34367,6 +35208,9 @@ svg#kg-svg.kg-has-sel .kg-node:not(.kg-dim) .kg-label {
           </button>
           <button class="nav-btn" id="nav-podcasts" onclick="setMode('podcasts')" data-tip="Podcasts" aria-label="Podcasts">
             <span class="nav-ico" data-icon="mic"></span><span class="nav-lbl">Podcasts</span>
+          </button>
+          <button class="nav-btn" id="nav-study" onclick="setMode('study')" data-tip="Estudo" aria-label="Estudo">
+            <span class="nav-ico" data-icon="study"></span><span class="nav-lbl">Estudo</span>
           </button>
           </div>
           <span class="nav-sep" aria-hidden="true"></span>
@@ -35745,6 +36589,108 @@ svg#kg-svg.kg-has-sel .kg-node:not(.kg-dim) .kg-label {
           </section>
         </main>
 
+        <!-- ═══ MODE: STUDY ═══ -->
+        <main id="mode-study" class="mode">
+          <aside id="study-sidebar">
+            <div id="study-sidebar-head">
+              <div>
+                <div id="study-sidebar-title">Estudo</div>
+                <div id="study-sidebar-count">Nenhuma sessão</div>
+              </div>
+              <button id="study-prompt-btn" onclick="copyStudyPrompt()"
+                title="Copiar instrução para a IA"
+                aria-label="Copiar instrução para a IA"
+                data-icon="copy"></button>
+            </div>
+            <div id="study-sessions"></div>
+            <div id="study-outline-head">
+              <span>Esqueleto</span>
+              <span id="study-outline-count" class="chip">0</span>
+            </div>
+            <nav id="study-outline" aria-label="Seções do estudo"></nav>
+            <div id="study-pomo" data-phase="focus" aria-label="Pomodoro">
+              <div class="st-pomo-ring" aria-hidden="true">
+                <svg viewBox="0 0 44 44">
+                  <circle class="st-ring-bg" cx="22" cy="22" r="19"></circle>
+                  <circle class="st-ring-fg" id="study-pomo-ring" cx="22" cy="22" r="19"
+                    stroke-dasharray="119.38" stroke-dashoffset="0"
+                    transform="rotate(-90 22 22)"></circle>
+                </svg>
+              </div>
+              <div class="st-pomo-info">
+                <div id="study-pomo-time">25:00</div>
+                <div id="study-pomo-label">Foco</div>
+              </div>
+              <div class="st-pomo-ctrl">
+                <button class="icon-btn" id="study-pomo-toggle" data-st="pomo-toggle"
+                  title="Começar" aria-label="Começar ou pausar o pomodoro"></button>
+                <button class="icon-btn" data-st="pomo-skip"
+                  title="Pular para a próxima fase" aria-label="Pular para a próxima fase"
+                  data-icon="fast-forward"></button>
+                <button class="icon-btn" data-st="pomo-reset"
+                  title="Zerar o pomodoro" aria-label="Zerar o pomodoro"
+                  data-icon="rotate-ccw"></button>
+              </div>
+              <div id="study-pomo-dots" aria-hidden="true"></div>
+            </div>
+          </aside>
+
+          <section id="study-workspace">
+            <div id="study-empty" class="empty-state">
+              <div class="empty-mark" data-icon="study"></div>
+              <div class="empty-title">Estudo guiado pela sua IA</div>
+              <div class="empty-hint">Peça para a IA montar um estudo sobre
+                qualquer tema. As seções aparecem aqui na hora, e ela acompanha
+                o seu progresso para reforçar o que faltar.</div>
+              <ol id="study-empty-steps">
+                <li>Copie a instrução e cole na sua IA</li>
+                <li>Estude uma seção por vez, no seu ritmo</li>
+                <li>A IA vê onde você travou e publica reforços</li>
+              </ol>
+              <button class="app-primary-btn" onclick="copyStudyPrompt()">
+                <span data-icon="copy"></span> Copiar instrução para a IA
+              </button>
+              <div id="study-empty-note">Nada é salvo: o estudo some depois de
+                12 horas parado ou quando o docmap fecha.</div>
+            </div>
+
+            <div id="study-active" hidden>
+              <header id="study-head" class="island-head">
+                <div id="study-title" class="display"></div>
+                <span id="study-live" class="status"></span>
+                <div id="study-head-actions">
+                  <span id="study-progress" class="chip"></span>
+                  <button class="ghost-btn" data-st="text-size" id="study-size-btn"
+                    title="Aumentar o texto" aria-label="Aumentar o texto"
+                    aria-pressed="false">Aa</button>
+                  <button class="tool-btn" id="study-weak-btn" data-st="weak"
+                    title="Voltar às seções em que você foi mal">
+                    <span data-icon="rotate-ccw"></span>
+                    <span id="study-weak-label">Revisar fracas</span>
+                  </button>
+                  <button class="tool-btn" data-st="copy"
+                    title="Copiar o resumo em Markdown">
+                    <span data-icon="copy"></span><span>Copiar resumo</span>
+                  </button>
+                  <button class="icon-btn" data-st="reset"
+                    title="Recomeçar do zero" aria-label="Recomeçar do zero"
+                    data-icon="refresh-cw"></button>
+                  <button class="icon-btn danger" data-st="drop"
+                    title="Descartar estudo" aria-label="Descartar estudo"
+                    data-icon="trash"></button>
+                </div>
+              </header>
+              <div id="study-break" hidden>
+                <span data-icon="clock"></span>
+                <span>Pausa de <b id="study-break-time">05:00</b>. Levante, beba água e descanse os olhos. Nada aqui foge.</span>
+              </div>
+              <div id="study-body">
+                <div id="study-stage"></div>
+              </div>
+            </div>
+          </section>
+        </main>
+
         <!-- Monitor: criar/editar -->
         <div class="app-modal-overlay" id="mon-modal-overlay"
           onclick="closeMonitorModal(event)">
@@ -36383,6 +37329,7 @@ const ICON_PATHS = {
   waypoints: '<circle cx="12" cy="12" r="2.6"/><circle cx="5" cy="6" r="1.9"/><circle cx="19" cy="7" r="1.9"/><circle cx="12" cy="20" r="1.9"/><path d="m10.1 10.3-3.7-3M14.2 10.8l3.4-2.4M12 14.6v3.5"/>',
   route: '<circle cx="5.5" cy="18.5" r="2.3"/><circle cx="18.5" cy="5.5" r="2.3" fill="currentColor" fill-opacity=".25"/><path d="M7.8 18.5H15a3 3 0 0 0 0-6H9.5a3 3 0 0 1 0-6h6.7"/>',
   map: '<path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/><path d="M15 5.764v15"/><path d="M9 3.236v15"/>',
+  study: '<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>',
   code: '<path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/>',
   notebook: '<path d="M5 5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z"/><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M9 13h6M9 16.5h4"/>',
   folder: '<path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/>',
@@ -36671,7 +37618,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 let currentMode = 'canvas';
 
-const MODE_LABEL = { notes: 'Notas', macros: 'Macros', skills: 'Skills', tasks: 'Kanban', trilhas: 'Trilhas', agentchats: 'Chats', monitors: 'Monitores', mocks: 'Mocks', favorites: 'Favoritos', podcasts: 'Podcasts', canvas: 'Blueprint', debug: 'Debug', graph: 'Grafo' };
+const MODE_LABEL = { notes: 'Notas', macros: 'Macros', skills: 'Skills', tasks: 'Kanban', trilhas: 'Trilhas', agentchats: 'Chats', monitors: 'Monitores', study: 'Estudo', mocks: 'Mocks', favorites: 'Favoritos', podcasts: 'Podcasts', canvas: 'Blueprint', debug: 'Debug', graph: 'Grafo' };
 
 // ── Sidebar panel collapse (notes-col, macros-col, etc.) ──
 // depends on: dom.js ($)
@@ -36685,6 +37632,7 @@ const PANEL_BY_MODE = {
   trilhas: 'trilha-sidebar',
   agentchats: 'ac-sidebar',
   monitors: 'mon-sidebar',
+  study: 'study-sidebar',
 };
 
 const toggleSidebar = () => {
@@ -36719,6 +37667,7 @@ const setMode = (mode) => {
   else if (mode === 'trilhas') loadTrilhas();
   else if (mode === 'agentchats') loadAgentChatsList();
   else if (mode === 'monitors') loadMonitorsList();
+  else if (mode === 'study')     loadStudy();
   else if (mode === 'mocks')     loadMocksData();
   else if (mode === 'favorites') loadFavoritesData();
   else if (mode === 'podcasts')  loadPodcastsList();
@@ -36840,6 +37789,13 @@ const handleDeepLink = () => {
   if (monitor) {
     setMode('monitors');
     openMonitor(monitor[1]);
+    history.replaceState(null, '', '/');
+    return;
+  }
+  const study = hash.match(/^#study\\/([a-f0-9-]{36})$/);
+  if (study) {
+    setMode('study');
+    openStudy(study[1]);
     history.replaceState(null, '', '/');
     return;
   }
@@ -43684,6 +44640,953 @@ const ensureMonitorPoll = () => {
     if (currentMonitorId) refreshCurrentMonitor(true);
   }, 8000);
 };
+
+</script>
+    <script>
+// ════ Estudo — texto de leitura: frases curtas, destaque da pergunta, voz ════
+// depends on: dom.js (escHtml, toast)
+
+const STUDY_STOP = new Set([
+  'para', 'como', 'qual', 'quais', 'quando', 'onde', 'porque', 'isso', 'esta',
+  'este', 'essa', 'esse', 'mais', 'sobre', 'seus', 'suas', 'pode', 'vai', 'ser',
+  'uma', 'uns', 'com', 'sem', 'dos', 'das', 'nos', 'nas', 'entre', 'tem', 'aqui',
+  'quero', 'descobrir', 'fica', 'fazer', 'pelo', 'pela',
+]);
+
+const studyWords = (text) => String(text).toLowerCase().match(/[\\p{L}\\p{N}]+/gu) || [];
+
+// Radicais das palavras da pergunta: "invalidação" também acha "invalidar".
+const studyStems = (question) =>
+  [...new Set(studyWords(question).filter((w) => w.length >= 4 && !STUDY_STOP.has(w)))]
+    .map((w) => (w.length > 5 ? w.slice(0, w.length - 2) : w));
+
+const studyHit = (word, stems) => stems.some((s) => word.startsWith(s));
+
+const studyMark = (text, stems) =>
+  stems.length === 0
+    ? escHtml(text)
+    : text.split(/([\\p{L}\\p{N}]+)/u).map((part, i) =>
+      i % 2 === 1 && studyHit(part.toLowerCase(), stems)
+        ? \`<mark class="st-hit">\${escHtml(part)}</mark>\`
+        : escHtml(part)).join('');
+
+// \`código\` inline vira <code>; o resto recebe o destaque da pergunta.
+const studyInline = (line, stems) =>
+  line.split('\`').map((part, i) =>
+    i % 2 === 1 ? \`<code class="st-code-inline">\${escHtml(part)}</code>\` : studyMark(part, stems)).join('');
+
+const studyIsFence = (line) => line.length >= 6 && line.startsWith('\`\`\`') && line.endsWith('\`\`\`');
+const studyFenceBody = (line) => line.replace(/^\`\`\`[^\\n]*\\n?/, '').replace(/\\n?\`\`\`$/, '');
+
+const studyLineHTML = (line, stems) =>
+  studyIsFence(line)
+    ? \`<pre class="st-code">\${escHtml(studyFenceBody(line))}</pre>\`
+    : \`<p class="st-line">\${studyInline(line, stems)}</p>\`;
+
+const studyStemsOf = (progress) => (progress.skipped ? [] : studyStems(progress.question));
+
+const studyReadHTML = (section, progress) =>
+  \`<div class="st-read">\${section.body.map((l) => studyLineHTML(l, studyStemsOf(progress))).join('')}</div>\`;
+
+const studyPlainText = (section) =>
+  section.body.filter((l) => !studyIsFence(l)).join(' ').replace(/\`/g, '');
+
+const studySecondsToRead = (section) =>
+  Math.max(5, Math.round(studyWords(studyPlainText(section)).length / 3.3));
+
+// ── Voz: ouvir a seção (some o esforço de ler) ──
+let studySpeaking = false;
+
+const studyStopSpeak = () => {
+  if (studySpeaking && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+  studySpeaking = false;
+};
+
+// Devolve true se começou a falar, false se parou ou não deu.
+const studyToggleSpeak = (section) => {
+  if (!('speechSynthesis' in window)) {
+    console.error('Estudo: speechSynthesis indisponível neste webview');
+    toast('Este app não tem leitura em voz');
+    return false;
+  }
+  if (studySpeaking) {
+    studyStopSpeak();
+    return false;
+  }
+  const utter = new SpeechSynthesisUtterance(studyPlainText(section));
+  utter.lang = 'pt-BR';
+  utter.rate = 0.95;
+  utter.onend = () => { studySpeaking = false; studyRenderStage(); };
+  utter.onerror = (e) => {
+    console.error('Estudo: erro na leitura em voz', e);
+    studySpeaking = false;
+    toast('A leitura em voz falhou');
+    studyRenderStage();
+  };
+  studySpeaking = true;
+  window.speechSynthesis.speak(utter);
+  return true;
+};
+
+</script>
+    <script>
+// ════ Estudo — chamadas ao servidor e gravação do progresso ════
+// O progresso local é a verdade da tela: aplica na hora e grava em seguida.
+
+const studyJson = async (url, init) => {
+  const res = await fetch(url, init);
+  if (!res.ok) {
+    const err = new Error(\`\${(init && init.method) || 'GET'} \${url} → \${res.status}\`);
+    err.status = res.status;
+    throw err;
+  }
+  return res.json();
+};
+
+const studyFetchList = () => studyJson('/study');
+const studyFetchDetail = (id) => studyJson('/study/' + id);
+
+const studyPutProgress = (id, sectionId, patch, keepalive = false) =>
+  studyJson(\`/study/\${id}/progress/\${sectionId}\`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(patch),
+    keepalive,
+  });
+
+// sectionId → { id: sessão, patch, timer }
+const studyPending = new Map();
+
+const studyFlush = async (sectionId, keepalive = false) => {
+  const entry = studyPending.get(sectionId);
+  if (!entry) return;
+  clearTimeout(entry.timer);
+  studyPending.delete(sectionId);
+  try {
+    await studyPutProgress(entry.id, sectionId, entry.patch, keepalive);
+  } catch (err) {
+    console.error('Estudo: falha ao salvar o progresso', err);
+    toast('Não consegui salvar o seu progresso');
+    // devolve à fila: a próxima gravação leva junto o que ficou para trás
+    const later = studyPending.get(sectionId);
+    studyPending.set(sectionId, {
+      id: entry.id,
+      patch: { ...entry.patch, ...(later ? later.patch : {}) },
+      timer: later ? later.timer : null,
+    });
+  }
+};
+
+const studyFlushAll = (keepalive = false) =>
+  Promise.all([...studyPending.keys()].map((id) => studyFlush(id, keepalive)));
+
+// Aplica na tela já e grava: digitando, com 350 ms de folga; mudança de passo, na hora.
+const studySaveProgress = (sectionId, patch, immediate = false) => {
+  const section = studyState.data.sections.find((s) => s.id === sectionId);
+  Object.assign(section.progress, patch);
+  const entry = studyPending.get(sectionId) || { id: studyState.id, patch: {}, timer: null };
+  clearTimeout(entry.timer);
+  entry.patch = { ...entry.patch, ...patch };
+  studyPending.set(sectionId, entry);
+  if (immediate) return studyFlush(sectionId);
+  entry.timer = setTimeout(() => studyFlush(sectionId), 350);
+  return Promise.resolve();
+};
+
+</script>
+    <script>
+// ════ Estudo — sessões publicadas pela IA, estudadas seção por seção ════
+// A IA escreve o conteúdo; aqui você escreve o progresso. Nada é salvo em disco:
+// o servidor guarda a sessão na memória e some sozinho (12 h parada).
+// depends on: dom.js ($, toast, debounce, copyToClipboard), study-api.js
+
+const STUDY_SIZE_KEY = 'docmap-study-large';
+
+const studyState = {
+  sessions: [],
+  id: null,
+  data: null,
+  sectionId: null,
+  live: false,
+  large: false,
+  ready: false,
+  editQ: false, // editando a pergunta na barra (só da tela)
+};
+
+let studyStream = null;
+
+const studyLoadPrefs = () => {
+  try {
+    studyState.large = localStorage.getItem(STUDY_SIZE_KEY) === '1';
+  } catch (err) {
+    console.error('Estudo: sem acesso ao localStorage', err);
+  }
+};
+
+const studyCurrentSection = () =>
+  studyState.data ? studyState.data.sections.find((s) => s.id === studyState.sectionId) : null;
+
+const studyFirstOpenSection = () => {
+  const sections = studyState.data.sections;
+  return (sections.find((s) => s.progress.phase !== 'check') || sections[0]).id;
+};
+
+const studyTyping = () => {
+  const el = document.activeElement;
+  return !!el && !!el.closest('#study-stage') && /^(INPUT|TEXTAREA)$/.test(el.tagName);
+};
+
+// ── Sessões ──
+const studyClearOpen = () => {
+  if (studyStream) studyStream.close();
+  studyStream = null;
+  Object.assign(studyState, { id: null, data: null, sectionId: null, live: false });
+};
+
+const studyReloadList = async () => {
+  try {
+    studyState.sessions = await studyFetchList();
+  } catch (err) {
+    console.error('Estudo: erro ao listar as sessões', err);
+    return;
+  }
+  const gone = studyState.id && !studyState.sessions.some((s) => s.id === studyState.id);
+  if (gone) studyClearOpen();
+  studyState.ready = true;
+  // Só redesenha o palco se a sessão aberta sumiu. Cada gravação de progresso
+  // avisa a lista; redesenhar o palco aqui tirava o foco do campo em que você digita.
+  if (gone || !studyState.data) studyRenderAll();
+  else studyRenderSessions();
+};
+
+const loadStudy = async () => {
+  $('nav-study')?.classList.remove('has-news');
+  await studyReloadList();
+  if (!studyState.id && studyState.sessions.length) await openStudy(studyState.sessions[0].id);
+};
+
+const openStudy = async (id) => {
+  await studyFlushAll();
+  studyStopSpeak();
+  studyState.id = id; // já marca: evita que o loadStudy abra outra sessão por cima
+  try {
+    studyState.data = await studyFetchDetail(id);
+  } catch (err) {
+    console.error('Estudo: erro ao abrir a sessão', err);
+    toast('Não consegui abrir este estudo');
+    studyClearOpen();
+    studyRenderAll();
+    return;
+  }
+  studyState.sectionId = studyFirstOpenSection();
+  studyConnect(id);
+  studyRenderAll();
+};
+
+// ── Ao vivo: o servidor só avisa "mudou", e a tela refaz o GET ──
+const studySetLive = (live) => {
+  if (studyState.live === live) return;
+  studyState.live = live;
+  if (!live) console.warn('Estudo: conexão ao vivo caiu; reconectando');
+  studyRenderLive();
+};
+
+const studyConnect = (id) => {
+  if (studyStream) studyStream.close();
+  studyStream = new EventSource('/study/' + id + '/stream');
+  studyStream.addEventListener('change', () => studyRefresh());
+  studyStream.onopen = () => studySetLive(true);
+  studyStream.onerror = () => studySetLive(false);
+};
+
+const studyAnnounce = (added, edited) => {
+  if (added.length) {
+    const what = added.length === 1 ? 'uma seção' : \`\${added.length} seções\`;
+    toast(\`A IA adicionou \${what}: \${added[0].heading}\`);
+  } else if (edited.length) {
+    toast(\`A IA atualizou "\${edited[0].heading}"\`);
+  }
+};
+
+// Conteúdo novo da IA entra; o progresso local nunca é sobrescrito.
+const studyMerge = (detail) => {
+  const prev = studyState.data;
+  if (detail.contentRev === prev.contentRev) {
+    prev.rev = detail.rev; // só eco do próprio progresso
+    return;
+  }
+  const local = new Map(prev.sections.map((s) => [s.id, s]));
+  const added = detail.sections.filter((s) => !local.has(s.id));
+  const edited = detail.sections.filter((s) => local.has(s.id) && local.get(s.id).updatedAt !== s.updatedAt);
+  studyState.data = {
+    ...detail,
+    sections: detail.sections.map((s) => ({ ...s, progress: local.has(s.id) ? local.get(s.id).progress : s.progress })),
+  };
+  studyAnnounce(added, edited);
+  studyRenderOutline();
+  studyRenderHead();
+  if (edited.some((s) => s.id === studyState.sectionId) && !studyTyping()) studyRenderStage();
+};
+
+const studyRefresh = debounce(async () => {
+  const id = studyState.id;
+  if (!id) return;
+  let detail;
+  try {
+    detail = await studyFetchDetail(id);
+  } catch (err) {
+    // 404 = a sessão foi descartada ou expirou: estado esperado, não falha.
+    if (err.status === 404) console.info('Estudo: a sessão não existe mais');
+    else console.error('Estudo: erro ao atualizar a sessão', err);
+    await studyReloadList();
+    return;
+  }
+  if (id === studyState.id) studyMerge(detail);
+}, 200);
+
+// ── Novos estudos publicados pela IA (stream global) ──
+const studyOnListChange = debounce(async () => {
+  const wasReady = studyState.ready;
+  const known = new Set(studyState.sessions.map((s) => s.id));
+  await studyReloadList();
+  const fresh = studyState.sessions.filter((s) => !known.has(s.id));
+  if (!wasReady || !fresh.length) return;
+  toast(\`Novo estudo: \${fresh[0].title}\`);
+  if (currentMode !== 'study') $('nav-study')?.classList.add('has-news');
+  else if (!studyState.id) openStudy(fresh[0].id);
+}, 250);
+
+document.addEventListener('DOMContentLoaded', async () => {
+  studyLoadPrefs();
+  await studyReloadList();
+  const list = new EventSource('/study/stream');
+  list.addEventListener('change', () => studyOnListChange());
+  list.onerror = () => console.warn('Estudo: aviso de novos estudos reconectando');
+});
+
+// ── Instrução para a IA ──
+const copyStudyPrompt = async () => {
+  try {
+    const res = await fetch('/study/prompt');
+    if (!res.ok) throw new Error('GET /study/prompt → ' + res.status);
+    await copyToClipboard(await res.text(), 'Instrução copiada. Cole na sua IA.');
+  } catch (err) {
+    console.error('Estudo: erro ao copiar a instrução', err);
+    toast('Não consegui copiar a instrução');
+  }
+};
+
+</script>
+    <script>
+// ════ Estudo — lista de sessões, esqueleto lateral e cabeçalho ════
+// depends on: dom.js ($, escHtml), study.js (studyState)
+
+// Mesmas faixas do servidor (src/study/progress.ts): ≥80% firme, ≥40% parcial.
+const studyScore = (s) => (s.keyPoints.length ? s.progress.covered.length / s.keyPoints.length : 0);
+const studyLevel = (s) => (studyScore(s) >= 0.8 ? 'strong' : studyScore(s) >= 0.4 ? 'partial' : 'weak');
+const studyIsChecked = (s) => s.progress.phase === 'check';
+const studyWeak = () => studyState.data.sections.filter((s) => studyIsChecked(s) && studyLevel(s) !== 'strong');
+const studyCheckedCount = () => studyState.data.sections.filter(studyIsChecked).length;
+
+const STUDY_DOT = { ask: '', read: 'read', explain: 'explain' };
+const studyDot = (s) => (studyIsChecked(s) ? studyLevel(s) : STUDY_DOT[s.progress.phase]);
+
+const studyAgo = (iso) => {
+  const min = Math.floor((Date.now() - Date.parse(iso || '')) / 60000);
+  if (!Number.isFinite(min) || min < 1) return 'agora';
+  if (min < 60) return \`há \${min} min\`;
+  const h = Math.floor(min / 60);
+  return h < 24 ? \`há \${h} h\` : \`há \${Math.floor(h / 24)} d\`;
+};
+
+const studyRenderSessions = () => {
+  const list = studyState.sessions;
+  const n = list.length;
+  $('study-sidebar-count').textContent = n === 0 ? 'Nenhuma sessão' : n === 1 ? '1 sessão' : \`\${n} sessões\`;
+  $('study-sessions').innerHTML = n
+    ? list.map((s) => {
+      const live = s.id === studyState.id && studyState.data;
+      const checked = live ? studyCheckedCount() : s.checked;
+      const meter = Array.from({ length: s.total }, (_, i) => \`<i class="\${i < checked ? 'on' : ''}"></i>\`).join('');
+      return \`<button class="st-session \${s.id === studyState.id ? 'active' : ''}" data-st="open-session" data-id="\${s.id}">
+        <span class="st-session-title">\${escHtml(s.title)}</span>
+        <span class="st-meter" aria-hidden="true">\${meter}</span>
+        <span class="st-session-meta"><span>\${checked} de \${s.total} conferidas</span><span>\${studyAgo(s.updatedAt)}</span></span>
+      </button>\`;
+    }).join('')
+    : '<div class="st-side-empty">Nenhum estudo ainda. Peça para a IA publicar um.</div>';
+};
+
+const studyRenderOutline = () => {
+  const data = studyState.data;
+  $('study-outline-head').hidden = !data;
+  $('study-outline').hidden = !data;
+  if (!data) return;
+  $('study-outline-count').textContent = \`\${studyCheckedCount()} de \${data.sections.length}\`;
+  $('study-outline').innerHTML = data.sections.map((s, i) => {
+    const on = s.id === studyState.sectionId;
+    return \`<button class="st-item \${on ? 'active' : ''}" data-st="pick" data-id="\${s.id}" \${on ? 'aria-current="true"' : ''}>
+      <span class="st-dot \${studyDot(s)}"></span>
+      <span class="st-item-title"><span class="st-item-num">\${i + 1}</span>\${escHtml(s.heading)}</span>
+      \${s.kind === 'reinforcement' ? '<span class="chip info">Reforço</span>' : ''}
+    </button>\`;
+  }).join('');
+};
+
+const studyRenderLive = () => {
+  const el = $('study-live');
+  el.className = 'status' + (studyState.live ? ' live' : '');
+  el.textContent = studyState.live ? 'Ao vivo' : 'Reconectando';
+  el.title = 'A IA acompanha o seu progresso em tempo real';
+};
+
+const studyRenderHead = () => {
+  const data = studyState.data;
+  if (!data) return;
+  $('study-title').textContent = data.title;
+  $('study-progress').textContent = \`\${studyCheckedCount()} de \${data.sections.length} conferidas\`;
+  const weak = studyWeak().length;
+  $('study-weak-label').textContent = weak ? \`Revisar fracas (\${weak})\` : 'Revisar fracas';
+  $('study-weak-btn').disabled = weak === 0;
+  $('study-size-btn').setAttribute('aria-pressed', String(studyState.large));
+  $('study-size-btn').classList.toggle('on', studyState.large);
+  studyRenderLive();
+};
+
+const studyRenderAll = () => {
+  const open = !!studyState.data;
+  $('study-empty').hidden = open;
+  $('study-active').hidden = !open;
+  studyRenderSessions();
+  studyRenderOutline();
+  if (open) {
+    studyRenderHead();
+    studyRenderStage();
+  }
+};
+
+</script>
+    <script>
+// ════ Estudo — o palco: só a seção escolhida, um passo por vez ════
+// depends on: dom.js ($, escHtml), icons.js (ICON), study-read.js, study-sidebar.js
+
+const STUDY_STEPS = ['ask', 'read', 'explain', 'check'];
+const STUDY_STEP_LABEL = ['Perguntar', 'Ler', 'Explicar', 'Conferir'];
+const STUDY_STARTERS = ['Por que', 'Como', 'O que', 'E se', 'Quando'];
+const STUDY_MOD = /Mac/i.test(navigator.platform) ? 'Cmd' : 'Ctrl';
+const STUDY_LEVEL_CLASS = { strong: 'ok', partial: 'warn', weak: 'danger' };
+
+// Sinais de atalho: não bloqueiam nada, só ficam à vista (e a IA também os lê).
+const studySignals = (p) => [
+  ...(p.skipped ? ['Sem pergunta'] : []),
+  ...(!p.skipped && p.question.trim() && studyWords(p.question).length < 3 ? ['Pergunta curta'] : []),
+  ...(p.peeks > 0 ? [\`Espiou \${p.peeks}x\`] : []),
+  ...(p.pasted ? ['Texto colado'] : []),
+  ...(p.phase === 'check' && p.explanation.trim() === '' ? ['Explicação vazia'] : []),
+];
+
+// Barra da pergunta: sempre editável, inclusive depois de pular (Escrever pergunta).
+const studyQbar = (p) => {
+  if (studyState.editQ) {
+    return \`<div class="st-qbar editing"><input class="field st-qedit" data-st-qedit
+      value="\${escHtml(p.question)}" placeholder="O que você quer descobrir aqui?"
+      aria-label="Editar a pergunta" autocomplete="off" spellcheck="false">
+      <button class="ghost-btn" data-st="qsave">Salvar</button>
+      <button class="ghost-btn" data-st="qcancel">Cancelar</button></div>\`;
+  }
+  return \`<div class="st-qbar"><span>Sua pergunta</span>\${
+    p.skipped ? '<em>sem pergunta</em>' : \`<b>\${escHtml(p.question)}</b>\`
+  }<button class="ghost-btn" data-st="qedit">\${p.skipped ? 'Escrever pergunta' : 'Editar'}</button></div>\`;
+};
+
+const studyLead = (section) => section.body.find((l) => !studyIsFence(l)) || section.heading;
+
+const STUDY_VIEWS = {
+  ask: (section, p) => \`
+    <p class="st-lead">\${escHtml(studyLead(section))}</p>
+    <p class="st-sub st-meta"><span>Leitura de uns \${studySecondsToRead(section)} segundos</span><span>\${section.keyPoints.length} pontos para conferir</span></p>
+    <div class="st-ask">
+      <input class="field st-q" data-st-input="question" value="\${escHtml(p.question)}"
+        placeholder="O que você quer descobrir aqui?" aria-label="Sua pergunta sobre \${escHtml(section.heading)}"
+        autocomplete="off" spellcheck="false">
+      <div class="st-starters">\${STUDY_STARTERS.map((s) =>
+    \`<button class="st-starter" data-st="starter" data-v="\${s} ">\${s}…</button>\`).join('')}</div>
+    </div>
+    <div class="st-actions">
+      <button class="app-primary-btn st-cta" data-st="open">Abrir o texto</button>
+      <button class="ghost-btn" data-st="skip">Pular a pergunta</button>
+    </div>
+    <div class="st-hint"><span><kbd>Enter</kbd> abre o texto</span><span><kbd>Esc</kbd> pula a pergunta</span></div>\`,
+
+  read: (section, p) => \`\${studyQbar(p)}\${studyReadHTML(section, p)}
+    <div class="st-actions">
+      <button class="app-primary-btn st-cta" data-st="explain">Esconder e explicar</button>
+      <button class="app-secondary-btn st-cta" data-st="speak">\${ICON(studySpeaking ? 'pause' : 'play')}<span>\${studySpeaking ? 'Parar' : 'Ouvir'}</span></button>
+    </div>
+    <div class="st-hint"><span><kbd>\${STUDY_MOD}</kbd> <kbd>Enter</kbd> esconde o texto</span></div>\`,
+
+  explain: (section, p) => \`\${studyQbar(p)}
+    <p class="st-note">O texto está escondido. Explique com as suas palavras.</p>
+    <textarea class="st-area" data-st-input="explanation" aria-label="Sua explicação"
+      placeholder="Escreva ou fale o que você lembra.">\${escHtml(p.explanation)}</textarea>
+    <div class="st-hint"><span>Falar é mais fácil: no Mac, aperte <kbd>Fn</kbd> duas vezes para ditar.</span></div>
+    <div class="st-actions">
+      <button class="app-primary-btn st-cta" data-st="check">Conferir</button>
+      <button class="app-secondary-btn st-cta" data-st-hold>Segurar para espiar</button>
+      <button class="ghost-btn" data-st="back-read">Voltar ao texto</button>
+    </div>
+    <div class="st-hint"><span>Ou segure <kbd>Esc</kbd> para espiar. Espiadas: <b data-st-peeks>\${p.peeks}</b></span></div>
+    <div class="st-peek"><div class="st-peek-label">Espiando o texto</div>\${studyReadHTML(section, p)}</div>\`,
+
+  check: (section, p) => {
+    const signals = studySignals(p);
+    return \`\${studyQbar(p)}
+    <div class="st-score"><span class="status \${STUDY_LEVEL_CLASS[studyLevel(section)]}" data-st-score>\${p.covered.length} de \${section.keyPoints.length} pontos</span></div>
+    <p class="st-sub">Sua explicação</p>
+    <div class="st-recital">\${escHtml(p.explanation.trim() || '(vazia)')}</div>
+    <p class="st-sub st-gap">Marque o que você cobriu</p>
+    <div class="st-keys">\${section.keyPoints.map((k, i) =>
+    \`<label class="st-key"><input type="checkbox" data-st-key="\${i}" \${p.covered.includes(i) ? 'checked' : ''}><span>\${escHtml(k)}</span></label>\`).join('')}</div>
+    \${signals.length ? \`<div class="st-traces">\${signals.map((t) => \`<span class="chip">\${escHtml(t)}</span>\`).join('')}</div>\` : ''}
+    <div class="st-actions">
+      <button class="app-primary-btn st-cta" data-st="next">Próxima seção</button>
+      <button class="app-secondary-btn st-cta" data-st="redo">Explicar de novo</button>
+    </div>
+    <details class="st-details"><summary>Ver o texto</summary>\${studyReadHTML(section, p)}</details>\`;
+  },
+};
+
+const studyTopHTML = (section, index, total, step) => \`
+  <div class="st-top">
+    <div class="st-where"><span>Seção \${index + 1} de \${total}</span>\${
+  section.kind === 'reinforcement' ? '<span class="chip info">Reforço</span>' : ''}</div>
+    <ol class="st-steps" aria-label="Passo atual">\${STUDY_STEP_LABEL.map((label, i) =>
+    \`<li class="\${i === step ? 'now' : i < step ? 'done' : ''}" \${i === step ? 'aria-current="step"' : ''}>\${label}</li>\`).join('')}</ol>
+  </div>\`;
+
+const studyRenderStage = () => {
+  const section = studyCurrentSection();
+  if (!section) return;
+  const sections = studyState.data.sections;
+  const p = section.progress;
+  const stage = $('study-stage');
+  stage.classList.remove('peeking');
+  stage.dataset.size = studyState.large ? 'large' : 'normal';
+  const reason = section.kind === 'reinforcement' && section.reason
+    ? \`<div class="st-reinforce"><b>A IA reforçou este ponto.</b> \${escHtml(section.reason)}</div>\`
+    : '';
+  stage.innerHTML = studyTopHTML(section, sections.indexOf(section), sections.length, STUDY_STEPS.indexOf(p.phase))
+    + \`<h2 class="st-title display">\${escHtml(section.heading)}</h2>\${reason}\${STUDY_VIEWS[p.phase](section, p)}\`;
+};
+
+</script>
+    <script>
+// ════ Estudo — pomodoro: foco 25, pausa 5, pausa longa 15 a cada 4 focos ════
+// Só orienta o ritmo: não bloqueia nada. Vive na memória da tela (não é salvo).
+// Usa horário absoluto (endsAt), então não atrasa com a aba em segundo plano.
+// depends on: dom.js ($, toast)
+
+const POMO_FOCUS = 25 * 60;
+const POMO_SHORT = 5 * 60;
+const POMO_LONG = 15 * 60;
+const POMO_CYCLE = 4;
+const POMO_RING = 119.38; // circunferência do anel (2π · 19)
+
+const POMO_LABEL = { focus: 'Foco', short: 'Pausa curta', long: 'Pausa longa' };
+const POMO_LENGTH = { focus: POMO_FOCUS, short: POMO_SHORT, long: POMO_LONG };
+
+const pomo = { phase: 'focus', left: POMO_FOCUS, running: false, endsAt: 0, done: 0, timer: null };
+let pomoAudio = null;
+
+const pomoClock = (seconds) =>
+  \`\${String(Math.floor(seconds / 60)).padStart(2, '0')}:\${String(seconds % 60).padStart(2, '0')}\`;
+
+// O áudio só destrava com um gesto do usuário: cria na primeira vez que ele inicia.
+const pomoPrimeAudio = () => {
+  if (pomoAudio) return;
+  try {
+    pomoAudio = new (window.AudioContext || window.webkitAudioContext)();
+  } catch (err) {
+    console.error('Pomodoro: sem áudio neste webview', err);
+  }
+};
+
+const pomoBeep = () => {
+  if (!pomoAudio) return;
+  pomoAudio.resume().then(() => {
+    const osc = pomoAudio.createOscillator();
+    const gain = pomoAudio.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = 660;
+    gain.gain.setValueAtTime(0.0001, pomoAudio.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.18, pomoAudio.currentTime + 0.03);
+    gain.gain.exponentialRampToValueAtTime(0.0001, pomoAudio.currentTime + 0.7);
+    osc.connect(gain).connect(pomoAudio.destination);
+    osc.start();
+    osc.stop(pomoAudio.currentTime + 0.75);
+  }).catch((err) => console.error('Pomodoro: falha ao tocar o aviso', err));
+};
+
+const pomoRender = () => {
+  const root = $('study-pomo');
+  if (!root) return;
+  root.dataset.phase = pomo.phase;
+  root.classList.toggle('running', pomo.running);
+  $('study-pomo-time').textContent = pomoClock(pomo.left);
+  $('study-pomo-label').textContent = POMO_LABEL[pomo.phase];
+  const spent = 1 - pomo.left / POMO_LENGTH[pomo.phase];
+  $('study-pomo-ring').setAttribute('stroke-dashoffset', String(POMO_RING * spent));
+  $('study-pomo-toggle').innerHTML = ICON(pomo.running ? 'pause' : 'play');
+  $('study-pomo-toggle').title = pomo.running ? 'Pausar' : 'Começar';
+  const filled = pomo.done % POMO_CYCLE;
+  $('study-pomo-dots').innerHTML = Array.from({ length: POMO_CYCLE }, (_, i) =>
+    \`<i class="\${i < filled || (pomo.done > 0 && filled === 0 && pomo.phase === 'long') ? 'on' : ''}"></i>\`).join('');
+  const onBreak = pomo.phase !== 'focus' && pomo.running;
+  const banner = $('study-break');
+  if (banner) {
+    banner.hidden = !onBreak;
+    if (onBreak) $('study-break-time').textContent = pomoClock(pomo.left);
+  }
+};
+
+const pomoStop = () => {
+  clearInterval(pomo.timer);
+  pomo.timer = null;
+  pomo.running = false;
+};
+
+const pomoStart = () => {
+  pomoPrimeAudio();
+  pomo.running = true;
+  pomo.endsAt = Date.now() + pomo.left * 1000;
+  clearInterval(pomo.timer);
+  pomo.timer = setInterval(pomoTick, 500);
+  pomoRender();
+};
+
+const pomoEnter = (phase, autostart) => {
+  pomoStop();
+  pomo.phase = phase;
+  pomo.left = POMO_LENGTH[phase];
+  if (autostart) pomoStart();
+  else pomoRender();
+};
+
+// Fim de uma fase: o foco abre a pausa sozinho; a pausa espera você voltar.
+const pomoComplete = (counted) => {
+  if (pomo.phase === 'focus') {
+    if (counted) pomo.done += 1;
+    const long = counted && pomo.done % POMO_CYCLE === 0;
+    pomoEnter(long ? 'long' : 'short', true);
+    if (counted) {
+      pomoBeep();
+      toast(long ? 'Foco concluído. Pausa longa de 15 minutos: levante e respire.' : 'Foco concluído. Pausa de 5 minutos: levante e beba água.');
+    }
+    return;
+  }
+  pomoEnter('focus', false);
+  if (counted) {
+    pomoBeep();
+    toast('A pausa acabou. Quando quiser, comece o próximo foco.');
+  }
+};
+
+const pomoTick = () => {
+  if (!pomo.running) return;
+  pomo.left = Math.max(0, Math.round((pomo.endsAt - Date.now()) / 1000));
+  if (pomo.left === 0) pomoComplete(true);
+  else pomoRender();
+};
+
+const pomoToggle = () => {
+  if (pomo.running) {
+    pomoTick();
+    pomoStop();
+    pomoRender();
+  } else {
+    pomoStart();
+  }
+};
+
+const pomoSkip = () => pomoComplete(false);
+
+const pomoReset = () => {
+  pomo.done = 0;
+  pomoEnter('focus', false);
+};
+
+document.addEventListener('DOMContentLoaded', pomoRender);
+// Ao voltar para a janela, acerta o relógio na hora.
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') pomoTick();
+});
+
+</script>
+    <script>
+// ════ Estudo — ações, atalhos e passos (perguntar, ler, explicar, conferir) ════
+// depends on: dom.js ($, toast, confirmDialog, copyToClipboard), study-*.js
+
+const studyFocusFor = (phase) => ({ ask: '.st-q', explain: '.st-area' })[phase] || null;
+
+// Mostra uma seção: troca o palco, volta ao topo e põe o foco onde se escreve.
+const studyShow = (sectionId) => {
+  studyStopSpeak();
+  studyState.editQ = false;
+  studyState.sectionId = sectionId;
+  studyRenderOutline();
+  studyRenderStage();
+  $('study-body').scrollTop = 0;
+  const sel = studyFocusFor(studyCurrentSection().progress.phase);
+  const field = sel ? $('study-stage').querySelector(sel) : null;
+  if (field) field.focus();
+};
+
+const studyCommit = (sectionId, patch) => {
+  studySaveProgress(sectionId, patch, true);
+  studyRenderHead();
+  studyShow(sectionId);
+};
+
+const studyGo = (phase) => studyCommit(studyState.sectionId, { phase });
+
+const studyOpenText = (skip) => {
+  const s = studyCurrentSection();
+  if (!skip && s.progress.question.trim() === '') {
+    const q = $('study-stage').querySelector('.st-q');
+    q.placeholder = 'Escreva uma pergunta, ou escolha Pular a pergunta';
+    q.focus();
+    return;
+  }
+  studyCommit(s.id, { phase: 'read', skipped: skip, ...(skip ? { question: '' } : {}) });
+};
+
+const studyStarter = (value) => {
+  const input = $('study-stage').querySelector('.st-q');
+  const isStarter = STUDY_STARTERS.some((t) => \`\${t} \` === input.value);
+  if (input.value.trim() !== '' && !isStarter) {
+    input.focus();
+    return;
+  }
+  input.value = value;
+  studySaveProgress(studyState.sectionId, { question: value });
+  input.focus();
+  input.setSelectionRange(value.length, value.length);
+};
+
+// ── Pergunta: dá para escrever ou refazer em qualquer passo ──
+const studyQEdit = () => {
+  studyState.editQ = true;
+  studyRenderStage();
+  const input = $('study-stage').querySelector('.st-qedit');
+  input.focus();
+  input.setSelectionRange(input.value.length, input.value.length);
+};
+
+const studyQSave = () => {
+  const question = $('study-stage').querySelector('.st-qedit').value.trim();
+  studyState.editQ = false;
+  studySaveProgress(studyState.sectionId, { question, skipped: question === '' }, true);
+  studyRenderStage();
+};
+
+const studyQCancel = () => {
+  studyState.editQ = false;
+  studyRenderStage();
+};
+
+const studyNext = () => {
+  const list = studyState.data.sections;
+  const i = list.findIndex((s) => s.id === studyState.sectionId);
+  const next = [...list.slice(i + 1), ...list.slice(0, i)].find((s) => !studyIsChecked(s));
+  if (!next) {
+    toast('Tudo conferido. Copie o resumo quando quiser.');
+    return;
+  }
+  studyShow(next.id);
+};
+
+const studyReviewWeak = () => {
+  const weak = studyWeak();
+  if (!weak.length) return;
+  weak.forEach((s) => studySaveProgress(s.id, { phase: 'explain', explanation: '', pasted: false, covered: [] }, true));
+  studyRenderHead();
+  studyShow(weak[0].id);
+};
+
+const studySpeak = () => {
+  studyToggleSpeak(studyCurrentSection());
+  studyRenderStage();
+};
+
+const studyToggleSize = () => {
+  studyState.large = !studyState.large;
+  try {
+    localStorage.setItem(STUDY_SIZE_KEY, studyState.large ? '1' : '0');
+  } catch (err) {
+    console.error('Estudo: não consegui guardar o tamanho do texto', err);
+  }
+  $('study-stage').dataset.size = studyState.large ? 'large' : 'normal';
+  studyRenderHead();
+};
+
+const studyCopyExport = async () => {
+  try {
+    await studyFlushAll();
+    const res = await fetch(\`/study/\${studyState.id}/export\`);
+    if (!res.ok) throw new Error(\`GET export → \${res.status}\`);
+    await copyToClipboard(await res.text(), 'Resumo copiado em Markdown');
+  } catch (err) {
+    console.error('Estudo: erro ao copiar o resumo', err);
+    toast('Não consegui copiar o resumo');
+  }
+};
+
+const studyReset = async () => {
+  const ok = await confirmDialog('Recomeçar do zero? Suas perguntas e explicações deste estudo serão apagadas.', {
+    okLabel: 'Recomeçar',
+    danger: true,
+  });
+  if (!ok) return;
+  try {
+    studyPending.clear();
+    await studyJson(\`/study/\${studyState.id}/progress\`, { method: 'DELETE' });
+    studyState.data = await studyFetchDetail(studyState.id);
+    studyState.sectionId = studyFirstOpenSection();
+    studyRenderAll();
+  } catch (err) {
+    console.error('Estudo: erro ao recomeçar', err);
+    toast('Não consegui recomeçar o estudo');
+  }
+};
+
+const studyDrop = async () => {
+  const ok = await confirmDialog('Descartar este estudo? Ele não fica salvo em lugar nenhum.', {
+    okLabel: 'Descartar',
+    danger: true,
+  });
+  if (!ok) return;
+  try {
+    studyPending.clear();
+    await studyJson(\`/study/\${studyState.id}\`, { method: 'DELETE' });
+    studyClearOpen();
+    await studyReloadList();
+    if (studyState.sessions.length) await openStudy(studyState.sessions[0].id);
+  } catch (err) {
+    console.error('Estudo: erro ao descartar', err);
+    toast('Não consegui descartar o estudo');
+  }
+};
+
+// ── Espiar: segurar mostra o texto e conta (nada é bloqueado) ──
+let studyPeeking = false;
+
+const studyPeekOn = () => {
+  const s = studyCurrentSection();
+  if (studyPeeking || !s || s.progress.phase !== 'explain') return;
+  studyPeeking = true;
+  studySaveProgress(s.id, { peeks: s.progress.peeks + 1 });
+  $('study-stage').classList.add('peeking');
+  const count = $('study-stage').querySelector('[data-st-peeks]');
+  if (count) count.textContent = s.progress.peeks;
+};
+
+const studyPeekOff = () => {
+  if (!studyPeeking) return;
+  studyPeeking = false;
+  $('study-stage').classList.remove('peeking');
+};
+
+// ── Delegação de eventos ──
+const STUDY_ACTIONS = {
+  'open-session': (el) => openStudy(el.dataset.id),
+  pick: (el) => studyShow(el.dataset.id),
+  starter: (el) => studyStarter(el.dataset.v),
+  open: () => studyOpenText(false),
+  skip: () => studyOpenText(true),
+  qedit: studyQEdit,
+  qsave: studyQSave,
+  qcancel: studyQCancel,
+  explain: () => studyGo('explain'),
+  'back-read': () => studyGo('read'),
+  check: () => studyGo('check'),
+  redo: () => studyGo('explain'),
+  next: studyNext,
+  speak: studySpeak,
+  weak: studyReviewWeak,
+  copy: studyCopyExport,
+  reset: studyReset,
+  drop: studyDrop,
+  'text-size': studyToggleSize,
+  'pomo-toggle': pomoToggle,
+  'pomo-skip': pomoSkip,
+  'pomo-reset': pomoReset,
+};
+
+document.addEventListener('click', (e) => {
+  const el = e.target.closest('[data-st]');
+  if (!el || el.disabled || !$('mode-study').contains(el)) return;
+  const action = STUDY_ACTIONS[el.dataset.st];
+  if (!action) {
+    console.error('Estudo: ação desconhecida', el.dataset.st);
+    return;
+  }
+  action(el);
+});
+
+document.addEventListener('input', (e) => {
+  const key = e.target.dataset && e.target.dataset.stInput;
+  if (key) studySaveProgress(studyState.sectionId, { [key]: e.target.value });
+});
+
+document.addEventListener('paste', (e) => {
+  if (e.target.dataset && e.target.dataset.stInput === 'explanation') {
+    studySaveProgress(studyState.sectionId, { pasted: true });
+  }
+});
+
+document.addEventListener('change', (e) => {
+  if (!e.target.dataset || e.target.dataset.stKey === undefined) return;
+  const stage = $('study-stage');
+  const covered = [...stage.querySelectorAll('[data-st-key]')]
+    .filter((box) => box.checked).map((box) => Number(box.dataset.stKey));
+  const section = studyCurrentSection();
+  studySaveProgress(section.id, { covered }, true);
+  const score = stage.querySelector('[data-st-score]');
+  score.className = \`status \${STUDY_LEVEL_CLASS[studyLevel(section)]}\`;
+  score.textContent = \`\${covered.length} de \${section.keyPoints.length} pontos\`;
+  studyRenderOutline();
+  studyRenderHead();
+});
+
+document.addEventListener('keydown', (e) => {
+  if (currentMode !== 'study' || !studyState.data) return;
+  const phase = studyCurrentSection().progress.phase;
+  if (e.target.classList && e.target.classList.contains('st-qedit')) {
+    if (e.key === 'Enter') { e.preventDefault(); studyQSave(); return; }
+    if (e.key === 'Escape') { e.preventDefault(); studyQCancel(); return; }
+  }
+  if (e.target.classList && e.target.classList.contains('st-q')) {
+    if (e.key === 'Enter') { e.preventDefault(); studyOpenText(false); return; }
+    if (e.key === 'Escape') { e.preventDefault(); studyOpenText(true); return; }
+  }
+  if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+    if (phase === 'read') { e.preventDefault(); studyGo('explain'); }
+    else if (phase === 'explain') { e.preventDefault(); studyGo('check'); }
+    return;
+  }
+  if (e.key === 'Escape' && !e.repeat) studyPeekOn();
+});
+
+document.addEventListener('keyup', (e) => { if (e.key === 'Escape') studyPeekOff(); });
+document.addEventListener('mousedown', (e) => { if (e.target.closest('[data-st-hold]')) studyPeekOn(); });
+document.addEventListener('mouseup', studyPeekOff);
+window.addEventListener('blur', studyPeekOff);
+
+// Antes de sair, o que ainda está na fila de gravação vai junto.
+window.addEventListener('pagehide', () => { studyFlushAll(true); });
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') studyFlushAll(true);
+});
 
 </script>
     <script>
