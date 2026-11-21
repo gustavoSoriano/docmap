@@ -104,7 +104,7 @@ function syncUrlLinks(){
     var slots = s.macroId ? 2 : 1;
     el.hidden = b.w * board.editor.camera.z < MIN_SHAPE_W;
     el.style.left = (tr.x - slots * (BADGE + 4) - 2) + 'px';
-    el.style.top = (tr.y + 6) + 'px';
+    el.style.top = linkedBadgeTop(s, b) + 'px';
     el.title = 'Abrir ' + urlHost(s.url);
   });
   Object.keys(urlBadges).forEach(function(id){

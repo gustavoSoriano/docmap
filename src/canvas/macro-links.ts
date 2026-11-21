@@ -144,6 +144,13 @@ function badgeTitle(shape){
   return running[shape.id] ? 'Executando ' + m.title : 'Executar ' + m.title;
 }
 
+// Cartões de nota têm controles próprios no cabeçalho. Seus selos ficam
+// acima da forma para não cobrir o botão Abrir, mesmo quando ela é girada.
+function linkedBadgeTop(shape, bounds){
+  var top = board.editor.pageToScreen(bounds.x, bounds.y).y;
+  return top + (shape.noteId ? -BADGE - 6 : 6);
+}
+
 function ensureBadge(shape){
   var el = badges[shape.id];
   if (el) return el;
@@ -168,7 +175,7 @@ function syncLinks(){
     var wScreen = b.w * board.editor.camera.z;
     el.hidden = wScreen < MIN_SHAPE_W;
     el.style.left = (tl.x - BADGE - 6) + 'px';
-    el.style.top = (tl.y + 6) + 'px';
+    el.style.top = linkedBadgeTop(s, b) + 'px';
     el.title = badgeTitle(s);
     el.classList.toggle('missing', !macroById(s.macroId));
     el.classList.toggle('running', !!running[s.id]);

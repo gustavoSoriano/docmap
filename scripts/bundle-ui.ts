@@ -72,7 +72,9 @@ const sharedOutput = `// AUTO-GENERATED — não edite. Rode: deno task bundle-u
 // CSS do design system para páginas standalone servidas em iframe.
 ${sharedConst('FONT_CSS', 'styles/fonts.css')}${
   sharedConst('TOKENS_CSS', 'styles/tokens.css')
-}${sharedConst('COMPONENTS_CSS', 'styles/components.css')}`;
+}${sharedConst('COMPONENTS_CSS', 'styles/components.css')}${
+  sharedConst('MARKED_JS', 'vendor/marked-18.0.12.umd.min.js')
+}${sharedConst('DOMPURIFY_JS', 'vendor/dompurify-3.4.15.min.js')}`;
 
 Deno.writeTextFileSync(OUT_SHARED, sharedOutput);
 console.log(

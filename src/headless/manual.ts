@@ -829,6 +829,13 @@ undo/redo por gesto, export PNG (menu ⋮ → "Export as PNG").
 Tema claro/escuro casado com o docmap (papel, grid e seleção nos tokens da
 UI; botão Tema no topo, acompanha a preferência salva).
 
+O botão **+ Nota** adiciona um cartão vinculado a uma nota existente. O cartão
+mostra uma prévia formatada do conteúdo; **Abrir** mostra o editor original.
+Selecionar o cartão permite movê-lo, redimensioná-lo ou trocar a nota vinculada.
+Excluir o cartão não exclui a nota. O vínculo usa o ID da nota: o pacote JSON
+do blueprint não inclui a nota, que precisa existir no destino. A prévia é uma
+camada da interface e não aparece na exportação PNG da lousa.
+
 ### Endpoints (porta :3333)
 
 | Metodo | Endpoint | Descricao |

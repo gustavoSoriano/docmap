@@ -1,7 +1,9 @@
 import { html } from '../server/response.ts';
 import {
   COMPONENTS_CSS,
+  DOMPURIFY_JS,
   FONT_CSS,
+  MARKED_JS,
   TOKENS_CSS,
 } from '../server/handlers/ui-shared.gen.ts';
 import {
@@ -19,6 +21,12 @@ import {
 import { CLIPBOARD_JS } from './clipboard.ts';
 import { TRANSFER_HUD, TRANSFER_JS } from './transfer-ui.ts';
 import { CONFIRM_CSS, CONFIRM_HTML, CONFIRM_JS } from './confirm-ui.ts';
+import {
+  NOTE_CARDS_CSS,
+  NOTE_CARDS_HTML,
+  NOTE_CARDS_HUD,
+  NOTE_CARDS_JS,
+} from './note-cards.ts';
 
 // Lousa única: sem collections, sem desenhos salvos, sem propostas. Tudo que
 // a IA (POST /canvas/shapes) ou qualquer cliente (WS diffs) desenha cai no
@@ -42,9 +50,14 @@ button{font-family:inherit}
 #board .qd-tool[data-name="image"]{display:none!important}
 
 /* ── Faixa superior flutuante (translúcida, sem barra sólida) ── */
-#hud{position:absolute;top:12px;left:12px;right:12px;z-index:50;display:flex;align-items:flex-start;justify-content:space-between;gap:10px;pointer-events:none}
-.hud-group{pointer-events:auto;display:flex;align-items:center;gap:10px;min-width:0;height:44px;padding:0 8px 0 16px;border:1px solid var(--border-mid);border-radius:var(--r-lg);background:var(--surface-2);background:color-mix(in srgb,var(--surface-2) 80%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);box-shadow:var(--sh-sm)}
-#hud-right{padding-left:14px;flex-shrink:0}
+#hud{position:absolute;top:12px;left:12px;right:12px;z-index:50;display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:8px;pointer-events:none}
+.hud-group{pointer-events:auto;display:flex;align-items:center;gap:10px;min-width:0;min-height:44px;padding:5px 8px 5px 16px;border:1px solid var(--border-mid);border-radius:var(--r-lg);background:var(--surface-2);background:color-mix(in srgb,var(--surface-2) 80%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);box-shadow:var(--sh-sm)}
+#hud-right{gap:4px;padding:5px;max-width:100%;flex-wrap:wrap}
+.hud-actions{display:flex;align-items:center;gap:2px;min-width:0;max-width:100%;flex-wrap:wrap}
+.hud-file-actions{padding-left:7px;margin-left:3px;border-left:1px solid var(--border-mid)}
+#hud #note-add{background:var(--surface-3);color:var(--text);padding-inline:10px}
+#hud #note-add:hover{background:var(--surface-4)}
+#hud .ghost-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .hud-title{display:flex;align-items:center;gap:9px;font-size:var(--fs-lg);font-weight:650;font-stretch:var(--stretch-display);letter-spacing:-.015em;white-space:nowrap}
 .hud-title .ico{width:17px;height:17px;color:var(--text-3)}
 .hud-sep{width:1px;height:18px;background:var(--border-mid);flex-shrink:0}
@@ -53,7 +66,8 @@ button{font-family:inherit}
 #peers[hidden]{display:none}
 #peers .ico{width:13px;height:13px}
 #status{white-space:nowrap}
-#hud .ghost-btn{margin-left:2px}
+#hud .ghost-btn{margin-left:0;white-space:nowrap}
+#hud .ghost-btn span{max-width:180px;overflow:hidden;text-overflow:ellipsis}
 
 /* ── Aviso (toast) ── */
 #toast{position:fixed;top:68px;left:50%;transform:translate(-50%,-6px);display:flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:12px;max-width:min(440px,calc(100vw - 24px));padding:9px 14px;border:1px solid var(--border-hi);border-radius:var(--r-lg);background:var(--surface-3);color:var(--text);font-size:var(--fs-sm);font-weight:560;box-shadow:var(--sh-md);opacity:0;pointer-events:none;transition:opacity .22s var(--ease),transform .22s var(--ease);z-index:100}
@@ -113,13 +127,17 @@ button{font-family:inherit}
 
 @media (max-width:760px){
   #canvas-status,#hud-left .hud-sep{display:none}
+  #export-btn span,#import-btn span{display:none}
+  #toast{top:116px}
 }
 @media (max-width:560px){
   #hud{top:8px;left:8px;right:8px}
-  .hud-title span,#hud .ghost-btn span{display:none}
-  .hud-group{padding-left:12px}
+  .hud-title span{display:none}
+  #link-btn span,#url-btn span{display:none}
+  #hud-left{padding-left:10px;gap:7px}
 }
 ${MACRO_LINKS_CSS}
+${NOTE_CARDS_CSS}
 ${URL_LINKS_CSS}
 ${CONFIRM_CSS}
 #link-btn[hidden],#mpick-unlink[hidden],.mlink-run[hidden]{display:none}
@@ -135,9 +153,6 @@ const ICON_CANVAS = ICON(
 const ICON_USERS = ICON(
   '<circle cx="9" cy="8" r="3.5"/><path d="M3 20v-1a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v1M16 4.7a3.5 3.5 0 0 1 0 6.6M18.5 14.5A5 5 0 0 1 21.5 19v1"/>',
 );
-const ICON_TRASH = ICON(
-  '<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>',
-);
 const ICON_MARK = ICON(
   '<path d="M12.5 20H20"/><path d="M4 20l.9-3.6a2 2 0 0 1 .5-.9L15.8 5.1a2.1 2.1 0 0 1 3 3L8.4 18.6a2 2 0 0 1-.9.5z"/><path d="m14.5 6.5 3 3"/>',
 );
@@ -148,14 +163,18 @@ const PAGE_BODY = `
     <h1 class="hud-title">${ICON_CANVAS}<span>Blueprint</span></h1>
     <span class="hud-sep"></span>
     <span id="canvas-status" class="chip" title="Lousa única: tudo é salvo automaticamente no servidor"></span>
-  </div>
-  <div class="hud-group" id="hud-right">
-    ${MACRO_LINKS_HUD}
-    ${URL_LINKS_HUD}
     <span id="peers" class="chip" hidden title="Pessoas na lousa">${ICON_USERS}<span id="conn-count"></span></span>
     <span id="status" class="status warn"><span id="status-text">Conectando</span></span>
+  </div>
+  <div class="hud-group" id="hud-right">
+    <div class="hud-actions">
+    ${NOTE_CARDS_HUD}
+    ${MACRO_LINKS_HUD}
+    ${URL_LINKS_HUD}
+    </div>
+    <div class="hud-actions hud-file-actions">
     ${TRANSFER_HUD}
-    <button class="ghost-btn danger" type="button" onclick="clearBoard()" title="Apagar tudo (para todos)">${ICON_TRASH}<span>Limpar</span></button>
+    </div>
   </div>
 </div>
 
@@ -168,6 +187,7 @@ const PAGE_BODY = `
 </div>
 
 ${MACRO_LINKS_HTML}
+${NOTE_CARDS_HTML}
 ${URL_LINKS_HTML}
 ${CONFIRM_HTML}
 <div id="toast"></div>
@@ -582,6 +602,7 @@ window.clearBoard = guardedClearBoard;
 
 ${CONFIRM_JS}
 ${MACRO_LINKS_JS}
+${NOTE_CARDS_JS}
 ${URL_LINKS_JS}
 ${CLIPBOARD_JS}
 ${TRANSFER_JS}
@@ -600,6 +621,8 @@ const PAGE = `<!DOCTYPE html>
 try{if(localStorage.getItem('docmap-theme')==='light')document.documentElement.dataset.theme='light'}catch(e){}
 </script>
 <link rel="stylesheet" href="/canvas/vendor/quickdraw/quickdraw.css">
+<script>${MARKED_JS.replace(/<\/script/gi, '<\\/script')}</script>
+<script>${DOMPURIFY_JS.replace(/<\/script/gi, '<\\/script')}</script>
 <style>
 ${FONT_CSS}
 ${TOKENS_CSS}

@@ -18,8 +18,8 @@ const ICON_UPLOAD = SVG(
 
 /** Botões do HUD (antes do Limpar). */
 export const TRANSFER_HUD = `
-    <button id="export-btn" class="ghost-btn" type="button" title="Salvar desenho, macros e links num arquivo em Downloads">${ICON_DOWNLOAD}<span>Exportar</span></button>
-    <button id="import-btn" class="ghost-btn" type="button" title="Abrir um blueprint exportado (substitui a lousa para todos)">${ICON_UPLOAD}<span>Importar</span></button>`;
+    <button id="export-btn" class="ghost-btn" type="button" aria-label="Exportar blueprint" title="Salvar desenho, macros e links num arquivo em Downloads">${ICON_DOWNLOAD}<span>Exportar</span></button>
+    <button id="import-btn" class="ghost-btn" type="button" aria-label="Importar blueprint" title="Abrir um blueprint exportado (substitui a lousa para todos)">${ICON_UPLOAD}<span>Importar</span></button>`;
 
 export const TRANSFER_JS = `
 // ── Exportar / importar ──
