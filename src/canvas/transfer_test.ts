@@ -9,6 +9,8 @@ import { resetBoardPersistForTests } from './board-file.ts';
 import { boardHub } from './hub.ts';
 import { exportCanvas, importCanvas } from './transfer.ts';
 import { createMacro, getMacroById, listMacros } from '../macros/store.ts';
+import { createNote, getNoteById, updateNote } from '../notes/store.ts';
+import { readAttachment, saveAttachment } from '../notes/attachments.ts';
 import type { BoardSnapshot } from './types.ts';
 
 const assertEquals = (actual: unknown, expected: unknown): void => {
@@ -40,12 +42,14 @@ const board = (): BoardSnapshot => ({
 const withTempBoard = async (fn: () => Promise<void>): Promise<void> => {
   const dir = await Deno.makeTempDir({ prefix: 'canvas-transfer-' });
   Deno.env.set('DOCMAP_CANVAS_FILE', `${dir}/board.json`);
+  Deno.env.set('DOCMAP_NOTES_DIR', `${dir}/notes`);
   resetBoardPersistForTests();
   try {
     await fn();
   } finally {
     resetBoardPersistForTests();
     Deno.env.delete('DOCMAP_CANVAS_FILE');
+    Deno.env.delete('DOCMAP_NOTES_DIR');
     await Deno.remove(dir, { recursive: true }).catch(() => {});
   }
 };
@@ -109,7 +113,13 @@ Deno.test('transfer: exporta e importa em outra máquina', async () => {
       assertEquals(bundle.macros.map((x) => x.id), [m.id]);
 
       const res = await importCanvas(dst, bundle);
-      assertEquals(res, { shapes: 3, macrosCreated: 1, macrosReused: 0 });
+      assertEquals(res, {
+        shapes: 3,
+        macrosCreated: 1,
+        macrosReused: 0,
+        notesCreated: 0,
+        notesReused: 0,
+      });
       const newId = boardHub.getSnapshot().document.store['shape:a'].macroId;
       const created = await getMacroById(dst, String(newId));
       assertEquals(created?.script, 'echo oi');
@@ -117,7 +127,13 @@ Deno.test('transfer: exporta e importa em outra máquina', async () => {
 
       // Reimportar o MESMO arquivo acha a cópia 'deploy-importada'.
       const twice = await importCanvas(dst, bundle);
-      assertEquals(twice, { shapes: 3, macrosCreated: 0, macrosReused: 1 });
+      assertEquals(twice, {
+        shapes: 3,
+        macrosCreated: 0,
+        macrosReused: 1,
+        notesCreated: 0,
+        notesReused: 0,
+      });
       assertEquals((await listMacros(dst)).length, 2);
 
       // Reimportar o próprio export no destino reaproveita pelo id.
@@ -129,4 +145,86 @@ Deno.test('transfer: exporta e importa em outra máquina', async () => {
       dst.close();
     }
   });
+});
+
+Deno.test('transfer: notas e imagens sobrevivem à importação e reimportação', async () => {
+  await withTempBoard(async () => {
+    const src = await Deno.openKv(':memory:');
+    const dst = await Deno.openKv(':memory:');
+    try {
+      const note = await createNote(src, {
+        title: 'Guia',
+        content: 'Inicial',
+        tags: ['guia'],
+        category: '',
+      });
+      const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 1, 2, 3]);
+      const image = await saveAttachment(note.id, png, 'image/png');
+      if (!image) throw new Error('falha ao criar anexo');
+      await updateNote(src, note.id, {
+        content: `## Guia\n![imagem](${image.url})`,
+      });
+      boardHub.restore({
+        document: {
+          store: { 'shape:note': geo('shape:note', { noteId: note.id }) },
+        },
+      }, null);
+      const bundle = await exportCanvas(src);
+      assertEquals(bundle.notes.length, 1);
+      assertEquals(bundle.notes[0].attachments.length, 1);
+      const parsed = parseBundle(JSON.parse(JSON.stringify(bundle)));
+      if ('error' in parsed) throw new Error(parsed.error);
+      const first = await importCanvas(dst, parsed.bundle);
+      assertEquals(first.notesCreated, 1);
+      const importedId = String(
+        boardHub.getSnapshot().document.store['shape:note'].noteId,
+      );
+      const imported = await getNoteById(dst, importedId);
+      if (!imported) throw new Error('nota importada ausente');
+      assertEquals(imported.title, 'Guia');
+      const filename = imported.content.match(/\/attachments\/([^)]*)/)?.[1];
+      if (!filename) throw new Error('anexo não remapeado');
+      const attached = await readAttachment(importedId, filename);
+      assertEquals(Array.from(attached?.bytes ?? []), Array.from(png));
+      await updateNote(dst, importedId, { content: 'Alteração local' });
+      const second = await importCanvas(dst, parsed.bundle);
+      assertEquals(second.notesReused, 1);
+      assertEquals(
+        boardHub.getSnapshot().document.store['shape:note'].noteId,
+        importedId,
+      );
+      assertEquals(
+        (await getNoteById(dst, importedId))?.content,
+        'Alteração local',
+      );
+    } finally {
+      src.close();
+      dst.close();
+    }
+  });
+});
+
+Deno.test('bundle rejeita anexos de notas inválidos', () => {
+  const note = {
+    id: '11111111-1111-4111-8111-111111111111',
+    title: 'x',
+    content: '',
+    tags: [],
+    category: '',
+    createdAt: '',
+    updatedAt: '',
+  };
+  const parsed = parseBundle({
+    version: 1,
+    snapshot: board(),
+    notes: [{
+      note,
+      attachments: [{
+        filename: '../x.png',
+        contentType: 'image/png',
+        data: 'AAAA',
+      }],
+    }],
+  });
+  assertEquals('error' in parsed, true);
 });

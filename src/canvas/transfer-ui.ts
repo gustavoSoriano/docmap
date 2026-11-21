@@ -18,7 +18,7 @@ const ICON_UPLOAD = SVG(
 
 /** Botões do HUD (antes do Limpar). */
 export const TRANSFER_HUD = `
-    <button id="export-btn" class="ghost-btn" type="button" aria-label="Exportar blueprint" title="Salvar desenho, macros e links num arquivo em Downloads">${ICON_DOWNLOAD}<span>Exportar</span></button>
+    <button id="export-btn" class="ghost-btn" type="button" aria-label="Exportar blueprint" title="Salvar desenho, notas, macros e links em Downloads">${ICON_DOWNLOAD}<span>Exportar</span></button>
     <button id="import-btn" class="ghost-btn" type="button" aria-label="Importar blueprint" title="Abrir um blueprint exportado (substitui a lousa para todos)">${ICON_UPLOAD}<span>Importar</span></button>`;
 
 export const TRANSFER_JS = `
@@ -36,16 +36,21 @@ function copyPath(path){
 function exportBoard(){
   if (store.size === 0) { showToast('A lousa está vazia'); return; }
   fetch('/canvas/export', { method: 'POST' }).then(function(r){ return r.json(); }).then(function(d){
-    if (!d || !d.ok) throw new Error('export');
-    var extra = d.macros ? ' com ' + plural(d.macros, 'macro', 'macros') : '';
+    if (!d || !d.ok) throw new Error((d && d.message) || 'Falha ao exportar');
+    var included = [];
+    if (d.macros) included.push(plural(d.macros, 'macro', 'macros'));
+    if (d.notes) included.push(plural(d.notes, 'nota', 'notas'));
+    var extra = included.length ? ' com ' + included.join(' e ') : '';
     showToastUndo('Salvo em Downloads' + extra, 'Copiar caminho', function(){ copyPath(d.path); }, 9000);
-  }).catch(function(){ showToast('Falha ao exportar'); });
+  }).catch(function(err){ showToast(err.message || 'Falha ao exportar'); });
 }
 
 function importSummary(d){
   var parts = ['Blueprint importado: ' + plural(d.shapes, 'forma', 'formas')];
   if (d.macrosCreated) parts.push(plural(d.macrosCreated, 'macro criada', 'macros criadas'));
   if (d.macrosReused) parts.push(plural(d.macrosReused, 'macro já existia', 'macros já existiam'));
+  if (d.notesCreated) parts.push(plural(d.notesCreated, 'nota criada', 'notas criadas'));
+  if (d.notesReused) parts.push(plural(d.notesReused, 'nota reaproveitada', 'notas reaproveitadas'));
   return parts.join(', ');
 }
 

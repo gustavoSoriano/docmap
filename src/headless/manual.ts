@@ -831,10 +831,12 @@ UI; botão Tema no topo, acompanha a preferência salva).
 
 O botão **+ Nota** adiciona um cartão vinculado a uma nota existente. O cartão
 mostra uma prévia formatada do conteúdo; **Abrir** mostra o editor original.
+Em notas longas, a roda do mouse ou o trackpad rola a prévia sob o cursor.
 Selecionar o cartão permite movê-lo, redimensioná-lo ou trocar a nota vinculada.
-Excluir o cartão não exclui a nota. O vínculo usa o ID da nota: o pacote JSON
-do blueprint não inclui a nota, que precisa existir no destino. A prévia é uma
-camada da interface e não aparece na exportação PNG da lousa.
+Excluir o cartão não exclui a nota. A prévia consulta a nota original a cada
+5 segundos e ao voltar à janela. O pacote JSON inclui as notas vinculadas e
+suas imagens anexadas. A prévia é uma camada da interface e não aparece na
+exportação PNG da lousa.
 
 ### Endpoints (porta :3333)
 
@@ -980,14 +982,18 @@ o snapshot e late joiners recebem o board completo via WS.
 
 ### Exportar e importar
 
-O pacote \`{ kind: 'docmap-canvas', version: 1, exportedAt, snapshot, macros }\`
+O pacote \`{ kind: 'docmap-blueprint', version: 1, exportedAt, snapshot, macros, notes }\`
 leva o desenho inteiro (imagens, links \`url\` e vínculos \`macroId\` vivem nos
-records) e as macros referenciadas, com script. Importar **substitui** a lousa
+records), as macros referenciadas com script e as notas vinculadas com imagens.
+Importar **substitui** a lousa
 para todos. Cada macro: mesmo id já existe → reaproveita; mesmo nome e mesmo
 script → reaproveita; senão cria (nome livre, ex.: \`deploy-importada\`) e
-remapeia o \`macroId\` das formas. Resposta: \`{ ok, shapes, macrosCreated,
-macrosReused }\`. \`POST /canvas/import\` também aceita um \`board.json\` cru
-(\`{ version: 1, snapshot }\`), sem macros.
+remapeia o \`macroId\` das formas. Notas existentes são reaproveitadas sem
+sobrescrever alterações locais; as demais são criadas e os vínculos e imagens
+remapeados. Reimportar o mesmo pacote reaproveita as notas importadas antes.
+Resposta: \`{ ok, shapes, macrosCreated, macrosReused, notesCreated,
+notesReused }\`. \`POST /canvas/import\` também aceita um \`board.json\` cru
+(\`{ version: 1, snapshot }\`), sem macros nem notas.
 
 ### Quick start
 

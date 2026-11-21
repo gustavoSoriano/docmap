@@ -12,23 +12,31 @@ import { json } from '../server/response.ts';
 import { parseBundle } from './bundle.ts';
 import { exportCanvas, importCanvas } from './transfer.ts';
 
-/** Teto do arquivo lido do disco (mesmo do board.json + folga das macros). */
-const MAX_FILE_BYTES = 24 * 1024 * 1024;
+/** Inclui o desenho e as imagens das notas, codificadas no pacote JSON. */
+const MAX_FILE_BYTES = 128 * 1024 * 1024;
 
 const stampOf = (iso: string): string =>
   iso.slice(0, 16).replace('T', '-').replace(':', '');
 
 const saveToDownloads = async (kv: Deno.Kv): Promise<Response> => {
   const bundle = await exportCanvas(kv);
+  const contents = JSON.stringify(bundle, null, 2);
+  if (new TextEncoder().encode(contents).length > MAX_FILE_BYTES) {
+    return json({
+      error: 'bundle_too_large',
+      message: 'O blueprint ultrapassa o limite de 128 MB.',
+    }, 413);
+  }
   const filename = `docmap-blueprint-${stampOf(bundle.exportedAt)}.json`;
   const path = `${Deno.env.get('HOME') ?? '.'}/Downloads/${filename}`;
-  await Deno.writeTextFile(path, JSON.stringify(bundle, null, 2));
+  await Deno.writeTextFile(path, contents);
   return json({
     ok: true,
     path,
     filename,
     shapes: Object.keys(bundle.snapshot.document.store).length,
     macros: bundle.macros.length,
+    notes: bundle.notes.length,
   });
 };
 
@@ -79,7 +87,14 @@ export const routeCanvasTransfer = (
 ): Promise<Response> | null => {
   if (pathname === '/canvas/export') {
     if (req.method === 'GET') return exportCanvas(kv).then((b) => json(b));
-    if (req.method === 'POST') return saveToDownloads(kv);
+    if (req.method === 'POST') {
+      return saveToDownloads(kv).catch((err) =>
+        json({
+          error: 'export_failed',
+          message: err instanceof Error ? err.message : 'Falha ao exportar',
+        }, 500)
+      );
+    }
   }
   if (req.method !== 'POST') return null;
   if (pathname === '/canvas/import') return importPosted(kv, req);

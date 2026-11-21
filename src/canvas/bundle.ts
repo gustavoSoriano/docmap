@@ -4,6 +4,8 @@
 // funcionar em outra máquina. Funções puras: o I/O fica em transfer.ts.
 
 import type { Macro } from '../macros/types.ts';
+import type { Note } from '../notes/types.ts';
+import { detectImageMime, validFileName } from '../notes/attachments.ts';
 import { validateSnapshot } from './hub.ts';
 import type { BoardRecord, BoardSnapshot } from './types.ts';
 
@@ -16,6 +18,16 @@ export interface CanvasBundle {
   readonly exportedAt: string;
   readonly snapshot: BoardSnapshot;
   readonly macros: readonly Macro[];
+  readonly notes: readonly BundledNote[];
+}
+
+export interface BundledNote {
+  readonly note: Note;
+  readonly attachments: readonly {
+    readonly filename: string;
+    readonly contentType: string;
+    readonly data: string;
+  }[];
 }
 
 export type ParsedBundle =
@@ -31,16 +43,26 @@ export const linkedMacroIds = (snapshot: BoardSnapshot): string[] => {
   return [...ids];
 };
 
+export const linkedNoteIds = (snapshot: BoardSnapshot): string[] => {
+  const ids = new Set<string>();
+  for (const rec of Object.values(snapshot.document.store)) {
+    if (typeof rec.noteId === 'string' && rec.noteId) ids.add(rec.noteId);
+  }
+  return [...ids];
+};
+
 export const buildBundle = (
   snapshot: BoardSnapshot,
   macros: readonly Macro[],
   exportedAt: string,
+  notes: readonly BundledNote[] = [],
 ): CanvasBundle => ({
   kind: BUNDLE_KIND,
   version: 1,
   exportedAt,
   snapshot,
   macros,
+  notes,
 });
 
 const isObject = (v: unknown): v is Record<string, unknown> =>
@@ -50,6 +72,41 @@ const isMacroLike = (v: unknown): v is Macro =>
   isObject(v) && typeof v.id === 'string' && !!v.id &&
   typeof v.name === 'string' && typeof v.title === 'string' &&
   typeof v.script === 'string';
+
+const isBundledNote = (v: unknown): v is BundledNote => {
+  if (!isObject(v) || !isObject(v.note) || !Array.isArray(v.attachments)) {
+    return false;
+  }
+  const n = v.note;
+  if (
+    typeof n.id !== 'string' || !/^[a-f0-9-]{36}$/i.test(n.id) ||
+    typeof n.title !== 'string' || typeof n.content !== 'string' ||
+    typeof n.category !== 'string' || !Array.isArray(n.tags) ||
+    !n.tags.every((tag) => typeof tag === 'string') ||
+    typeof n.createdAt !== 'string' || typeof n.updatedAt !== 'string' ||
+    (n.supersededBy !== undefined &&
+      (typeof n.supersededBy !== 'string' || n.supersededBy === n.id)) ||
+    (n.obsoleteReason !== undefined && typeof n.obsoleteReason !== 'string') ||
+    (n.supersededAt !== undefined && typeof n.supersededAt !== 'string')
+  ) return false;
+  const seen = new Set<string>();
+  return v.attachments.every((a) => {
+    if (
+      !isObject(a) || typeof a.filename !== 'string' ||
+      !validFileName(a.filename) ||
+      seen.has(a.filename) || typeof a.contentType !== 'string' ||
+      typeof a.data !== 'string' || a.data.length > 7_000_000
+    ) return false;
+    seen.add(a.filename);
+    try {
+      const bytes = Uint8Array.fromBase64(a.data);
+      return bytes.length > 0 && bytes.length <= 5 * 1024 * 1024 &&
+        detectImageMime(bytes) === a.contentType;
+    } catch {
+      return false;
+    }
+  });
+};
 
 /**
  * Valida o arquivo importado. Aceita o pacote completo ou só um documento
@@ -70,13 +127,35 @@ export const parseBundle = (v: unknown): ParsedBundle => {
   if (!Array.isArray(macros) || !macros.every(isMacroLike)) {
     return { error: 'lista de macros inválida' };
   }
+  const notes = v.notes ?? [];
+  if (
+    !Array.isArray(notes) || !notes.every(isBundledNote) ||
+    new Set(notes.map((item) => item.note.id)).size !== notes.length
+  ) {
+    return { error: 'lista de notas inválida' };
+  }
   return {
     bundle: buildBundle(
       v.snapshot as BoardSnapshot,
       macros,
       typeof v.exportedAt === 'string' ? v.exportedAt : '',
+      notes,
     ),
   };
+};
+
+export const remapNoteIds = (
+  snapshot: BoardSnapshot,
+  idMap: ReadonlyMap<string, string>,
+): BoardSnapshot => {
+  const store: Record<string, BoardRecord> = {};
+  for (const [id, rec] of Object.entries(snapshot.document.store)) {
+    const next = typeof rec.noteId === 'string'
+      ? idMap.get(rec.noteId)
+      : undefined;
+    store[id] = next && next !== rec.noteId ? { ...rec, noteId: next } : rec;
+  }
+  return { document: { store } };
 };
 
 /** Troca os `macroId` das formas conforme o mapa (id antigo → id novo). */

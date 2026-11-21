@@ -28,7 +28,8 @@ export const NOTE_CARDS_CSS = `
 .note-card-head{display:flex;align-items:center;gap:8px;padding:12px 14px 8px;border-bottom:1px solid var(--border-soft);font-weight:650;font-size:14px;min-height:45px}
 .note-card-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
 .note-card-edit{pointer-events:auto;cursor:pointer;border:1px solid var(--border-mid);border-radius:6px;padding:5px 8px;background:var(--surface-3);color:var(--text);font:inherit;font-size:12px}
-.note-card-body{padding:12px 14px;overflow:hidden;overflow-wrap:anywhere;font-size:13px;line-height:1.5;color:var(--text-2)}
+.note-card-body{flex:1;min-height:0;padding:12px 14px;overflow-x:hidden;overflow-y:auto;overflow-wrap:anywhere;font-size:13px;line-height:1.5;color:var(--text-2);scrollbar-width:thin;scrollbar-color:var(--border-hi) transparent}
+.note-card-body:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .note-card-body > :first-child{margin-top:0}
 .note-card-body > :last-child{margin-bottom:0}
 .note-card-body p,.note-card-body ul,.note-card-body ol,.note-card-body blockquote,.note-card-body pre,.note-card-body table{margin:0 0 10px}
@@ -71,7 +72,7 @@ var noteSavedVersion = 0;
 function refreshCardNote(id){
   if (noteLoading[id]) return;
   noteLoading[id] = true;
-  fetch('/notes/' + encodeURIComponent(id)).then(function(r){
+  fetch('/notes/' + encodeURIComponent(id), { cache: 'no-store' }).then(function(r){
     if (r.status === 404) return null;
     if (!r.ok) throw new Error('Falha ao carregar nota');
     return r.json();
@@ -92,6 +93,7 @@ function ensureNoteCard(shape){
     if (s && s.noteId) openNoteEditor(s.noteId);
   };
   var body = document.createElement('div'); body.className = 'note-card-body';
+  body.tabIndex = 0; body.setAttribute('aria-label', 'Prévia da nota, conteúdo rolável');
   head.appendChild(title); head.appendChild(edit); card.appendChild(head); card.appendChild(body);
   noteLayer.appendChild(card);
   noteCards[shape.id] = { el: card, title: title, body: body, edit: edit };
@@ -138,6 +140,31 @@ function queueNoteSync(){
   noteSyncPending = true;
   requestAnimationFrame(function(){ noteSyncPending = false; syncNoteCards(); });
 }
+// A camada da nota deixa os gestos de seleção e arrasto chegarem à lousa.
+// Capturamos apenas a rolagem sobre conteúdo que realmente ultrapassa o cartão.
+document.addEventListener('wheel', function(e){
+  if (e.ctrlKey || e.metaKey || !e.deltaY || Math.abs(e.deltaX) > Math.abs(e.deltaY) || !boardEl.contains(e.target)) return;
+  var z = board.editor.camera.z;
+  var hit = null;
+  store.shapes().forEach(function(s){
+    var card = noteCards[s.id];
+    if (!card || card.el.hidden || card.body.scrollHeight <= card.body.clientHeight + 1) return;
+    var p = board.editor.pageToScreen(s.x, s.y);
+    var w = (s.props.w || 1) * z, h = (s.props.h || 1) * z;
+    var dx = e.clientX - (p.x + w / 2), dy = e.clientY - (p.y + h / 2);
+    var angle = -(s.rot || 0), cos = Math.cos(angle), sin = Math.sin(angle);
+    var x = dx * cos - dy * sin + w / 2, y = dx * sin + dy * cos + h / 2;
+    var body = card.body;
+    if (x < body.offsetLeft || x > body.offsetLeft + body.clientWidth ||
+        y < body.offsetTop || y > body.offsetTop + body.clientHeight) return;
+    if (!hit || (s.z || 0) > hit.z) hit = { body: body, z: s.z || 0 };
+  });
+  if (!hit) return;
+  var factor = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? hit.body.clientHeight : 1;
+  hit.body.scrollTop += e.deltaY * factor;
+  e.preventDefault();
+  e.stopPropagation();
+}, { capture: true, passive: false });
 function renderNoteChoices(){
   var q = noteSearch.value.trim().toLowerCase();
   var rows = noteChoices.filter(function(n){ return (n.title + ' ' + (n.preview || '') + ' ' + (n.tags || []).join(' ')).toLowerCase().indexOf(q) !== -1; });
@@ -212,6 +239,14 @@ document.addEventListener('keydown', function(e){ if (e.key === 'Escape') { if (
 board.editor.on('camera', queueNoteSync);
 board.editor.on('selection', queueNoteSync);
 store.listen(queueNoteSync);
-setInterval(function(){ if (!document.hidden) Object.keys(noteCache).forEach(refreshCardNote); }, 15000);
+function refreshVisibleNotes(){
+  if (document.hidden) return;
+  var ids = new Set();
+  store.shapes().forEach(function(s){ if (s.noteId) ids.add(s.noteId); });
+  ids.forEach(refreshCardNote);
+}
+setInterval(refreshVisibleNotes, 5000);
+window.addEventListener('focus', refreshVisibleNotes);
+document.addEventListener('visibilitychange', refreshVisibleNotes);
 queueNoteSync();
 `;

@@ -38,7 +38,8 @@ export const podcastsDir = (): string => `${dataDir()}/podcasts`;
 // ════ Notas: anexos de imagem ════
 // Imagens coladas nas notas ficam fora do KV (limite de ~64 KiB por valor),
 // junto do data dir. O KV guarda só o markdown com a referência.
-export const notesDir = (): string => `${dataDir()}/notes`;
+export const notesDir = (): string =>
+  Deno.env.get('DOCMAP_NOTES_DIR') ?? `${dataDir()}/notes`;
 
 export const noteAttachmentsDir = (noteId: string): string =>
   `${notesDir()}/${noteId}`;
