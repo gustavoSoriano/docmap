@@ -80,6 +80,8 @@ sudo tee "${APP_DIR}/Contents/Info.plist" > /dev/null << 'PLIST'
     <true/>
     <key>LSUIElement</key>
     <false/>
+    <key>NSMicrophoneUsageDescription</key>
+    <string>O DocMap usa o microfone na ligação de voz com a IA (botão do Blueprint).</string>
 </dict>
 </plist>
 PLIST

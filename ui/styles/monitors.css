@@ -181,20 +181,41 @@
   overflow: auto;
 }
 
-#mon-status.active {
+/* O status é um select: o humano pode reabrir/pausar/concluir. */
+.mon-status-sel {
+  height: 24px;
+  padding: 0 28px 0 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-xs);
+  background-color: var(--surface-3);
+  background-position: right 6px center;
+  background-size: 14px;
+  font: inherit;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  cursor: pointer;
+}
+.mon-status-sel:hover {
+  border-color: var(--border-hi);
+}
+.mon-status-sel.active {
   color: var(--ok);
 }
-#mon-status.paused {
+.mon-status-sel.paused {
   color: var(--text-3);
 }
-#mon-status.halted {
+.mon-status-sel.halted {
   color: var(--danger);
 }
-#mon-status.review {
+.mon-status-sel.review {
   color: var(--warn);
 }
-#mon-status.done {
+.mon-status-sel.done {
   color: var(--info);
+}
+.mon-status-sel option {
+  color: var(--text);
+  background: var(--surface-2);
 }
 
 /* ════════ Stats ════════ */

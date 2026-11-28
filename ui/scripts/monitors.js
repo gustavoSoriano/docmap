@@ -126,9 +126,7 @@ const renderMonitorDetail = (m) => {
   $('mon-active').hidden = false;
 
   $('mon-title').textContent = m.title || 'Sem título';
-  const status = $('mon-status');
-  status.textContent = MON_STATUS_LABEL[m.status] || m.status;
-  status.className = 'chip ' + m.status;
+  renderMonitorStatusSelect(m);
   $('mon-objective').textContent = m.objective || '(sem objetivo)';
 
   const review = $('mon-review');
@@ -163,6 +161,51 @@ const renderMonitorDetail = (m) => {
   renderMonitorStats(m);
   renderMonitorSide(m);
   renderMonitorTimeline(m);
+};
+
+// Estados que o humano escolhe; `halted`/`review` só aparecem quando são o atual.
+const MON_MANUAL_STATUS = ['active', 'paused', 'done'];
+
+const renderMonitorStatusSelect = (m) => {
+  const select = $('mon-status');
+  const options = MON_MANUAL_STATUS.includes(m.status)
+    ? MON_MANUAL_STATUS
+    : [m.status, ...MON_MANUAL_STATUS];
+  select.innerHTML = options.map((s) =>
+    `<option value="${s}" ${MON_MANUAL_STATUS.includes(s) ? '' : 'disabled'}>${escHtml(MON_STATUS_LABEL[s] || s)}</option>`
+  ).join('');
+  select.value = m.status;
+  select.className = 'sel mon-status-sel ' + m.status;
+};
+
+const changeMonitorStatus = async (status) => {
+  if (!currentMonitor || status === currentMonitor.status) return;
+  const previous = currentMonitor.status;
+  if (status === 'done') {
+    const ok = await confirmDialog(
+      `Marcar "${currentMonitor.title}" como concluído? A IA para de receber execuções.`,
+      { okLabel: 'Concluir' },
+    );
+    if (!ok) return renderMonitorStatusSelect(currentMonitor);
+  }
+  const res = await fetch(`/monitors/${currentMonitor.id}/status`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ status }),
+  });
+  if (!res.ok) {
+    const msg = await res.text();
+    console.error('Erro ao alterar status do monitor:', res.status, msg);
+    renderMonitorStatusSelect(currentMonitor);
+    return toast(msg === 'expired'
+      ? 'Prazo vencido — edite o prazo antes de reativar'
+      : 'Não consegui alterar o status');
+  }
+  toast(status === 'active' && previous !== 'paused'
+    ? 'Monitor reativado. Avise a IA para voltar ao inbox.'
+    : `Status: ${MON_STATUS_LABEL[status]}`);
+  await loadMonitorsList();
+  await refreshCurrentMonitor(true);
 };
 
 const renderMonitorStats = (m) => {

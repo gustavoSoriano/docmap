@@ -36,6 +36,8 @@ const fetchHint = (r: ResolvedRef): string => {
       return `GET /podcasts/${r.targetId}`;
     case 'favorite':
       return r.extra?.url ?? `GET /favorites/${r.targetId}`;
+    case 'source':
+      return `GET /sources/topics/${r.targetId}/context?role=consumer`;
   }
 };
 

@@ -120,6 +120,22 @@ const ICON_PATHS = {
   reply: '<path d="m9.5 14-5-5 5-5"/><path d="M4.5 9H14a6 6 0 0 1 6 6v3.5"/>',
   shield: '<path d="M12 3 5 6v5.5c0 4.2 2.9 8 7 9.5 4.1-1.5 7-5.3 7-9.5V6z"/><path d="m9 12 2 2 4-4"/>',
   'bar-chart': '<path d="M4 20h16"/><path d="M7.5 16v-5M12 16V6M16.5 16v-8"/>',
+  // Logos das fontes: glifos próprios e simplificados, monocromáticos
+  // (currentColor), desenhados para esta grade — sem cor nem arquivo de marca.
+  // Slack: quatro cápsulas em cata-vento ao redor do centro.
+  'brand-slack': '<rect x="9.2" y="2.8" width="3.6" height="9" rx="1.8"/><rect x="12.2" y="9.2" width="9" height="3.6" rx="1.8"/><rect x="11.2" y="12.2" width="3.6" height="9" rx="1.8"/><rect x="2.8" y="11.2" width="9" height="3.6" rx="1.8"/>',
+  // Jira: losango com o losango menor preenchido dentro.
+  'brand-jira': '<path d="M12 2.8 21.2 12 12 21.2 2.8 12z"/><path d="M12 8.6 15.4 12 12 15.4 8.6 12z" fill="currentColor"/>',
+  // Google Docs: folha com canto dobrado preenchido e linhas de texto.
+  'brand-gdocs': '<path d="M6.5 3h7.5l4.5 4.5V21h-12z"/><path d="M14 3v4.5h4.5" fill="currentColor" fill-opacity=".35"/><path d="M9 11.5h6.5M9 14.5h6.5M9 17.5h4"/>',
+  // Google Sheets: folha com canto dobrado e uma tabela 2x2.
+  'brand-gsheets': '<path d="M6.5 3h7.5l4.5 4.5V21h-12z"/><path d="M14 3v4.5h4.5" fill="currentColor" fill-opacity=".35"/><rect x="8.8" y="10.8" width="7.4" height="7" rx=".6"/><path d="M8.8 14.3h7.4M12.5 10.8v7"/>',
+  // Grid (arquivos do MELI): sem logo público conhecido; quadro com treliça.
+  'brand-grid': '<rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M9.2 3.5v17M14.8 3.5v17M3.5 9.2h17M3.5 14.8h17"/>',
+  // Outro: quadro com seta saindo (fonte genérica com link).
+  'source-other': '<rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="m9.5 14.5 5-5M10.5 9.5h4v4"/>',
+  // Fontes: antena de sinais chegando (modo Fontes)
+  rss: '<path d="M5 11a8 8 0 0 1 8 8"/><path d="M5 4.5A14.5 14.5 0 0 1 19.5 19"/><circle cx="6" cy="18" r="1.6" fill="currentColor"/>',
 };
 
 const ICON = (name, cls = '') =>

@@ -1,7 +1,7 @@
 // ════ Headless API — manual para agentes externos ════
 // Fonte canônica das instruções que Claude Code, Codex, opencode e outros
 // agentes usam para operar o docmap pela API local sem depender da UI.
-export const HEADLESS_MANUAL_VERSION = '13.5.0';
+export const HEADLESS_MANUAL_VERSION = '13.7.0';
 
 export type HeadlessManualRole = 'orchestrator' | 'executor' | 'reviewer';
 
@@ -69,6 +69,14 @@ export const HEADLESS_FEATURES: readonly HeadlessManualFeature[] = [
     summary:
       'Relógio + ledger: long-poll entrega runs, guardrails e orçamento barram loops; a IA traz as fontes.',
     tags: ['monitors', 'automation', 'agents', 'scheduling', 'guardrails'],
+  },
+  {
+    id: 'sources',
+    title: 'Fontes',
+    heading: 'Fontes — temas vigiados por uma IA, lidos por todas as sessões',
+    summary:
+      'Ledger de fontes por tema: a IA registradora grava registros (fatos com link, só-acrescentar, por dia), o humano dá parecer, as sessões leem um contexto compacto.',
+    tags: ['sources', 'agents', 'ledger', 'context', 'realtime'],
   },
   {
     id: 'study',
@@ -415,9 +423,9 @@ Bloqueio: \`blockedReason\` diz o que falta (fila "aguardando humano").
 | PUT | \`/trilhas/:id/signals/:signalId\` | Resolve \`{ resolution?, by? }\` ou reabre \`{ status: "open" }\` |
 | DELETE | \`/trilhas/:id/signals/:signalId\` | Remove sinal |
 | GET | \`/trilhas/:id/refs\` | Referências a artefatos (com título resolvido; \`missing\` se o alvo sumiu) |
-| POST | \`/trilhas/:id/refs\` | Anexa \`{ kind: note\\|skill\\|macro\\|podcast\\|favorite, targetId, role?: context\\|guardrail, nodeId? }\`; sem \`nodeId\` fixa na trilha inteira |
+| POST | \`/trilhas/:id/refs\` | Anexa \`{ kind: note\\|skill\\|macro\\|podcast\\|favorite\\|source, targetId, role?: context\\|guardrail, nodeId? }\`; sem \`nodeId\` fixa na trilha inteira |
 | DELETE | \`/trilhas/:id/refs/:refId\` | Remove referência |
-| GET | \`/trilhas/:id/arsenal[?q=]\` | Sem \`q\`: só o que vale para a trilha (fixados + guardrails ativos por tag). Com \`q\`: busca no acervo todo, agrupada em \`guardrails\`, \`skills\`, \`macros\`, \`notes\`, \`podcasts\`, \`favorites\` |
+| GET | \`/trilhas/:id/arsenal[?q=]\` | Sem \`q\`: só o que vale para a trilha (fixados + guardrails ativos por tag). Com \`q\`: busca no acervo todo, agrupada em \`guardrails\`, \`skills\`, \`macros\`, \`notes\`, \`podcasts\`, \`favorites\`, \`sources\` |
 | POST | \`/trilhas/:id/layout\` | Reorganiza blocos por \`group\` e dependência (aceita \`{ heights }\` medidas pela UI) |
 | POST | \`/trilhas/:id/macros/:macroRef/run\` | Executa macro \`{ input?, nodeId?, by? }\` e registra evento; devolve \`{ ok, code, output }\` |
 | GET | \`/trilhas/:id/stream\` | SSE: evento \`change\` a cada mudança (a UI refaz o GET) |
@@ -438,7 +446,7 @@ A trilha é o quadro compartilhado entre humano e agentes. Comece SEMPRE por
   Precisa de decisão do humano? \`kind: "question"\` ou \`"pending"\`. Risco sem
   trava? \`"warning"\`. Eles formam a fila **Atenção** que o humano acompanha.
 - **Referências** = ponte para o acervo. \`POST .../refs\` anexa nota, skill,
-  macro, podcast ou favorito a um bloco (ou fixa na trilha, sem \`nodeId\`).
+  macro, podcast, favorito ou tema de Fontes (\`kind: source\`) a um bloco (ou fixa na trilha, sem \`nodeId\`).
   Macro anexada vira botão ▶ no bloco. \`role: "guardrail"\` em uma nota a
   torna regra inegociável. Notas com a tag \`i-guardrail\` que compartilham tag
   com a trilha entram sozinhas como guardrail.
@@ -1217,6 +1225,7 @@ decide em \`POST /monitors/<id>/decide\` com
 | POST | \`/monitors/:id/kick\` | Antecipa o próximo vencimento (humano) |
 | POST | \`/monitors/:id/pause\` | Pausa \`{ reason? }\` |
 | POST | \`/monitors/:id/resume\` | Retoma (só humano; 409 se prazo venceu) |
+| POST | \`/monitors/:id/status\` | Troca manual \`{ status: active\\|paused\\|done }\` — **só UI :3333** (403 na :3334); reabre um monitor concluído por engano |
 | POST | \`/monitors/:id/decide\` | Aceita/rejeita conclusão em review |
 | GET | \`/monitors/:id/prompt\` | Prompt markdown copiável |
 | GET | \`/monitors/:id/runs?limit=100\` | Timeline (mais recente primeiro) |
@@ -1239,6 +1248,127 @@ decide em \`POST /monitors/<id>/decide\` com
 - **Prazo final** (default 7 dias) → \`halted\`.
 - \`paused\`, \`halted\`, \`review\` e \`done\` **não entregam tick**. Só o humano
   retoma ou decide.
+
+## Fontes — temas vigiados por uma IA, lidos por todas as sessões
+
+Um **tema de fontes** junta as fontes de um assunto (threads do Slack, docs,
+planilhas, Jira...) e o histórico do que mudou nelas. O docmap **não chama
+LLM** e **não conhece as fontes**: é só o ledger. Cada tema tem **dois papéis**:
+
+- **IA registradora** (monitor/agendador, headless): **somente leitura nas
+  fontes** — nunca escreve, comenta, reage, edita, move nem envia nada nelas.
+  Lê pelos próprios conectores e grava aqui só **fatos com link**. Não julga,
+  não aponta contradição, não interpreta impacto.
+- **IA consumidora** (as sessões de cada tema): só **lê** o contexto. É ela
+  quem **avisa o humano de qualquer contradição**, citando os links; sem
+  evidência concreta, diz que não sabe.
+- **Humano**: dá **parecer** (veredito + comentário) sobre um ou mais
+  registros, só pela UI (:3333). Na AI API (:3334) a escrita de parecer é
+  **403**: nenhuma IA grava parecer. Para a consumidora, parecer vigente é
+  decisão tomada; registro novo que o contradiga → avisar o humano.
+
+Nomes: módulo **Fontes**; agrupamento = **tema**; mudança gravada pela IA =
+**registro** (\`entry\`); review humana = **parecer** (\`review\`).
+
+Prompts copiáveis: \`GET /sources/topics/:id/prompt?role=recorder\` (padrão) e
+\`?role=consumer\`. Os dois mandam carregar a skill conversa-curta
+(\`curl http://127.0.0.1:3334/skills/conversa-curta\`) e **parar com erro
+visível** se ela não vier (404 etc.).
+
+### Ciclo da IA registradora
+
+1. Ler o contexto desde o último cursor (com o papel, para filtrar guardrails;
+   para \`role=recorder\` o contexto vem SEM pareceres):
+\`\`\`bash
+curl -s "http://127.0.0.1:3334/sources/topics/<id>/context?role=recorder&since=<cursor>"
+\`\`\`
+2. Olhar cada fonte com os seus conectores (só leitura) e **só o que a fonte
+   manda observar** (\`watch\`; o resto não se registra). Fonte \`grid\` se lê
+   pela skill/engine do Grid (\`grid-sharing:grid\`), nunca por fetch de navegador.
+3. Fato novo → registro (refUrl obrigatório, \`summary\` até 280 caracteres):
+\`\`\`bash
+curl -s -X POST "http://127.0.0.1:3334/sources/topics/<id>/entries" \\
+  -H 'Content-Type: application/json' -d '{
+    "sourceId": "<sourceId>",
+    "summary": "Até duas frases curtas.",
+    "refUrl": "https://link-direto-do-fato",
+    "supersedes": "<entryId antigo, opcional>",
+    "attention": "info",
+    "raw": "(opcional) trecho bruto — vai para arquivo, não para o KV"
+  }'
+\`\`\`
+- Sem \`refUrl\` http(s), \`summary\` acima do teto, \`sourceId\` inexistente ou
+  \`supersedes\` inexistente/de outro tema/já obsoleto → **422** com \`problems\`.
+- \`supersedes\` marca o antigo como \`obsolete\` + \`supersededBy\` no mesmo commit.
+- \`attention\` (opcional, padrão \`info\`): \`info\` | \`open\` | \`question\` | \`risk\` |
+  \`divergence\` | \`blocker\`. Marque só quando o próprio fato (com o link)
+  sustenta a marca. \`reviewing\`, \`resolved\` e \`dismissed\` são do humano
+  (UI); a IA enviando esses valores recebe **422**.
+4. Nada mudou → \`POST /sources/topics/<id>/seen\` com \`{"sourceId":"..."}\`.
+5. Falhou ao acessar → \`POST .../seen\` com \`{"sourceId":"...","error":"..."}\`.
+
+### Leitura das sessões (consumidora)
+
+- \`GET /sources/topics/:id/context?role=consumer\` → \`sources[].current\`
+  (vigentes por fonte; cada registro com parecer traz \`reviews: [{id, verdict}]\`),
+  \`reviews\` (pareceres vigentes), \`changes\` e \`reviewChanges\` (só com
+  \`since\`), \`attention\` (registros vigentes que pedem atenção: \`blocker\`,
+  \`divergence\`, \`risk\`, \`question\`, \`open\`, \`reviewing\`; avise o humano
+  primeiro; ausente com \`role=recorder\`), \`totals\` e \`cursor\` (guarde para
+  o próximo \`since\`).
+- Recortes: \`?since=<iso>\`, \`?day=yyyy-mm-dd\`, \`?source=<sourceId>\`.
+- \`role\`: \`recorder\` | \`consumer\` filtra \`topic.guardrails\` pelo papel (já sem
+  o prefixo) e devolve só os travados daquele papel. **Sem \`role\`**: todos os
+  guardrails como gravados (com prefixo) e todos os travados.
+- Parâmetro inválido → 422 (nunca é ignorado em silêncio).
+
+### Endpoints
+
+| Método | Endpoint | Descrição |
+|--------|----------|-----------|
+| GET | \`/sources/topics\` | Lista temas com fontes (\`state\` derivado) e \`summary\` |
+| POST | \`/sources/topics\` | Cria \`{ title, description?, tags?, guardrails?, defaultGuardrails? }\` |
+| GET | \`/sources/topics/:id\` | Tema + \`sources[]\` + \`lockedGuardrails\` + \`deepLink\` |
+| PUT | \`/sources/topics/:id\` | Edita campos parciais |
+| DELETE | \`/sources/topics/:id\` | Remove tema, fontes, histórico e arquivos raw |
+| POST | \`/sources/topics/:id/sources\` | Adiciona fonte \`{ kind, title, url, watch?, watchNote? }\` |
+| PUT | \`/sources/topics/:id/sources/:sourceId\` | Edita fonte |
+| DELETE | \`/sources/topics/:id/sources/:sourceId\` | Remove fonte (409 se tiver histórico) |
+| POST | \`/sources/topics/:id/seen\` | "Olhei" \`{ sourceId, error? }\` (sem criar registro) |
+| POST | \`/sources/topics/:id/entries\` | Grava registro (só-acrescentar) |
+| GET | \`/sources/topics/:id/entries?day=&source=&since=&status=&limit=\` | Histórico (\`status\`: \`current\` padrão, \`obsolete\`, \`all\`) |
+| GET | \`/sources/topics/:id/entries/:entryId\` | Registro avulso |
+| GET | \`/sources/topics/:id/entries/:entryId/raw\` | Conteúdo bruto (text/plain) |
+| PUT | \`/sources/topics/:id/entries/:entryId/attention\` | Status do registro \`{ attention }\` — **só UI :3333** (403 na :3334); o fato não muda, só o status |
+| POST | \`/sources/topics/:id/reviews\` | Parecer \`{ entryIds[], verdict, comment?, supersedes? }\` — **só UI :3333** (403 na :3334) |
+| GET | \`/sources/topics/:id/reviews?status=&since=\` | Pareceres (\`current\` padrão, \`obsolete\`, \`all\`) |
+| GET | \`/sources/topics/:id/reviews/:reviewId\` | Parecer avulso |
+| GET | \`/sources/topics/:id/context?role=&since=&day=&source=\` | Contexto compacto para sessões |
+| GET | \`/sources/topics/:id/prompt?role=recorder\\|consumer\` | Prompt markdown copiável |
+| GET | \`/sources/topics/:id/stream\` | SSE sem payload: \`event: change\` (refaça o GET) |
+| GET | \`/sources/stream\` | SSE de qualquer tema |
+| GET | \`/sources/defaults\` | Guardrails padrão/travados, \`kind\`s e tetos |
+
+- \`kind\`: \`slack\` | \`jira\` | \`doc\` (Google Docs) | \`sheet\` (Google Sheets) |
+  \`grid\` (arquivos do MELI) | \`outro\`; \`url\` http(s) obrigatória.
+- \`watch\`: lista não vazia de \`conteudo\` | \`comentarios\` | \`anexos\` |
+  \`historico-de-versoes\` (fonte antiga sem o campo = \`["conteudo"]\`);
+  \`watchNote\`: texto livre até 500 caracteres (422 se passar).
+- Parecer: \`entryIds\` com 1 a 50 registros existentes **do mesmo tema**,
+  \`verdict\` até 140 e \`comment\` até 2000 caracteres; sem link obrigatório.
+  Só-acrescentar: \`supersedes\` marca o parecer antigo como obsoleto. Parecer
+  não edita nem apaga registro: só anota.
+- \`state\` da fonte (derivado, nunca gravado): \`pending\` (nunca olhada),
+  \`ok\`, \`changed\` (registro nas últimas 24 h), \`error\` (última olhada falhou).
+- Guardrails são texto; prefixo \`registro:\` ou \`consumo:\` limita ao papel.
+  Todo tema novo recebe os padrão (contradição → consumo); \`defaultGuardrails:
+  false\` desliga. A regra de somente leitura do registrador é **travada** (vem
+  do código, aparece em \`lockedGuardrails\`).
+- Registro e parecer não se editam nem se apagam (PUT/DELETE → 405; na AI API,
+  escrita de parecer → 403).
+- Backup do sistema (\`/system/backup\`) inclui o conteúdo bruto em \`files\`.
+
+**UI humana**: \`deepLink\` \`http://127.0.0.1:3333/#source/<id>\`.
 
 ## Estudo — sessões guiadas (a IA publica, o humano estuda)
 

@@ -10,6 +10,7 @@ const KINDS: readonly RefKind[] = [
   'macro',
   'podcast',
   'favorite',
+  'source',
 ];
 
 export const isRefKind = (value: unknown): value is RefKind =>

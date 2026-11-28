@@ -51,8 +51,15 @@ const downloadBackup = async () => {
     const data = await res.json();
     if (data.ok) {
       // modal com caminho copiável — toast some rápido demais
+      // Avisos do export (ex.: conteúdo bruto de Fontes que sumiu do disco)
+      // aparecem aqui, nunca só no log.
+      const warnings = (data.warnings || []).length
+        ? `<br><br><strong>Atenção:</strong> ${data.warnings.length} aviso(s):<br>` +
+          data.warnings.map((w) => escHtml(w)).join('<br>')
+        : '';
+      if (warnings) console.error('Backup com avisos:', data.warnings);
       $('modal-msg').innerHTML =
-        `Backup salvo com <strong>${data.entries} itens</strong>.<br><br>` +
+        `Backup salvo com <strong>${data.entries} itens</strong> e ${data.files || 0} arquivo(s) de Fontes.${warnings}<br><br>` +
         `<code id="backup-path-text" style="word-break:break-all;font-size:12px;">${escHtml(data.path)}</code>`;
       $('modal-ok').textContent   = '⧉ Copiar caminho';
       $('modal-cancel').textContent = 'Fechar';
@@ -89,6 +96,12 @@ const triggerRestore = async () => {
   if (!ok) return;
   try {
     const res  = await fetch('/system/restore-pick', { method: 'POST' });
+    if (!res.ok) {
+      // O servidor explica por que recusou (ex.: caminho suspeito no backup).
+      const msg = await res.text();
+      console.error('Restore recusado:', msg);
+      return toast(`Restore recusado: ${msg}`);
+    }
     const data = await res.json();
     if (data.cancelled) return;
     if (data.ok) {

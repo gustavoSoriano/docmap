@@ -1,6 +1,7 @@
 // Rotas de monitors — compartilhadas pela UI (:3333) e pela AI API (:3334).
 
 import { badRequest, conflict, json, notFound } from '../server/response.ts';
+import { parseStatusChange, reasonFor } from './status-change.ts';
 import type {
   CreateMonitorInput,
   DecideMonitorInput,
@@ -16,6 +17,7 @@ import {
   listMonitors,
   pauseMonitor,
   resumeMonitor,
+  setMonitorStatus,
   updateMonitor,
 } from './store.ts';
 import {
@@ -71,8 +73,12 @@ const claimPayload = (
   },
 });
 
+// `side`: só a UI (humano) pode trocar o status à mão; a AI API recebe 403.
+export type MonitorsSide = 'ui' | 'api';
+
 export const monitorsHandler =
-  (kv: Deno.Kv) => async (req: Request, url: URL): Promise<Response> => {
+  (kv: Deno.Kv, side: MonitorsSide = 'api') =>
+  async (req: Request, url: URL): Promise<Response> => {
     const segments = url.pathname.replace(/^\/monitors\/?/, '').split('/')
       .filter(Boolean);
     const [first, second, third] = segments;
@@ -264,6 +270,26 @@ export const monitorsHandler =
         return conflict('expired');
       }
       return json(withMeta(await resumeMonitor(kv, monitor.id) ?? monitor));
+    }
+
+    if (second === 'status' && req.method === 'POST') {
+      if (side !== 'ui') return json({ error: 'forbidden' }, 403);
+      const parsed = parseStatusChange(await bodyOf(req));
+      if (!parsed.ok) return badRequest(parsed.problem);
+      const { status } = parsed.value;
+      if (
+        status === 'active' && monitor.limits.expiresAt &&
+        isPast(monitor.limits.expiresAt, Date.now())
+      ) {
+        return conflict('expired');
+      }
+      const changed = await setMonitorStatus(
+        kv,
+        monitor.id,
+        status,
+        reasonFor(parsed.value),
+      );
+      return json(withMeta(changed ?? monitor));
     }
 
     if (second === 'decide' && req.method === 'POST') {

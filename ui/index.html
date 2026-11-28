@@ -45,8 +45,11 @@
     <link rel="stylesheet" href="/styles/graph.css">
     <link rel="stylesheet" href="/styles/agentchats.css">
     <link rel="stylesheet" href="/styles/monitors.css">
+    <link rel="stylesheet" href="/styles/sources.css">
+    <link rel="stylesheet" href="/styles/sources-timeline.css">
     <link rel="stylesheet" href="/styles/study.css">
     <link rel="stylesheet" href="/styles/study-stage.css">
+    <link rel="stylesheet" href="/styles/voice.css">
   </head>
   <body>
     <div id="body-main">
@@ -99,6 +102,9 @@
           </button>
           <button class="nav-btn" id="nav-monitors" onclick="setMode('monitors')" data-tip="Monitores" aria-label="Monitores">
             <span class="nav-ico" data-icon="clock"></span><span class="nav-lbl">Monitores</span>
+          </button>
+          <button class="nav-btn" id="nav-sources" onclick="setMode('sources')" data-tip="Fontes" aria-label="Fontes">
+            <span class="nav-ico" data-icon="rss"></span><span class="nav-lbl">Fontes</span>
           </button>
           </div>
           <span class="nav-sep" aria-hidden="true"></span>
@@ -1394,7 +1400,10 @@
                 <div id="mon-toolbar-top">
                   <div id="mon-title-wrap">
                     <div id="mon-title" class="display"></div>
-                    <span id="mon-status" class="chip"></span>
+                    <select id="mon-status" class="sel mon-status-sel"
+                      onchange="changeMonitorStatus(this.value)"
+                      title="Alterar status do monitor"
+                      aria-label="Status do monitor"></select>
                   </div>
                   <div id="mon-toolbar-actions">
                     <button id="mon-playpause" class="tool-btn"
@@ -1457,6 +1466,117 @@
                     <div id="mon-state"></div>
                   </section>
                 </aside>
+              </div>
+            </div>
+          </section>
+        </main>
+
+        <!-- ═══ MODE: SOURCES (Fontes) ═══ -->
+        <main id="mode-sources" class="mode">
+          <aside id="src-sidebar">
+            <div id="src-sidebar-head">
+              <div>
+                <div id="src-sidebar-title">Fontes</div>
+                <div id="src-sidebar-count">0 temas</div>
+              </div>
+              <button id="src-new-btn" onclick="openSourceTopicModal()"
+                title="Novo tema" aria-label="Novo tema" data-icon="plus"></button>
+            </div>
+            <div id="src-search-wrap">
+              <span data-icon="search"></span>
+              <input id="src-search" class="field" type="text"
+                placeholder="Buscar temas" autocomplete="off" spellcheck="false"
+                aria-label="Buscar temas" oninput="renderSourceTopics()">
+            </div>
+            <nav id="src-list" aria-label="Temas de fontes"></nav>
+          </aside>
+
+          <section id="src-workspace">
+            <div id="src-empty" class="empty-state">
+              <div class="empty-mark" data-icon="rss"></div>
+              <div class="empty-title">Uma IA vigia, todas as sessões leem</div>
+              <div class="empty-hint">Junte num tema as threads, docs, planilhas,
+                arquivos do Grid e tickets de um assunto. Uma IA só olha as fontes
+                e grava cada mudança como registro, com o link; você dá o parecer;
+                as sessões do tema leem um lugar só.</div>
+              <ol id="src-empty-steps">
+                <li>Crie o tema e cadastre as fontes</li>
+                <li>Cole o prompt de registro na IA que vigia</li>
+                <li>Cole o prompt de consumo nas sessões do tema</li>
+              </ol>
+              <button class="app-primary-btn" onclick="openSourceTopicModal()">
+                <span data-icon="plus"></span> Novo tema
+              </button>
+            </div>
+
+            <div id="src-active" hidden>
+              <header id="src-head">
+                <div id="src-head-top">
+                  <div id="src-title-wrap">
+                    <h2 id="src-title" class="display"></h2>
+                    <span id="src-live" class="status"></span>
+                  </div>
+                  <div id="src-head-actions">
+                    <button class="tool-btn primary" onclick="copySourcePrompt('recorder')"
+                      aria-label="Copiar prompt de registro"
+                      title="Para a IA que vigia as fontes: somente leitura, grava fatos com link">
+                      <span data-icon="bot"></span><span>Prompt de registro</span>
+                    </button>
+                    <button class="tool-btn" onclick="copySourcePrompt('consumer')"
+                      aria-label="Copiar prompt de consumo"
+                      title="Para as sessões do tema: leem o contexto, avisam contradições e respeitam pareceres">
+                      <span data-icon="users"></span><span>Prompt de consumo</span>
+                    </button>
+                    <button class="icon-btn" onclick="openSourceTopicModal(currentSourceTopicId)"
+                      title="Editar tema" aria-label="Editar tema" data-icon="pencil"></button>
+                    <button class="icon-btn danger" onclick="deleteCurrentSourceTopic()"
+                      title="Excluir tema" aria-label="Excluir tema" data-icon="trash"></button>
+                  </div>
+                </div>
+                <p id="src-desc"></p>
+                <div id="src-tags"></div>
+              </header>
+
+              <div id="src-body">
+                <div id="src-attention" class="src-attention" role="status" hidden></div>
+
+                <section class="src-card" aria-labelledby="src-guard-title">
+                  <h3 id="src-guard-title" class="src-card-title">Guardrails</h3>
+                  <ul id="src-guardrails" class="src-guard-list"></ul>
+                  <p class="src-prompt-note"><span data-icon="message-square"></span>
+                    Os dois prompts usam o padrão conversa curta: resumos de até duas
+                    frases e parada visível se a skill não carregar.</p>
+                </section>
+
+                <section class="src-card" aria-labelledby="src-sources-title">
+                  <div class="src-section-head">
+                    <h3 id="src-sources-title" class="src-card-title">Fontes</h3>
+                    <span id="src-source-count" class="chip">0</span>
+                    <span class="src-spacer"></span>
+                    <button class="tool-btn" onclick="openSourceItemModal()">
+                      <span data-icon="plus"></span><span>Nova fonte</span>
+                    </button>
+                  </div>
+                  <ul id="src-sources" class="src-source-list"></ul>
+                </section>
+
+                <section class="src-card" aria-labelledby="src-timeline-title">
+                  <div class="src-section-head">
+                    <h3 id="src-timeline-title" class="src-card-title">Linha do tempo</h3>
+                    <span id="src-entry-count" class="chip">0</span>
+                    <span id="src-filter"></span>
+                    <span class="src-spacer"></span>
+                    <button type="button" id="src-att-toggle" class="tool-btn" aria-pressed="false"
+                      title="Mostrar só registros que pedem atenção" onclick="toggleSourceOnlyAttention()">
+                      <span data-icon="alert-triangle"></span><span>Pede atenção</span>
+                    </button>
+                    <div class="seg" id="src-status-seg" role="group" aria-label="Quais registros mostrar">
+                      <button type="button" data-all="0" class="on" onclick="setSourceShowObsolete(false)">Vigentes</button>
+                      <button type="button" data-all="1" onclick="setSourceShowObsolete(true)">Tudo</button>
+                    </div>
+                  </div>
+                  <ol id="src-timeline" class="src-timeline"></ol>
+                </section>
               </div>
             </div>
           </section>
@@ -1673,6 +1793,158 @@
             </div>
             <div class="app-modal-body">
               <div id="mon-report-body" class="mon-report"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Fontes: criar/editar tema -->
+        <div class="app-modal-overlay" id="src-topic-overlay"
+          onclick="closeSourceTopicModal(event)">
+          <form class="app-modal wide" id="src-topic-form" role="dialog" aria-modal="true"
+            aria-labelledby="src-topic-modal-title" onsubmit="saveSourceTopicFromModal(event)">
+            <div class="app-modal-head">
+              <span id="src-topic-modal-title">Novo tema</span>
+              <button type="button" onclick="closeSourceTopicModal()"
+                title="Fechar" aria-label="Fechar" data-icon="x"></button>
+            </div>
+            <div class="app-modal-body">
+              <input id="src-f-topic-id" type="hidden" value="">
+              <label><span class="app-field-label">Título</span>
+                <input id="src-f-title" type="text" required maxlength="200"
+                  placeholder="contrato-cupons">
+              </label>
+              <label><span class="app-field-label">Descrição</span>
+                <textarea id="src-f-desc" rows="3" maxlength="2000"
+                  placeholder="O que este tema acompanha e por quê."></textarea>
+              </label>
+              <label><span class="app-field-label">Tags (separadas por vírgula)</span>
+                <input id="src-f-tags" type="text" placeholder="cupons, contrato">
+              </label>
+              <div class="src-list-field">
+                <span class="app-field-label">Guardrails (um por vez, com o papel)</span>
+                <div id="src-f-guards" class="src-edit-list"></div>
+                <div class="src-add-row">
+                  <select id="src-f-guard-role" aria-label="Papel do guardrail">
+                    <option value="both">ambos</option>
+                    <option value="recorder">registro</option>
+                    <option value="consumer">consumo</option>
+                  </select>
+                  <input id="src-f-guard-input" type="text" maxlength="780"
+                    aria-label="Novo guardrail"
+                    placeholder="Ex: ignorar mensagens de bots"
+                    onkeydown="if(event.key==='Enter'){event.preventDefault();addSourceGuardrail();}">
+                  <button type="button" class="app-secondary-btn" onclick="addSourceGuardrail()">
+                    <span data-icon="plus"></span> Adicionar
+                  </button>
+                </div>
+              </div>
+              <div id="src-topic-error" class="src-form-error" role="alert" hidden></div>
+            </div>
+            <div class="app-modal-actions">
+              <button type="button" class="app-secondary-btn"
+                onclick="closeSourceTopicModal()">Cancelar</button>
+              <button type="submit" class="app-primary-btn">
+                <span data-icon="check"></span><span>Salvar tema</span>
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Fontes: criar/editar fonte -->
+        <div class="app-modal-overlay" id="src-item-overlay"
+          onclick="closeSourceItemModal(event)">
+          <form class="app-modal" id="src-item-form" role="dialog" aria-modal="true"
+            aria-labelledby="src-item-modal-title" onsubmit="saveSourceItemFromModal(event)">
+            <div class="app-modal-head">
+              <span id="src-item-modal-title">Nova fonte</span>
+              <button type="button" onclick="closeSourceItemModal()"
+                title="Fechar" aria-label="Fechar" data-icon="x"></button>
+            </div>
+            <div class="app-modal-body">
+              <input id="src-f-item-id" type="hidden" value="">
+              <div class="src-list-field">
+                <span class="app-field-label" id="src-f-kind-label">Tipo</span>
+                <div id="src-f-kind" class="src-choices" role="radiogroup"
+                  aria-labelledby="src-f-kind-label" onkeydown="onSourceKindKey(event)"></div>
+              </div>
+              <label><span class="app-field-label">Título</span>
+                <input id="src-f-item-title" type="text" required maxlength="200"
+                  placeholder="#thread-contrato">
+              </label>
+              <label><span class="app-field-label">Link</span>
+                <input id="src-f-url" type="url" required maxlength="2000"
+                  placeholder="https://...">
+              </label>
+              <div class="src-list-field">
+                <span class="app-field-label" id="src-f-watch-label">O que a IA deve observar</span>
+                <div id="src-f-watch" class="src-choices" role="group"
+                  aria-labelledby="src-f-watch-label"></div>
+                <span class="src-muted">O que não estiver marcado não vira registro.</span>
+              </div>
+              <label><span class="app-field-label">Nota para a IA (opcional)</span>
+                <textarea id="src-f-watch-note" rows="2" maxlength="500"
+                  placeholder="Ex: só mensagens do time de back; ignorar bots"></textarea>
+              </label>
+              <div id="src-item-error" class="src-form-error" role="alert" hidden></div>
+            </div>
+            <div class="app-modal-actions">
+              <button type="button" class="app-secondary-btn"
+                onclick="closeSourceItemModal()">Cancelar</button>
+              <button type="submit" class="app-primary-btn">
+                <span data-icon="check"></span><span>Salvar fonte</span>
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Fontes: parecer (veredito do humano sobre registros) -->
+        <div class="app-modal-overlay" id="src-review-overlay"
+          onclick="closeSourceReviewModal(event)">
+          <form class="app-modal wide" id="src-review-form" role="dialog" aria-modal="true"
+            aria-labelledby="src-review-modal-title" onsubmit="saveSourceReviewFromModal(event)">
+            <div class="app-modal-head">
+              <span id="src-review-modal-title">Novo parecer</span>
+              <button type="button" onclick="closeSourceReviewModal()"
+                title="Fechar" aria-label="Fechar" data-icon="x"></button>
+            </div>
+            <div class="app-modal-body">
+              <p id="src-r-supersedes" class="src-muted" hidden></p>
+              <label><span class="app-field-label">Veredito</span>
+                <input id="src-r-verdict" type="text" required maxlength="140"
+                  placeholder="Ex: vale o contrato do back">
+              </label>
+              <label><span class="app-field-label">Comentário (opcional)</span>
+                <textarea id="src-r-comment" rows="3" maxlength="2000"
+                  placeholder="Por que esta é a decisão."></textarea>
+              </label>
+              <fieldset class="src-list-field src-pick-field">
+                <legend class="app-field-label">Registros que este parecer cobre</legend>
+                <div id="src-r-entries" class="src-pick-list"></div>
+              </fieldset>
+              <div id="src-review-error" class="src-form-error" role="alert" hidden></div>
+            </div>
+            <div class="app-modal-actions">
+              <button type="button" class="app-secondary-btn"
+                onclick="closeSourceReviewModal()">Cancelar</button>
+              <button type="submit" class="app-primary-btn">
+                <span data-icon="check"></span><span>Salvar parecer</span>
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Fontes: conteúdo bruto de um registro -->
+        <div class="app-modal-overlay" id="src-raw-overlay"
+          onclick="closeSourceRaw(event)">
+          <div class="app-modal wide" role="dialog" aria-modal="true"
+            aria-labelledby="src-raw-title">
+            <div class="app-modal-head">
+              <span id="src-raw-title">Conteúdo bruto</span>
+              <button type="button" onclick="closeSourceRaw()"
+                title="Fechar" aria-label="Fechar" data-icon="x"></button>
+            </div>
+            <div class="app-modal-body">
+              <pre id="src-raw-body" class="src-raw"></pre>
             </div>
           </div>
         </div>
@@ -2187,6 +2459,39 @@
     </div>
     <!-- /#body-main -->
 
+    <!-- Ligação de voz: FAB persistente em todas as telas (ui/scripts/voice-*.js) -->
+    <div id="vfab-wrap">
+      <button id="vfab" type="button" data-state="off" data-agent="off"
+        title="Ligação de voz com a IA. Durante a ligação, clique para pausar o microfone. Arraste para mover." aria-label="Ligação de voz com a IA">
+        <span class="vfab-ring"></span>
+        <span class="vfab-mic" data-icon="mic"></span>
+        <span class="vfab-bars"><i></i><i></i><i></i></span>
+        <span class="vfab-dot"></span>
+        <span class="vfab-slash"></span>
+      </button>
+      <button id="vfab-end" type="button" data-icon="x"
+        title="Encerrar ligação" aria-label="Encerrar ligação"></button>
+    </div>
+    <div class="app-modal-overlay" id="voice-health-overlay"
+      onclick="vcCloseHealth(event)">
+      <div class="app-modal" role="dialog" aria-label="Ligação de voz">
+        <div class="app-modal-head">
+          <span>Ligação de voz</span>
+          <button type="button" onclick="vcCloseHealth()"
+            title="Fechar" aria-label="Fechar" data-icon="x"></button>
+        </div>
+        <div class="app-modal-body">
+          <p class="voice-health-lead">Instale o que falta para usar a ligação de voz.</p>
+          <div id="voice-health-list"></div>
+          <p class="voice-health-note">Clique no comando para copiar. Depois de instalar, clique no botão de voz de novo.</p>
+        </div>
+        <div class="app-modal-actions">
+          <button type="button" class="app-secondary-btn"
+            onclick="vcCloseHealth()">Fechar</button>
+        </div>
+      </div>
+    </div>
+
     <div id="tooltip"></div>
     <div id="toast"></div>
 
@@ -2215,6 +2520,15 @@
     <script src="/scripts/trilhas-live.js"></script>
     <script src="/scripts/agentchats.js"></script>
     <script src="/scripts/monitors.js"></script>
+    <script src="/scripts/sources-api.js"></script>
+    <script src="/scripts/sources.js"></script>
+    <script src="/scripts/sources-head.js"></script>
+    <script src="/scripts/sources-list.js"></script>
+    <script src="/scripts/sources-timeline.js"></script>
+    <script src="/scripts/sources-reviews.js"></script>
+    <script src="/scripts/sources-topic-modal.js"></script>
+    <script src="/scripts/sources-item-modal.js"></script>
+    <script src="/scripts/sources-live.js"></script>
     <script src="/scripts/study-read.js"></script>
     <script src="/scripts/study-api.js"></script>
     <script src="/scripts/study.js"></script>
@@ -2227,5 +2541,11 @@
     <script src="/scripts/podcasts.js"></script>
     <script src="/scripts/graph.js"></script>
     <script src="/scripts/system.js"></script>
+    <script src="/scripts/voice-metrics.js"></script>
+    <script src="/scripts/voice-capture.js"></script>
+    <script src="/scripts/voice-play.js"></script>
+    <script src="/scripts/voice-wait.js"></script>
+    <script src="/scripts/voice-fab.js"></script>
+    <script src="/scripts/voice-call.js"></script>
   </body>
 </html>

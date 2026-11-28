@@ -88,3 +88,8 @@ const resolveBin = (name: string, envKey: string): string => {
 export const EDGE_TTS_BIN = resolveBin('edge-tts', 'DOCMAP_EDGE_TTS');
 export const FFMPEG_BIN = resolveBin('ffmpeg', 'DOCMAP_FFMPEG');
 export const FFPROBE_BIN = resolveBin('ffprobe', 'DOCMAP_FFPROBE');
+// Ligação de voz: whisper.cpp (brew install whisper-cpp) residente em memória.
+export const WHISPER_SERVER_BIN = resolveBin(
+  'whisper-server',
+  'DOCMAP_WHISPER_SERVER',
+);

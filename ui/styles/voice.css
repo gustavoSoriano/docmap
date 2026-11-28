@@ -1,0 +1,180 @@
+/* ════════════════════════════════════════════════════════════════
+   Ligação de voz: FAB persistente em todas as telas.
+   Arraste o próprio botão para qualquer lugar; a posição é lembrada por
+   tela. Sem texto: o estado aparece pela forma do botão (data-state) e
+   pelo ponto do agente (data-agent).
+     off · connecting · listening · user · thinking · agent · error
+   ════════════════════════════════════════════════════════════════ */
+
+#vfab-wrap {
+  position: fixed;
+  z-index: 200; /* acima das ilhas, abaixo dos modais (220) */
+  /* Posição arrastável: o JS só define a geometria (--vfab-x/--vfab-y),
+     como o trilhas-canvas faz com --z. Sem posição salva: canto inferior
+     direito. */
+  left: var(--vfab-x, auto);
+  top: var(--vfab-y, auto);
+  right: 16px;
+  bottom: 16px;
+}
+#vfab-wrap.placed { right: auto; bottom: auto; }
+body.embed #vfab-wrap { display: none; }
+/* Durante o arrasto o ponteiro não pode cair dentro de iframes (Blueprint). */
+body.vfab-dragging iframe { pointer-events: none; }
+body.vfab-dragging { user-select: none; }
+#vfab-wrap.dragging, #vfab-wrap.dragging #vfab { cursor: grabbing; }
+#vfab-wrap.dragging #vfab { cursor: grabbing; box-shadow: var(--sh-lg); transform: scale(1.06); }
+
+/* ── Botão ── */
+#vfab {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--border-mid);
+  background: color-mix(in srgb, var(--surface-2) 82%, transparent);
+  color: var(--text-2);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  touch-action: none;
+  box-shadow: var(--sh-sm);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  backdrop-filter: blur(14px) saturate(1.2);
+  transition: background var(--dur), color var(--dur), border-color var(--dur), box-shadow var(--dur), transform var(--dur);
+}
+#vfab:hover { background: var(--surface-3); color: var(--text); }
+#vfab:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+#vfab .ico { width: 21px; height: 21px; }
+#vfab .vfab-mic,
+#vfab .vfab-bars { grid-area: 1 / 1; display: grid; place-items: center; }
+#vfab .vfab-ring {
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  pointer-events: none;
+}
+#vfab .vfab-dot {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 2px solid var(--surface);
+  background: var(--text-4);
+  opacity: 0;
+  transition: opacity var(--dur), background var(--dur);
+}
+#vfab:not([data-state="off"]) .vfab-dot { opacity: 1; }
+#vfab[data-agent="on"] .vfab-dot { background: var(--ok); }
+#vfab .vfab-bars { display: none; grid-auto-flow: column; gap: 3px; height: 21px; }
+#vfab .vfab-bars i {
+  display: block;
+  width: 3px;
+  height: 8px;
+  border-radius: 2px;
+  background: currentColor;
+  animation: vfab-bar .9s var(--ease) infinite;
+}
+#vfab .vfab-bars i:nth-child(2) { animation-delay: .15s; }
+#vfab .vfab-bars i:nth-child(3) { animation-delay: .3s; }
+
+#vfab[data-state="connecting"] .vfab-ring {
+  border-color: var(--border-hi) transparent transparent;
+  animation: vfab-spin .9s linear infinite;
+}
+#vfab[data-state="listening"] { border-color: var(--accent-line); color: var(--accent-text); }
+#vfab[data-state="listening"] .vfab-ring {
+  border-color: var(--accent-line);
+  animation: vfab-breathe 2.4s var(--ease) infinite;
+}
+#vfab[data-state="user"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+#vfab[data-state="user"] .vfab-ring {
+  border-color: var(--accent);
+  animation: vfab-breathe .7s var(--ease) infinite;
+}
+#vfab[data-state="thinking"] { border-color: var(--accent-line); color: var(--accent-text); }
+#vfab[data-state="thinking"] .vfab-ring {
+  border-color: var(--accent) transparent transparent;
+  animation: vfab-spin 1.1s linear infinite;
+}
+#vfab[data-state="agent"] { border-color: var(--accent-line); color: var(--accent-text); }
+#vfab[data-state="agent"] .vfab-mic { display: none; }
+#vfab[data-state="agent"] .vfab-bars { display: grid; }
+#vfab[data-state="error"] { border-color: var(--danger-line); color: var(--danger); }
+
+/* IA avisou que vai demorar: dois arcos girando devagar (≠ "pensando"). */
+#vfab[data-state="working"] { border-color: var(--accent-line); color: var(--accent-text); }
+#vfab[data-state="working"] .vfab-ring {
+  border-color: var(--accent) transparent var(--accent) transparent;
+  animation: vfab-spin 2.6s linear infinite;
+}
+
+/* Microfone pausado: traço sobre o ícone, sem anel de escuta. */
+#vfab .vfab-slash {
+  position: absolute;
+  width: 26px;
+  height: 2px;
+  border-radius: 1px;
+  background: currentColor;
+  transform: rotate(-45deg);
+  opacity: 0;
+  pointer-events: none;
+}
+#vfab[data-muted="on"] { color: var(--text-3); border-color: var(--border-mid); }
+#vfab[data-muted="on"] .vfab-slash { opacity: 1; }
+#vfab[data-muted="on"][data-state="listening"] .vfab-ring { animation: none; border-color: transparent; }
+#vfab[data-muted="on"][data-state="agent"] .vfab-slash { opacity: 0; }
+
+/* Encerrar: só durante a ligação, sempre visível (sem depender de hover). */
+#vfab-end {
+  position: absolute;
+  top: -6px;
+  left: -6px;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--danger-line);
+  background: var(--surface-3);
+  color: var(--danger);
+  display: none;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: var(--sh-sm);
+}
+#vfab-end .ico { width: 12px; height: 12px; }
+#vfab-end:hover { background: var(--surface-4); }
+#vfab-end:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+#vfab-wrap.in-call #vfab-end { display: grid; }
+
+@keyframes vfab-spin { to { transform: rotate(360deg); } }
+@keyframes vfab-breathe {
+  0%, 100% { transform: scale(1); opacity: .9; }
+  50% { transform: scale(1.12); opacity: .35; }
+}
+@keyframes vfab-bar { 0%, 100% { height: 6px; } 50% { height: 20px; } }
+@media (prefers-reduced-motion: reduce) {
+  #vfab .vfab-ring, #vfab .vfab-bars i { animation: none; }
+}
+
+/* ── Modal: ferramentas de voz faltando ── */
+.voice-health-lead { margin: 0 0 10px; color: var(--text-2); }
+.voice-health-cmd { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+.voice-health-code {
+  text-align: left;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--text);
+  background: var(--surface-3);
+  border: 1px solid var(--border-mid);
+  border-radius: var(--r-sm);
+  padding: 8px 10px;
+  word-break: break-all;
+  cursor: copy;
+}
+.voice-health-code:hover { border-color: var(--border-hi); }
+.voice-health-note { margin: 4px 0 0; color: var(--text-3); font-size: var(--fs-xs); }

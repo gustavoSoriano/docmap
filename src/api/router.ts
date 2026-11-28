@@ -14,6 +14,8 @@ import { trilhasHandler } from '../trilhas/handler.ts';
 import { agentChatsHandler } from '../agentchats/handler.ts';
 import { monitorsHandler } from '../monitors/handler.ts';
 import { studyHandler } from '../study/handler.ts';
+import { sourcesHandler } from '../sources/handler.ts';
+import { voiceHandler } from '../voice/handler.ts';
 import { headlessHandler } from '../headless/handler.ts';
 import { notFound } from '../server/response.ts';
 import { isLoopbackOrigin } from '../server/security.ts';
@@ -56,8 +58,10 @@ export const createApiRouter = (deps: HandlerDeps) => {
   const mocks = mocksHandler(deps.kv);
   const podcasts = podcastsHandler(deps.kv);
   const trilhas = trilhasHandler(deps.kv);
-  const monitors = monitorsHandler(deps.kv);
+  const monitors = monitorsHandler(deps.kv, 'api');
   const study = studyHandler('api');
+  const sources = sourcesHandler(deps.kv, 'api');
+  const voice = voiceHandler('api');
   const agentChats = agentChatsHandler(deps.kv);
   const debug = createDebugApiHandler();
 
@@ -101,6 +105,10 @@ export const createApiRouter = (deps: HandlerDeps) => {
       res = await monitors(req, url);
     } else if (pathname.startsWith('/study')) {
       res = await study(req, url);
+    } else if (pathname === '/sources' || pathname.startsWith('/sources/')) {
+      res = await sources(req, url);
+    } else if (pathname === '/voice' || pathname.startsWith('/voice/')) {
+      res = await voice(req, url);
     } else res = notFound();
 
     return withCors(res, origin);

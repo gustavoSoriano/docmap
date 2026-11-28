@@ -7,6 +7,7 @@ import { getSkillById } from '../skills/store.ts';
 import { getMacroById } from '../macros/store.ts';
 import { getPodcastById } from '../podcasts/store.ts';
 import { getFavoriteById } from '../favorites/store.ts';
+import { getTopic } from '../sources/store-topics.ts';
 import type { RefKind, ResolvedRef, TrilhaRef } from './types.ts';
 
 export type TargetMeta = {
@@ -56,6 +57,16 @@ export const loadTarget = async (
     case 'favorite': {
       const f = await getFavoriteById(kv, id);
       return f ? { title: f.title, tags: f.tags, extra: { url: f.url } } : null;
+    }
+    case 'source': {
+      const t = await getTopic(kv, id);
+      return t
+        ? {
+          title: t.title,
+          tags: t.tags,
+          extra: { description: t.description },
+        }
+        : null;
     }
   }
 };

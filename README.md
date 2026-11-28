@@ -50,6 +50,7 @@ Ideal para:
 | **✅ Kanban de tarefas**     | Organize tarefas e vincule a notas                                   |
 | **🗺️ Trilhas visuais**        | Fluxograma editável humano+IA com blocos, status e paralelas         |
 | **⏱️ Monitores**             | Vigias com orçamento, guardrails e timeline por execução              |
+| **📡 Fontes**                | Uma IA vigia as fontes de cada tema; todas as sessões leem um lugar só |
 | **🔖 Favoritos**             | Bookmarks inteligentes com tags, categorias e contador de acesso     |
 | **🧪 Mocks HTTP**            | Servidor local de mocks para testar integrações                      |
 | **🤖 API para agentes**      | Endpoint local para agentes e integrações próprias                   |

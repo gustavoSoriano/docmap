@@ -7,6 +7,7 @@ import { listSkills } from '../skills/store.ts';
 import { listMacros } from '../macros/store.ts';
 import { listPodcasts } from '../podcasts/store.ts';
 import { listFavorites } from '../favorites/store.ts';
+import { listTopics } from '../sources/store-topics.ts';
 import { normalizeTags } from '../tags/normalize.ts';
 import type { RefKind, RefRole, Trilha, TrilhaRef } from './types.ts';
 
@@ -31,6 +32,7 @@ export type Arsenal = {
   readonly notes: readonly ArsenalItem[];
   readonly podcasts: readonly ArsenalItem[];
   readonly favorites: readonly ArsenalItem[];
+  readonly sources: readonly ArsenalItem[];
 };
 
 type Candidate = {
@@ -44,12 +46,13 @@ type Candidate = {
 const SEARCH_CAP = 40;
 
 const loadCandidates = async (kv: Deno.Kv): Promise<Candidate[]> => {
-  const [notes, skills, macros, podcasts, favs] = await Promise.all([
+  const [notes, skills, macros, podcasts, favs, topics] = await Promise.all([
     listNotes(kv),
     listSkills(kv),
     listMacros(kv),
     listPodcasts(kv),
     listFavorites(kv),
+    listTopics(kv),
   ]);
   return [
     ...notes.map((n) => ({
@@ -84,6 +87,12 @@ const loadCandidates = async (kv: Deno.Kv): Promise<Candidate[]> => {
       title: f.title,
       tags: f.tags,
       extra: { url: f.url },
+    })),
+    ...topics.map((t) => ({
+      kind: 'source' as const,
+      id: t.id,
+      title: t.title,
+      tags: t.tags,
     })),
   ];
 };
@@ -143,5 +152,6 @@ export const buildArsenal = async (
     notes: of('note'),
     podcasts: of('podcast'),
     favorites: of('favorite'),
+    sources: of('source'),
   };
 };

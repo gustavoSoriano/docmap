@@ -11,6 +11,7 @@ const TR_REF_ICON = {
   macro: 'macro',
   podcast: 'mic',
   favorite: 'bookmark',
+  source: 'rss',
   guardrail: 'shield',
 };
 const TR_SIGNAL_ICON = {

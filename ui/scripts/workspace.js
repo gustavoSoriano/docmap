@@ -7,11 +7,12 @@ const EMBED_OPEN = {
   skill: ['skills', (id) => openSkill(id)],
   macro: ['macros', (id) => openMacro(id)],
   podcast: ['podcasts', (id) => openPodcast(id)],
+  source: ['sources', (id) => openSourceTopic(id)],
 };
 
 const handleEmbed = () => {
   const spec = new URLSearchParams(window.location.search).get('embed') || '';
-  const m = spec.match(/^(note|skill|macro|podcast):([a-f0-9-]{36})$/);
+  const m = spec.match(/^(note|skill|macro|podcast|source):([a-f0-9-]{36})$/);
   if (!m) return false;
   document.body.classList.add('embed', `embed-${m[1]}`);
   const [mode, open] = EMBED_OPEN[m[1]];
@@ -47,6 +48,13 @@ const handleDeepLink = () => {
   if (monitor) {
     setMode('monitors');
     openMonitor(monitor[1]);
+    history.replaceState(null, '', '/');
+    return;
+  }
+  const source = hash.match(/^#source\/([a-f0-9-]{36})$/);
+  if (source) {
+    setMode('sources');
+    openSourceTopic(source[1]);
     history.replaceState(null, '', '/');
     return;
   }

@@ -13,6 +13,7 @@ const TR_ARSENAL_SECTIONS = [
   ['notes', 'Notas', 'notebook'],
   ['podcasts', 'Podcasts', 'mic'],
   ['favorites', 'Favoritos', 'bookmark'],
+  ['sources', 'Fontes', 'rss'],
 ];
 
 let trilhaArsenalData = null;
@@ -182,7 +183,7 @@ const trilhaLinkedHtml = (node) => {
   const html = ownSec + trilhaDockSection('Na trilha inteira', 'Todos os blocos e agentes recebem estes itens.', pinned, 'bookmark') +
     (node ? trilhaDockSection('Neste bloco', `Só para “${escHtml(node.title)}”.`, here, 'link') : '') +
     trilhaDockSection('Guardrails ativos por tag', 'Valem sem fixar, porque a nota tem i-guardrail e a tag da trilha.', byTag, 'shield');
-  return html || `<div class="tr-dock-empty">Nada vinculado ainda.<br>Busque acima uma nota, skill, macro, podcast ou favorito e vincule à trilha ou a um bloco.</div>`;
+  return html || `<div class="tr-dock-empty">Nada vinculado ainda.<br>Busque acima uma nota, skill, macro, podcast, favorito ou tema de Fontes e vincule à trilha ou a um bloco.</div>`;
 };
 
 const trilhaResultsHtml = (node) => {

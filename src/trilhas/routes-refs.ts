@@ -49,7 +49,7 @@ export const refsRoutes = async (
     const input = await readBody(req) as CreateRefInput | undefined;
     if (!input || !isRefKind(input.kind) || !input.targetId) {
       return badRequest(
-        'kind (note|skill|macro|podcast|favorite) and targetId required',
+        'kind (note|skill|macro|podcast|favorite|source) and targetId required',
       );
     }
     if (input.role !== undefined && !isRefRole(input.role)) {

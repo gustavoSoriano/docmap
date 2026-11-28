@@ -8,7 +8,8 @@ body.embed #update-banner,
 body.embed #notes-col,
 body.embed #macros-col,
 body.embed #skills-col,
-body.embed #pod-col {
+body.embed #pod-col,
+body.embed #src-sidebar {
   display: none;
 }
 body.embed #stage {

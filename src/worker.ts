@@ -14,9 +14,20 @@ import { checkForUpdate } from './update/github.ts';
 import { freePort } from './net/free-port.ts';
 import type { HandlerDeps } from './server/types.ts';
 import { warmVoicesCache } from './podcasts/voices.ts';
+import { stopWhisper } from './voice/stt.ts';
+import { stopTtsWorker } from './voice/tts-worker.ts';
 
 const post = (msg: unknown) =>
   (self as unknown as { postMessage: (m: unknown) => void }).postMessage(msg);
+
+// Janela fechando: o main pede para soltar os processos filhos (whisper e
+// edge-tts da ligação de voz) antes do terminate, que não roda limpeza nenhuma.
+globalThis.addEventListener('message', (e) => {
+  if ((e as MessageEvent).data?.type !== 'shutdown') return;
+  stopWhisper();
+  stopTtsWorker();
+  post({ type: 'shutdown-done' });
+});
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 

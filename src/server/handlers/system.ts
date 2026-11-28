@@ -32,6 +32,8 @@ async (
       path: dest,
       filename,
       entries: backup.entries.length,
+      files: backup.files?.length ?? 0,
+      ...(backup.warnings ? { warnings: backup.warnings } : {}),
     });
   }
 
@@ -60,8 +62,14 @@ async (
         body as Parameters<typeof importKv>[1],
         replace,
       );
-      return json({ ok: true, imported: count, path });
+      return json({
+        ok: true,
+        imported: count.entries,
+        files: count.files,
+        path,
+      });
     } catch (err) {
+      console.error('system: restore falhou', err);
       return badRequest(
         err instanceof Error ? err.message : 'restore falhou',
       );
@@ -83,8 +91,9 @@ async (
         body as Parameters<typeof importKv>[1],
         replace,
       );
-      return json({ ok: true, imported: count });
+      return json({ ok: true, imported: count.entries, files: count.files });
     } catch (err) {
+      console.error('system: restore falhou', err);
       return badRequest(
         err instanceof Error ? err.message : 'restore falhou',
       );

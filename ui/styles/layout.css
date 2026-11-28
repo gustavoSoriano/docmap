@@ -270,9 +270,10 @@ textarea {
    Todo painel que preenche um modo. Os arquivos por modo cuidam só do
    conteúdo interno (nunca de borda/raio/fundo da ilha). */
 #notes-col, #macros-col, #skills-col, #mocks-col, #fav-sidebar, #pod-col,
-#trilha-sidebar, #ac-sidebar, #mon-sidebar, #study-sidebar,
+#trilha-sidebar, #ac-sidebar, #mon-sidebar, #study-sidebar, #src-sidebar,
 #notes-editor, #macros-editor, #skills-editor, #mocks-editor, #fav-main,
 #pod-player, #trilha-workspace, #ac-workspace, #mon-workspace, #study-workspace,
+#src-workspace,
 #mode-graph, #canvas-container {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -282,7 +283,8 @@ textarea {
   overflow: hidden;
 }
 #notes-editor, #macros-editor, #skills-editor, #mocks-editor, #fav-main,
-#pod-player, #trilha-workspace, #ac-workspace, #mon-workspace, #study-workspace {
+#pod-player, #trilha-workspace, #ac-workspace, #mon-workspace, #study-workspace,
+#src-workspace {
   flex: 1;
 }
 #mode-graph {
@@ -309,7 +311,7 @@ textarea {
 
 /* sidebars: largura padrão + recolher (botão do topbar) */
 #notes-col, #skills-col, #pod-col, #trilha-sidebar, #macros-col, #mocks-col,
-#fav-sidebar, #ac-sidebar, #mon-sidebar, #study-sidebar {
+#fav-sidebar, #ac-sidebar, #mon-sidebar, #study-sidebar, #src-sidebar {
   width: var(--sidebar-w);
   flex-shrink: 0;
   display: flex;
@@ -326,7 +328,8 @@ textarea {
 .col-collapsed#trilha-sidebar,
 .col-collapsed#ac-sidebar,
 .col-collapsed#mon-sidebar,
-.col-collapsed#study-sidebar {
+.col-collapsed#study-sidebar,
+.col-collapsed#src-sidebar {
   width: 0;
   min-width: 0;
   margin-right: calc(-1 * var(--gap));
@@ -339,7 +342,7 @@ textarea {
    head: título em fonte de exibição + contador + botão novo
    search → (collections) → lista rolável → footer discreto */
 #notes-col-head, #skills-col-head, #pod-col-head, #macros-col-head,
-#mocks-col-head, #mon-sidebar-head {
+#mocks-col-head, #mon-sidebar-head, #src-sidebar-head {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -348,7 +351,7 @@ textarea {
   flex-shrink: 0;
 }
 #notes-col-title, #skills-col-title, #macros-col-title, #mocks-col-title,
-#mon-sidebar-title {
+#mon-sidebar-title, #src-sidebar-title {
   flex: 1;
   font-size: var(--fs-xl);
   font-weight: 650;
@@ -358,7 +361,7 @@ textarea {
 }
 /* botão "novo": contorno âmbar, preenche no hover */
 #notes-new-btn, #skills-new-btn, #macros-new-btn, #mocks-new-btn,
-#trilha-new-btn, #ac-new-btn, #mon-new-btn, #study-prompt-btn {
+#trilha-new-btn, #ac-new-btn, #mon-new-btn, #study-prompt-btn, #src-new-btn {
   width: 32px;
   height: 32px;
   border: 1px solid var(--accent-line);
@@ -373,18 +376,18 @@ textarea {
 }
 #notes-new-btn:hover, #skills-new-btn:hover, #macros-new-btn:hover,
 #mocks-new-btn:hover, #trilha-new-btn:hover, #ac-new-btn:hover,
-#mon-new-btn:hover, #study-prompt-btn:hover {
+#mon-new-btn:hover, #study-prompt-btn:hover, #src-new-btn:hover {
   background: var(--accent);
   color: var(--on-accent);
 }
 #notes-new-btn:active, #skills-new-btn:active, #macros-new-btn:active,
 #mocks-new-btn:active, #trilha-new-btn:active, #ac-new-btn:active,
-#mon-new-btn:active, #study-prompt-btn:active {
+#mon-new-btn:active, #study-prompt-btn:active, #src-new-btn:active {
   transform: scale(.94);
 }
 #notes-new-btn .ico, #skills-new-btn .ico, #macros-new-btn .ico,
 #mocks-new-btn .ico, #trilha-new-btn .ico, #ac-new-btn .ico,
-#mon-new-btn .ico, #study-prompt-btn .ico {
+#mon-new-btn .ico, #study-prompt-btn .ico, #src-new-btn .ico {
   width: 17px;
   height: 17px;
 }
@@ -1009,7 +1012,7 @@ textarea {
     flex-direction: column;
   }
   #notes-col, #skills-col, #pod-col, #trilha-sidebar, #macros-col,
-  #mocks-col, #fav-sidebar, #ac-sidebar {
+  #mocks-col, #fav-sidebar, #ac-sidebar, #src-sidebar {
     width: 100%;
     max-height: 38%;
   }

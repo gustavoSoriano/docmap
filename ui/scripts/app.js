@@ -2,7 +2,7 @@
 
 let currentMode = 'canvas';
 
-const MODE_LABEL = { notes: 'Notas', macros: 'Macros', skills: 'Skills', tasks: 'Kanban', trilhas: 'Trilhas', agentchats: 'Chats', monitors: 'Monitores', study: 'Estudo', mocks: 'Mocks', favorites: 'Favoritos', podcasts: 'Podcasts', canvas: 'Blueprint', debug: 'Debug', graph: 'Grafo' };
+const MODE_LABEL = { notes: 'Notas', macros: 'Macros', skills: 'Skills', tasks: 'Kanban', trilhas: 'Trilhas', agentchats: 'Chats', monitors: 'Monitores', sources: 'Fontes', study: 'Estudo', mocks: 'Mocks', favorites: 'Favoritos', podcasts: 'Podcasts', canvas: 'Blueprint', debug: 'Debug', graph: 'Grafo' };
 
 // ── Sidebar panel collapse (notes-col, macros-col, etc.) ──
 // depends on: dom.js ($)
@@ -16,6 +16,7 @@ const PANEL_BY_MODE = {
   trilhas: 'trilha-sidebar',
   agentchats: 'ac-sidebar',
   monitors: 'mon-sidebar',
+  sources: 'src-sidebar',
   study: 'study-sidebar',
 };
 
@@ -51,6 +52,7 @@ const setMode = (mode) => {
   else if (mode === 'trilhas') loadTrilhas();
   else if (mode === 'agentchats') loadAgentChatsList();
   else if (mode === 'monitors') loadMonitorsList();
+  else if (mode === 'sources') loadSources();
   else if (mode === 'study')     loadStudy();
   else if (mode === 'mocks')     loadMocksData();
   else if (mode === 'favorites') loadFavoritesData();
@@ -58,6 +60,9 @@ const setMode = (mode) => {
   else if (mode === 'canvas')    loadCanvas();
   else if (mode === 'debug')     loadDebug();
   else if (mode === 'graph')     loadGraph();
+
+  // Avisa quem depende da tela atual (ex.: o FAB de voz lembra um canto por tela).
+  document.dispatchEvent(new CustomEvent('docmap:mode', { detail: mode }));
 };
 
 document.addEventListener('DOMContentLoaded', () => {

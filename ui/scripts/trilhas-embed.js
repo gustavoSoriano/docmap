@@ -8,6 +8,10 @@ const TR_EMBED_OPEN = {
   skill: (id) => openSkill(id),
   macro: (id) => openMacro(id),
   podcast: (id) => openPodcast(id),
+  source: (id) => {
+    setMode('sources');
+    openSourceTopic(id);
+  },
 };
 
 let trilhaEmbed = null;

@@ -26,6 +26,8 @@ src/
   graph/               ← construção do grafo (função pura)
   podcasts/            ← tipos, store KV, pipeline de geração (edge-tts + ffmpeg), TTS
   study/               ← sessões de estudo em memória (IA publica, humano estuda)
+  voice/               ← ligação de voz em memória (FAB no Blueprint ↔ qualquer IA)
+  sources/             ← fontes por tema: IA registra fatos com link, sessões leem o contexto
   server/              ← servidor :3333 (handlers da UI)
   api/                 ← servidor :3334 (handlers da AI API)
   window/              ← webview e folder picker
@@ -99,6 +101,16 @@ linhas, é sinal de que precisa ser dividido.
 ["monitors",       "_global_", monitorId]        → Monitor (relógio, limites, estado e uso)
 ["monitor_runs",   monitorId, runId]             → MonitorRun (lease + timeline)
 ["monitor_runs_by_id", runId]                    → { monitorId, seq } (índice)
+["source_topics",  "_global_", topicId]          → SourceTopic (tema: tags, guardrails)
+["source_items",   topicId, sourceId]            → Source (fonte; estado é derivado)
+["source_entries", topicId, day, at, entryId]    → SourceEntry (histórico só-acrescentar, partição por dia local)
+["source_entry_ids", entryId]                    → EntryRef (índice por id)
+["source_entries_by_source", topicId, sourceId, at, entryId] → EntryRef (índice)
+["source_entries_by_topic",  topicId, at, entryId] → EntryRef (índice p/ since)
+["source_reviews", topicId, day, at, reviewId]   → SourceReview (parecer humano, só-acrescentar)
+["source_review_ids", reviewId]                  → ReviewRef (índice por id)
+["source_reviews_by_entry", topicId, entryId, at, reviewId] → ReviewRef (índice)
+["source_reviews_by_topic", topicId, at, reviewId] → ReviewRef (índice p/ since)
 ["mock_collections", id]                         → MockCollection
 ["mocks_data",     collectionId, mockId]         → Mock
 ```
@@ -145,7 +157,9 @@ pendência), **refs** para notas/skills/macros/podcasts/favoritos e o
 perder o fio. Estado derivado — `attention` (fila "o que pede olhar") e
 `health` — é calculado por funções puras (`attention.ts`) e nunca persistido;
 `layout.ts` (auto-layout por frente) idem. Refs guardam só `(kind, targetId)`:
-título/tags vêm sempre do artefato original, sem cópia. Tempo real: `logEvent`
+título/tags vêm sempre do artefato original, sem cópia. `kind` inclui `source`
+(tema do módulo Fontes): o contexto da trilha aponta para
+`GET /sources/topics/:id/context?role=consumer`. Tempo real: `logEvent`
 avisa os assinantes de `GET /trilhas/:id/stream` (SSE sem payload); a UI refaz
 o GET. UI em módulos (`ui/scripts/trilhas-*.js`: head, map, canvas, nodes,
 rail, signals, arsenal, embed, live). O modal de artefatos NÃO duplica telas:
@@ -163,9 +177,45 @@ seguidas, idle, prazo, lease) e recusa ticks quando o monitor está
 `paused`/`halted`/`review`/`done`. `done` exige `evidence` e todos os
 `doneCriteria` marcados no report (422 com `missing` se faltar). Regras
 puras em `policy.ts` e `criteria.ts`;
-leases/relatórios em `runs.ts`; relatórios completos ficam em
+troca manual de status pelo humano (`POST /monitors/:id/status`,
+`active|paused|done`, só na UI :3333; 403 na AI API) em `status-change.ts` —
+reabre um monitor que a IA concluiu por engano; leases/relatórios em `runs.ts`; relatórios completos ficam em
 `<dataDir>/monitors/<id>/<runId>.md` (KV só guarda metadados). O prompt
 copiável sai de `GET /monitors/:id/prompt`; a UI mostra timeline por run.
+
+**Fontes (temas vigiados):** `src/sources/` segue a filosofia dos monitores:
+ledger, não motor de IA. Nomes: módulo Fontes, agrupamento = tema, mudança
+gravada pela IA = registro (`entry`), review humana = parecer (`review`). Um
+tema junta fontes (`slack`, `jira`, `doc`, `sheet`, `grid`, `outro`; cada uma
+com `watch` — o que observar, default `conteudo` para dados antigos — e
+`watchNote`) e o histórico do que mudou nelas. Dois papéis por tema: a **IA
+registradora** (headless) é somente leitura nas fontes e só grava fatos com
+`refUrl` http(s) (`summary` até 280 caracteres, 422 com `problems` se faltar) e
+`/seen`; a **IA consumidora** (as sessões) só lê `GET /sources/topics/:id/context`
+(`?role=` filtra guardrails; `recorder` vem sem pareceres) e é quem avisa o
+humano de contradições. **Parecer** (`store-reviews.ts`) aponta 1+ registros
+do tema, é só-acrescentar (supersede) e só o humano grava:
+`sourcesHandler(kv, side)` devolve 403 na escrita pela AI API, como o estudo. Prompts em
+`GET /sources/topics/:id/prompt?role=recorder|consumer` (`prompt-*.ts`, puros).
+Histórico só-acrescentar: supersede grava um registro novo e marca o antigo
+`obsolete` no mesmo commit atômico (`store-entries.ts`); nada se edita nem se
+apaga (fora excluir o tema inteiro). O registro principal é particionado por
+dia local (`dayKey` de `monitors/time.ts`) e tem índices leves por id, fonte e
+tema (`store-read.ts` escolhe o caminho). `raw` vai para
+`<dataDir>/sources/<topicId>/<entryId>.txt` (`raw.ts`, anti path traversal).
+Estado da fonte (`pending|ok|changed|error`) é derivado em `state.ts`, nunca
+gravado. **Status do registro** (`attention`, `attention.ts`): um campo só —
+`info|open|question|risk|divergence|blocker|reviewing|resolved|dismissed`; a IA
+registradora abre com `info|open|question|risk|divergence|blocker` e o humano
+troca qualquer um pela UI (`PUT .../entries/:id/attention`, 403 na AI API).
+É a única mutação de um registro além do supersede (o fato nunca muda).
+Pedem atenção os vigentes em `open|question|risk|divergence|blocker|reviewing`;
+a contagem (`summary.attention` do tema, lista `attention` do contexto de
+consumo) é derivada, nunca gravada; registro antigo sem o campo vale `info`. Guardrails padrão entram ao criar o tema (prefixo `consumo:`/
+`registro:` limita ao papel); a regra de somente leitura do registrador é
+travada (código, `LOCKED_GUARDRAILS`). Tempo real: `notifySources` avisa
+`/sources/stream` e `/sources/topics/:id/stream` (SSE sem payload); a UI
+(`ui/scripts/sources-*.js`, `sources*.css`) refaz o GET.
 
 **Estudo (sessões temporárias):** `src/study/` guia o método SQ3R sobre um
 conteúdo que a IA publica (`POST /study`, só na AI API). **Não usa o KV**: as
@@ -184,6 +234,50 @@ GET. Validação em `validate*.ts` (puras, 422 com `problems`); nota/sinais e o
 isolado: `DOCMAP_UI_PORT`/`DOCMAP_API_PORT` e `HOME` isolado; os servidores
 sobem por `src/worker.ts` dentro de um `Worker` (ele usa `self.postMessage`).
 
+**Voz (ligação com IA):** `src/voice/` é ledger + transporte, não motor de
+IA (filosofia dos monitores): uma ligação por vez, em memória (`session.ts`,
+fora do KV e do backup). Fluxo: FAB persistente em todas as telas
+(`ui/scripts/voice-*.js` + `ui/styles/voice.css`, na moldura do app, oculto
+em embed; arrastável, posição lembrada por tela via evento `docmap:mode` de
+`app.js`; no clique confere `GET /voice/health` e mostra o que instalar)
+captura o mic com `echoCancellation`; VAD por energia fecha
+a fala após 550 ms de silêncio e corta fala longa em pedaços de até 9,5 s
+(enviados em fila, em ordem); `POST /voice/audio` (WAV 16 kHz) →
+`whisper-server` residente durante a ligação (`stt.ts`, `-fa -ac 512`: janela
+de ~10 s, ~350 ms por fala; pedaço maior faz o whisper repetir frases).
+Fala ≤ 2,5 s pede `verbose_json` e passa pelo filtro de confiança
+(`model.ts`: ruído e o próprio bipe viram "E aí" com logprob ≈ -0,4); fala
+longa usa `json` (~270 ms mais rápido). A IA externa faz long-poll em
+`GET /voice/listen?after=&wait=` (ack implícito, nunca passa do já entregue)
+e responde em `POST /voice/speak` (409 `stale` se o usuário já falou de novo);
+o speak é dividido em frases (`speech-text.ts`), sintetizadas em paralelo por
+um edge-tts residente (`tts-worker.ts`, Python do próprio edge-tts, 1 nova
+tentativa em falha de rede; sem Python cai para a CLI) e tocadas via
+`GET /voice/tts/:id`. **Recibo de reprodução** (`playback.ts`): a tela manda,
+junto com o áudio da fala (header `X-Voice-Playback`), o que tocou inteiro e
+onde cortou; cada fala nasce com `agentAudio {heard, notHeard}` quando algo
+que a IA disse não foi ouvido. Regra conservadora: só conta como ouvido o que
+a tela confirmou. Barge-in pausa o áudio e só descarta quando o whisper
+confirma fala real (ruído retoma). Lados: `voiceHandler(side)` — tela
+abre/encerra/fala (403 na AI API); IA ouve/responde (403 na UI). Prompt
+agnóstico em `GET /voice/prompt` (speak + listen num comando só por turno).
+Sem texto na tela: estado só pelo FAB; métricas no console (`voiceStats()`).
+Ligação encerrada ainda entrega no `listen` as falas que a IA não leu.
+Durante a ligação, clique no FAB pausa/retoma o microfone (a IA segue na
+linha); encerrar é o botão pequeno sempre visível ao lado. **Tarefa longa**:
+a IA chama `POST /voice/working {replyTo, text?}` (só AI API) antes de
+trabalhar; `text` é o aviso escrito por ela, no idioma da conversa — o
+DocMap nunca gera frase (agnóstico de idioma). A sessão guarda `working`
+(some com o próximo speak ou fala do usuário) e a tela toca um som neutro
+de espera a cada 12 s (`ui/scripts/voice-wait.js`); rede de segurança: IA
+recebeu a fala (`deliveredSeq`) e ficou 4 s calada sem `working` → o mesmo
+som, uma vez. Idioma do whisper em `DOCMAP_VOICE_LANG` (padrão `pt`).
+Deps: `brew install whisper-cpp` + modelo ggml em `~/whisper-models` (ou
+`DOCMAP_WHISPER_MODEL`); envs `DOCMAP_WHISPER_SERVER`,
+`DOCMAP_WHISPER_AUDIO_CTX`, `DOCMAP_EDGE_TTS_PYTHON`, `DOCMAP_VOICE_TTS`,
+`DOCMAP_VOICE_RATE`. Ao fechar a janela, `main.ts` pede `shutdown` ao worker,
+que derruba whisper e edge-tts antes do `terminate`.
+
 **Canvas (lousa única):** `src/canvas/` não usa o KV — o board persiste em
 `<dataDir>/canvas/board.json` (`src/canvas/board-file.ts`, teto 20MB).
 Toda mutação do hub (`src/canvas/hub.ts`) agenda save com debounce curto;
@@ -195,7 +289,12 @@ substitui a lousa para todos e reaproveita/cria macros, remapeando `macroId`.
 
 **Backup/restore:** `src/kv/backup.ts` — exporta/importa todo o KV em JSON.
 Endpoints `/system/backup` e `/system/restore`. (O board do canvas fica fora
-do backup — é arquivo em `<dataDir>/canvas/board.json`.)
+do backup — é arquivo em `<dataDir>/canvas/board.json`; idem os relatórios
+dos monitores e os podcasts. O `raw` das Fontes ENTRA: seção opcional
+`files` com caminho relativo `sources/<topicId>/<entryId>.txt`, validada
+contra path traversal antes de gravar (`src/sources/backup-files.ts`);
+backups antigos sem `files` continuam importando; `replace=true` limpa os
+brutos antigos; bruto referenciado ausente vira `warnings` no export.)
 
 **Env vars e `.env`:** apps GUI no macOS não herdam variáveis do shell
 (`~/.zshrc`). `src/env.ts` lê um arquivo `.env` no diretório de dados do app

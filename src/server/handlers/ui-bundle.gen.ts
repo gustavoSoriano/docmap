@@ -23882,9 +23882,10 @@ textarea {
    Todo painel que preenche um modo. Os arquivos por modo cuidam só do
    conteúdo interno (nunca de borda/raio/fundo da ilha). */
 #notes-col, #macros-col, #skills-col, #mocks-col, #fav-sidebar, #pod-col,
-#trilha-sidebar, #ac-sidebar, #mon-sidebar, #study-sidebar,
+#trilha-sidebar, #ac-sidebar, #mon-sidebar, #study-sidebar, #src-sidebar,
 #notes-editor, #macros-editor, #skills-editor, #mocks-editor, #fav-main,
 #pod-player, #trilha-workspace, #ac-workspace, #mon-workspace, #study-workspace,
+#src-workspace,
 #mode-graph, #canvas-container {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -23894,7 +23895,8 @@ textarea {
   overflow: hidden;
 }
 #notes-editor, #macros-editor, #skills-editor, #mocks-editor, #fav-main,
-#pod-player, #trilha-workspace, #ac-workspace, #mon-workspace, #study-workspace {
+#pod-player, #trilha-workspace, #ac-workspace, #mon-workspace, #study-workspace,
+#src-workspace {
   flex: 1;
 }
 #mode-graph {
@@ -23921,7 +23923,7 @@ textarea {
 
 /* sidebars: largura padrão + recolher (botão do topbar) */
 #notes-col, #skills-col, #pod-col, #trilha-sidebar, #macros-col, #mocks-col,
-#fav-sidebar, #ac-sidebar, #mon-sidebar, #study-sidebar {
+#fav-sidebar, #ac-sidebar, #mon-sidebar, #study-sidebar, #src-sidebar {
   width: var(--sidebar-w);
   flex-shrink: 0;
   display: flex;
@@ -23938,7 +23940,8 @@ textarea {
 .col-collapsed#trilha-sidebar,
 .col-collapsed#ac-sidebar,
 .col-collapsed#mon-sidebar,
-.col-collapsed#study-sidebar {
+.col-collapsed#study-sidebar,
+.col-collapsed#src-sidebar {
   width: 0;
   min-width: 0;
   margin-right: calc(-1 * var(--gap));
@@ -23951,7 +23954,7 @@ textarea {
    head: título em fonte de exibição + contador + botão novo
    search → (collections) → lista rolável → footer discreto */
 #notes-col-head, #skills-col-head, #pod-col-head, #macros-col-head,
-#mocks-col-head, #mon-sidebar-head {
+#mocks-col-head, #mon-sidebar-head, #src-sidebar-head {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -23960,7 +23963,7 @@ textarea {
   flex-shrink: 0;
 }
 #notes-col-title, #skills-col-title, #macros-col-title, #mocks-col-title,
-#mon-sidebar-title {
+#mon-sidebar-title, #src-sidebar-title {
   flex: 1;
   font-size: var(--fs-xl);
   font-weight: 650;
@@ -23970,7 +23973,7 @@ textarea {
 }
 /* botão "novo": contorno âmbar, preenche no hover */
 #notes-new-btn, #skills-new-btn, #macros-new-btn, #mocks-new-btn,
-#trilha-new-btn, #ac-new-btn, #mon-new-btn, #study-prompt-btn {
+#trilha-new-btn, #ac-new-btn, #mon-new-btn, #study-prompt-btn, #src-new-btn {
   width: 32px;
   height: 32px;
   border: 1px solid var(--accent-line);
@@ -23985,18 +23988,18 @@ textarea {
 }
 #notes-new-btn:hover, #skills-new-btn:hover, #macros-new-btn:hover,
 #mocks-new-btn:hover, #trilha-new-btn:hover, #ac-new-btn:hover,
-#mon-new-btn:hover, #study-prompt-btn:hover {
+#mon-new-btn:hover, #study-prompt-btn:hover, #src-new-btn:hover {
   background: var(--accent);
   color: var(--on-accent);
 }
 #notes-new-btn:active, #skills-new-btn:active, #macros-new-btn:active,
 #mocks-new-btn:active, #trilha-new-btn:active, #ac-new-btn:active,
-#mon-new-btn:active, #study-prompt-btn:active {
+#mon-new-btn:active, #study-prompt-btn:active, #src-new-btn:active {
   transform: scale(.94);
 }
 #notes-new-btn .ico, #skills-new-btn .ico, #macros-new-btn .ico,
 #mocks-new-btn .ico, #trilha-new-btn .ico, #ac-new-btn .ico,
-#mon-new-btn .ico, #study-prompt-btn .ico {
+#mon-new-btn .ico, #study-prompt-btn .ico, #src-new-btn .ico {
   width: 17px;
   height: 17px;
 }
@@ -24621,7 +24624,7 @@ textarea {
     flex-direction: column;
   }
   #notes-col, #skills-col, #pod-col, #trilha-sidebar, #macros-col,
-  #mocks-col, #fav-sidebar, #ac-sidebar {
+  #mocks-col, #fav-sidebar, #ac-sidebar, #src-sidebar {
     width: 100%;
     max-height: 38%;
   }
@@ -30211,7 +30214,8 @@ body.embed #update-banner,
 body.embed #notes-col,
 body.embed #macros-col,
 body.embed #skills-col,
-body.embed #pod-col {
+body.embed #pod-col,
+body.embed #src-sidebar {
   display: none;
 }
 body.embed #stage {
@@ -33920,20 +33924,41 @@ svg#kg-svg.kg-has-sel .kg-node:not(.kg-dim) .kg-label {
   overflow: auto;
 }
 
-#mon-status.active {
+/* O status é um select: o humano pode reabrir/pausar/concluir. */
+.mon-status-sel {
+  height: 24px;
+  padding: 0 28px 0 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-xs);
+  background-color: var(--surface-3);
+  background-position: right 6px center;
+  background-size: 14px;
+  font: inherit;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  cursor: pointer;
+}
+.mon-status-sel:hover {
+  border-color: var(--border-hi);
+}
+.mon-status-sel.active {
   color: var(--ok);
 }
-#mon-status.paused {
+.mon-status-sel.paused {
   color: var(--text-3);
 }
-#mon-status.halted {
+.mon-status-sel.halted {
   color: var(--danger);
 }
-#mon-status.review {
+.mon-status-sel.review {
   color: var(--warn);
 }
-#mon-status.done {
+.mon-status-sel.done {
   color: var(--info);
+}
+.mon-status-sel option {
+  color: var(--text);
+  background: var(--surface-2);
 }
 
 /* ════════ Stats ════════ */
@@ -34330,6 +34355,963 @@ svg#kg-svg.kg-has-sel .kg-node:not(.kg-dim) .kg-label {
   }
   #mon-timeline-wrap {
     border-right: none;
+  }
+}
+
+</style>
+    <style>
+/* ════════════════════════════════════════════════════════════════
+   Fontes — uma IA vigia as fontes do tema; as sessões leem um lugar.
+   Ilhas e padrão de sidebar vêm de layout.css; aqui só o conteúdo.
+   ════════════════════════════════════════════════════════════════ */
+
+#mode-sources {
+  flex-direction: row;
+}
+
+/* ════════ Sidebar ════════ */
+#src-sidebar-count {
+  margin-top: 1px;
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+#src-search-wrap {
+  position: relative;
+  padding: 0 14px 10px;
+  flex-shrink: 0;
+}
+#src-search-wrap > span {
+  position: absolute;
+  left: 28px;
+  top: 11px;
+  display: grid;
+  color: var(--text-3);
+  pointer-events: none;
+}
+#src-search-wrap .ico {
+  width: 16px;
+  height: 16px;
+}
+#src-search {
+  width: 100%;
+  padding-left: 36px;
+  border-color: transparent;
+}
+#src-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 2px 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.src-list-empty {
+  padding: 28px 12px;
+  text-align: center;
+  color: var(--text-3);
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+}
+.src-topic-item {
+  width: 100%;
+  text-align: left;
+  border: 1px solid transparent;
+  border-radius: var(--r-md);
+  background: transparent;
+  padding: 10px 12px;
+  cursor: pointer;
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  transition: background var(--dur), border-color var(--dur);
+}
+.src-topic-item:hover {
+  background: var(--surface-2);
+}
+.src-topic-item.active {
+  background: var(--accent-dim);
+  border-color: var(--accent-line);
+}
+.src-topic-title {
+  font-size: var(--fs-md);
+  font-weight: 560;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.src-topic-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ════════ Destaque do que pede atenção ════════
+   Sem cor nova: --danger (bloqueio/divergência) e --warn (resto), sempre
+   junto de texto/ícone — nunca a cor sozinha. */
+.src-topic-item.attn-danger {
+  box-shadow: inset 3px 0 0 var(--danger);
+}
+.src-topic-item.attn-warn {
+  box-shadow: inset 3px 0 0 var(--warn);
+}
+.src-source.attn-danger {
+  border-left: 3px solid var(--danger);
+}
+.src-source.attn-warn {
+  border-left: 3px solid var(--warn);
+}
+.src-attn-chip {
+  gap: 4px;
+}
+.src-attn-chip .ico {
+  width: 12px;
+  height: 12px;
+}
+.src-attn-chip.danger {
+  background: var(--danger-dim);
+  color: var(--danger);
+}
+.src-attn-chip.warn {
+  background: var(--warn-dim);
+  color: var(--warn);
+}
+.src-attention {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  border: 1px solid var(--warn);
+  border-radius: var(--r-lg);
+  background: var(--warn-dim);
+  font-size: var(--fs-sm);
+  color: var(--text);
+}
+.src-attention.danger {
+  border-color: var(--danger-line);
+  background: var(--danger-dim);
+}
+.src-attention > .ico {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  color: var(--warn);
+}
+.src-attention.danger > .ico {
+  color: var(--danger);
+}
+.src-attention[hidden] {
+  display: none !important;
+}
+.src-attention-text {
+  min-width: 0;
+}
+.src-attention-chips {
+  display: inline-flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin-right: auto;
+}
+
+/* ════════ Workspace ════════ */
+#src-workspace {
+  display: flex;
+  flex-direction: column;
+}
+#src-active {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+#src-empty[hidden],
+#src-active[hidden],
+#src-desc[hidden],
+.src-form-error[hidden] {
+  display: none !important;
+}
+#src-empty-steps {
+  margin: 4px 0 0;
+  padding-left: 20px;
+  text-align: left;
+  color: var(--text-2);
+  font-size: var(--fs-md);
+  line-height: 1.8;
+}
+
+#src-head {
+  padding: 18px 22px 14px;
+  flex-shrink: 0;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+#src-head-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+#src-title-wrap {
+  flex: 1;
+  min-width: 200px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+#src-title {
+  margin: 0;
+  font-size: var(--fs-xl);
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+#src-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+#src-desc {
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+#src-tags {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+#src-tags .ico,
+.src-guard .chip .ico,
+.src-edit-item .chip .ico {
+  width: 12px;
+  height: 12px;
+}
+
+#src-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 14px 18px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.src-card {
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 12px 14px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.src-card-title {
+  margin: 0;
+  font-size: var(--fs-md);
+  font-weight: 650;
+  color: var(--text);
+}
+.src-section-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.src-spacer {
+  flex: 1;
+}
+.src-muted {
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+}
+.src-section-empty {
+  list-style: none;
+  padding: 18px 8px;
+  text-align: center;
+  color: var(--text-3);
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+}
+
+/* ════════ Guardrails ════════ */
+.src-guard-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.src-guard,
+.src-edit-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+  line-height: 1.55;
+}
+.src-guard .chip,
+.src-edit-item .chip {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.src-guard-text {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.src-guard.locked .src-guard-text,
+.src-edit-item.locked .src-guard-text {
+  color: var(--text);
+}
+.src-prompt-note {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+}
+.src-prompt-note .ico {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+/* ════════ Lista de fontes ════════ */
+.src-source-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.src-source {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding-right: 4px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  transition: background var(--dur), border-color var(--dur);
+}
+.src-source:hover {
+  border-color: var(--border-hi);
+}
+.src-source.active {
+  background: var(--surface-3);
+  border-color: var(--border-hi);
+}
+.src-source-main {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: var(--r-md);
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+.src-kind {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--r-sm);
+  background: var(--surface-3);
+  color: var(--text-2);
+  display: grid;
+  place-items: center;
+}
+.src-kind .ico {
+  width: 15px;
+  height: 15px;
+}
+.src-source-text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.src-source-title {
+  font-size: var(--fs-md);
+  font-weight: 560;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.src-source-sub,
+.src-seen {
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.src-source-sub {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.src-source-error {
+  font-size: var(--fs-xs);
+  color: var(--danger);
+  overflow-wrap: anywhere;
+}
+.src-source .status {
+  min-width: 82px;
+}
+
+/* ════════ Logo do tipo de fonte (glifo monocromático) ════════ */
+.src-logo {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  color: inherit;
+}
+.src-logo .ico {
+  width: 14px;
+  height: 14px;
+}
+.src-source-watch {
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+  overflow-wrap: anywhere;
+}
+
+/* ════════ Grupos de escolha (tipo, o que observar) ════════ */
+.src-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.src-choice {
+  height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--border-mid);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  color: var(--text-2);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--dur), border-color var(--dur), color var(--dur);
+}
+.src-choice:hover {
+  background: var(--surface-3);
+  color: var(--text);
+}
+.src-choice[aria-checked="true"],
+.src-choice[aria-pressed="true"] {
+  background: var(--surface-4);
+  border-color: var(--border-hi);
+  color: var(--text);
+}
+.src-choice .ico {
+  width: 15px;
+  height: 15px;
+}
+.src-choice[data-watch] .ico.on,
+.src-choice[data-watch][aria-pressed="true"] .ico.off {
+  display: none;
+}
+.src-choice[data-watch][aria-pressed="true"] .ico.on {
+  display: inline;
+}
+
+/* ════════ Seletor de registros do parecer ════════ */
+.src-pick-field {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.src-pick-field legend {
+  padding: 0;
+  margin-bottom: 7px;
+}
+.src-pick-list {
+  max-height: 260px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.app-modal label.src-pick {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  cursor: pointer;
+}
+.app-modal .src-pick input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+.src-pick .src-logo {
+  margin-top: 2px;
+  color: var(--text-2);
+}
+.src-pick-text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: var(--fs-sm);
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+#src-r-supersedes[hidden] {
+  display: none;
+}
+
+/* ════════ Modais ════════ */
+.src-list-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.src-edit-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.src-edit-item {
+  align-items: center;
+  padding: 6px 8px 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+}
+.src-add-row {
+  display: flex;
+  gap: 6px;
+}
+.src-add-row select {
+  width: 128px;
+  flex-shrink: 0;
+}
+.src-add-row input {
+  flex: 1;
+}
+.src-add-row .app-secondary-btn {
+  height: 40px;
+  flex-shrink: 0;
+}
+.src-form-error {
+  padding: 10px 12px;
+  border: 1px solid var(--danger-line);
+  border-radius: var(--r-md);
+  background: var(--danger-dim);
+  color: var(--danger);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+/* ════════ Responsivo ════════ */
+@media (max-width: 900px) {
+  .src-source-main {
+    grid-template-columns: 28px minmax(0, 1fr) auto;
+  }
+  .src-seen {
+    display: none;
+  }
+}
+@media (max-width: 600px) {
+  #mode-sources.active {
+    flex-direction: column;
+  }
+  #src-sidebar {
+    max-height: 38%;
+  }
+  #src-head-actions .tool-btn span:not([data-icon]) {
+    display: none;
+  }
+  .src-add-row {
+    flex-wrap: wrap;
+  }
+  .src-add-row select {
+    width: 100%;
+  }
+  .src-guard {
+    flex-wrap: wrap;
+  }
+  .src-guard .src-guard-text {
+    flex-basis: 100%;
+  }
+}
+
+</style>
+    <style>
+/* ════════════════════════════════════════════════════════════════
+   Fontes — linha do tempo por dia. Obsoleto fica atenuado e aponta
+   para quem o substituiu. Sem animação: só estado.
+   ════════════════════════════════════════════════════════════════ */
+
+.src-timeline {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+#src-filter .chip {
+  border: 0;
+  cursor: pointer;
+}
+#src-filter .ico {
+  width: 12px;
+  height: 12px;
+}
+
+.src-day-head {
+  margin: 0 0 8px;
+  padding-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--fs-md);
+  font-weight: 650;
+  font-stretch: var(--stretch-display);
+  color: var(--text);
+  border-bottom: 1px solid var(--border);
+}
+.src-day-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.src-entry {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  outline: none;
+}
+.src-entry:focus-visible,
+.src-entry:focus {
+  box-shadow: var(--focus-ring);
+}
+/* faixa de destaque do registro que pede atenção */
+.src-entry.attn-danger {
+  border-left: 3px solid var(--danger);
+  background: var(--danger-dim);
+}
+.src-entry.attn-warn {
+  border-left: 3px solid var(--warn);
+  background: var(--warn-dim);
+}
+.src-entry.attn-info {
+  border-left: 3px solid var(--info);
+}
+.src-entry.attn-ok {
+  border-left: 3px solid var(--ok);
+}
+
+/* seletor de status: discreto no informativo, em destaque quando pede atenção */
+.src-att-sel {
+  margin-left: auto;
+  height: 24px;
+  padding: 0 26px 0 8px;
+  border: 1px solid transparent;
+  border-radius: var(--r-xs);
+  background-color: transparent;
+  background-position: right 5px center;
+  background-size: 14px;
+  font: inherit;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--text-3);
+  cursor: pointer;
+}
+.src-att-sel:hover,
+.src-att-sel:focus-visible {
+  border-color: var(--border-hi);
+  background-color: var(--surface-3);
+}
+.src-att-sel.warn {
+  color: var(--warn);
+  border-color: var(--warn);
+}
+.src-att-sel.danger {
+  color: var(--danger);
+  border-color: var(--danger-line);
+}
+.src-att-sel.info {
+  color: var(--info);
+  border-color: var(--info-line);
+}
+.src-att-sel.ok {
+  color: var(--ok);
+}
+.src-att-sel option {
+  color: var(--text);
+  background: var(--surface-2);
+}
+#src-att-toggle.on {
+  background: var(--surface-4);
+  border-color: var(--border-hi);
+}
+
+.src-entry.obsolete {
+  background: transparent;
+  border-style: dashed;
+}
+.src-entry.obsolete .src-entry-summary,
+.src-entry.obsolete .src-entry-source,
+.src-entry.obsolete .src-entry-time {
+  color: var(--text-3);
+  font-weight: 500;
+}
+.src-entry-time {
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  padding-top: 2px;
+}
+.src-entry-main {
+  min-width: 0;
+}
+.src-entry-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.src-entry-source {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: var(--fs-xs);
+  font-weight: 560;
+  color: var(--text-3);
+}
+.src-entry-source .ico {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+}
+/* o resumo é o título do cartão: é o que se lê primeiro */
+.src-entry-summary {
+  margin: 4px 0 0;
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.src-entry-rel {
+  margin-top: 6px;
+  padding-left: 10px;
+  border-left: 2px solid var(--border-mid);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+.src-entry-rel .ghost-btn {
+  height: 24px;
+  padding: 0 6px;
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+  max-width: 100%;
+}
+.src-entry-rel .ghost-btn span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* rodapé do parecer (citações e ações) */
+.src-entry-meta {
+  margin-top: 6px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.src-entry-meta .ghost-btn {
+  height: 26px;
+  padding: 0 8px;
+  font-size: var(--fs-xs);
+  max-width: 100%;
+}
+.src-entry-meta .ghost-btn span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.src-entry-foot {
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border-soft);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.src-entry-actions {
+  margin-left: auto;
+  display: inline-flex;
+  gap: 2px;
+  opacity: .65;
+  transition: opacity var(--dur);
+}
+.src-entry:hover .src-entry-actions,
+.src-entry:focus-within .src-entry-actions {
+  opacity: 1;
+}
+.src-entry-actions .ghost-btn {
+  height: 26px;
+  padding: 0 8px;
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+}
+.src-ref {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 8px 0 0;
+  border-radius: var(--r-sm);
+  color: var(--info);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  text-decoration: none;
+}
+.src-ref:hover {
+  text-decoration: underline;
+}
+.src-ref .ico {
+  width: 13px;
+  height: 13px;
+}
+
+/* ════════ Parecer: veredito do humano (sem cor nova: degrau de superfície
+   + borda forte à esquerda distinguem do registro) ════════ */
+.src-review {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-mid);
+  border-left: 3px solid var(--border-hi);
+  border-radius: var(--r-md);
+  background: var(--surface-3);
+  outline: none;
+}
+.src-review:focus,
+.src-review:focus-visible {
+  box-shadow: var(--focus-ring);
+}
+.src-review.obsolete {
+  background: transparent;
+  border-style: dashed;
+}
+.src-review.obsolete .src-review-verdict,
+.src-review.obsolete .src-review-comment,
+.src-review.obsolete .src-review-kind {
+  color: var(--text-3);
+}
+.src-review-kind {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-xs);
+  font-weight: 650;
+  color: var(--text);
+}
+.src-review-kind .ico {
+  width: 13px;
+  height: 13px;
+}
+.src-review-verdict {
+  margin: 4px 0 0;
+  font-size: var(--fs-lg);
+  font-weight: 650;
+  font-stretch: var(--stretch-display);
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.src-review-comment {
+  margin: 4px 0 0;
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.src-seal {
+  border: 0;
+  cursor: pointer;
+}
+.src-seal:hover {
+  background: var(--surface-4);
+  color: var(--text);
+}
+.src-seal .ico {
+  width: 12px;
+  height: 12px;
+}
+
+/* ════════ Conteúdo bruto ════════ */
+.src-raw {
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--bg);
+  color: var(--text-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 60vh;
+  overflow: auto;
+}
+
+@media (max-width: 600px) {
+  .src-review,
+  .src-entry {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+  .src-entry-time {
+    text-align: left;
   }
 }
 
@@ -35174,6 +36156,189 @@ pre.st-code {
 }
 
 </style>
+    <style>
+/* ════════════════════════════════════════════════════════════════
+   Ligação de voz: FAB persistente em todas as telas.
+   Arraste o próprio botão para qualquer lugar; a posição é lembrada por
+   tela. Sem texto: o estado aparece pela forma do botão (data-state) e
+   pelo ponto do agente (data-agent).
+     off · connecting · listening · user · thinking · agent · error
+   ════════════════════════════════════════════════════════════════ */
+
+#vfab-wrap {
+  position: fixed;
+  z-index: 200; /* acima das ilhas, abaixo dos modais (220) */
+  /* Posição arrastável: o JS só define a geometria (--vfab-x/--vfab-y),
+     como o trilhas-canvas faz com --z. Sem posição salva: canto inferior
+     direito. */
+  left: var(--vfab-x, auto);
+  top: var(--vfab-y, auto);
+  right: 16px;
+  bottom: 16px;
+}
+#vfab-wrap.placed { right: auto; bottom: auto; }
+body.embed #vfab-wrap { display: none; }
+/* Durante o arrasto o ponteiro não pode cair dentro de iframes (Blueprint). */
+body.vfab-dragging iframe { pointer-events: none; }
+body.vfab-dragging { user-select: none; }
+#vfab-wrap.dragging, #vfab-wrap.dragging #vfab { cursor: grabbing; }
+#vfab-wrap.dragging #vfab { cursor: grabbing; box-shadow: var(--sh-lg); transform: scale(1.06); }
+
+/* ── Botão ── */
+#vfab {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--border-mid);
+  background: color-mix(in srgb, var(--surface-2) 82%, transparent);
+  color: var(--text-2);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  touch-action: none;
+  box-shadow: var(--sh-sm);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  backdrop-filter: blur(14px) saturate(1.2);
+  transition: background var(--dur), color var(--dur), border-color var(--dur), box-shadow var(--dur), transform var(--dur);
+}
+#vfab:hover { background: var(--surface-3); color: var(--text); }
+#vfab:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+#vfab .ico { width: 21px; height: 21px; }
+#vfab .vfab-mic,
+#vfab .vfab-bars { grid-area: 1 / 1; display: grid; place-items: center; }
+#vfab .vfab-ring {
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  pointer-events: none;
+}
+#vfab .vfab-dot {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 2px solid var(--surface);
+  background: var(--text-4);
+  opacity: 0;
+  transition: opacity var(--dur), background var(--dur);
+}
+#vfab:not([data-state="off"]) .vfab-dot { opacity: 1; }
+#vfab[data-agent="on"] .vfab-dot { background: var(--ok); }
+#vfab .vfab-bars { display: none; grid-auto-flow: column; gap: 3px; height: 21px; }
+#vfab .vfab-bars i {
+  display: block;
+  width: 3px;
+  height: 8px;
+  border-radius: 2px;
+  background: currentColor;
+  animation: vfab-bar .9s var(--ease) infinite;
+}
+#vfab .vfab-bars i:nth-child(2) { animation-delay: .15s; }
+#vfab .vfab-bars i:nth-child(3) { animation-delay: .3s; }
+
+#vfab[data-state="connecting"] .vfab-ring {
+  border-color: var(--border-hi) transparent transparent;
+  animation: vfab-spin .9s linear infinite;
+}
+#vfab[data-state="listening"] { border-color: var(--accent-line); color: var(--accent-text); }
+#vfab[data-state="listening"] .vfab-ring {
+  border-color: var(--accent-line);
+  animation: vfab-breathe 2.4s var(--ease) infinite;
+}
+#vfab[data-state="user"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+#vfab[data-state="user"] .vfab-ring {
+  border-color: var(--accent);
+  animation: vfab-breathe .7s var(--ease) infinite;
+}
+#vfab[data-state="thinking"] { border-color: var(--accent-line); color: var(--accent-text); }
+#vfab[data-state="thinking"] .vfab-ring {
+  border-color: var(--accent) transparent transparent;
+  animation: vfab-spin 1.1s linear infinite;
+}
+#vfab[data-state="agent"] { border-color: var(--accent-line); color: var(--accent-text); }
+#vfab[data-state="agent"] .vfab-mic { display: none; }
+#vfab[data-state="agent"] .vfab-bars { display: grid; }
+#vfab[data-state="error"] { border-color: var(--danger-line); color: var(--danger); }
+
+/* IA avisou que vai demorar: dois arcos girando devagar (≠ "pensando"). */
+#vfab[data-state="working"] { border-color: var(--accent-line); color: var(--accent-text); }
+#vfab[data-state="working"] .vfab-ring {
+  border-color: var(--accent) transparent var(--accent) transparent;
+  animation: vfab-spin 2.6s linear infinite;
+}
+
+/* Microfone pausado: traço sobre o ícone, sem anel de escuta. */
+#vfab .vfab-slash {
+  position: absolute;
+  width: 26px;
+  height: 2px;
+  border-radius: 1px;
+  background: currentColor;
+  transform: rotate(-45deg);
+  opacity: 0;
+  pointer-events: none;
+}
+#vfab[data-muted="on"] { color: var(--text-3); border-color: var(--border-mid); }
+#vfab[data-muted="on"] .vfab-slash { opacity: 1; }
+#vfab[data-muted="on"][data-state="listening"] .vfab-ring { animation: none; border-color: transparent; }
+#vfab[data-muted="on"][data-state="agent"] .vfab-slash { opacity: 0; }
+
+/* Encerrar: só durante a ligação, sempre visível (sem depender de hover). */
+#vfab-end {
+  position: absolute;
+  top: -6px;
+  left: -6px;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--danger-line);
+  background: var(--surface-3);
+  color: var(--danger);
+  display: none;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: var(--sh-sm);
+}
+#vfab-end .ico { width: 12px; height: 12px; }
+#vfab-end:hover { background: var(--surface-4); }
+#vfab-end:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+#vfab-wrap.in-call #vfab-end { display: grid; }
+
+@keyframes vfab-spin { to { transform: rotate(360deg); } }
+@keyframes vfab-breathe {
+  0%, 100% { transform: scale(1); opacity: .9; }
+  50% { transform: scale(1.12); opacity: .35; }
+}
+@keyframes vfab-bar { 0%, 100% { height: 6px; } 50% { height: 20px; } }
+@media (prefers-reduced-motion: reduce) {
+  #vfab .vfab-ring, #vfab .vfab-bars i { animation: none; }
+}
+
+/* ── Modal: ferramentas de voz faltando ── */
+.voice-health-lead { margin: 0 0 10px; color: var(--text-2); }
+.voice-health-cmd { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+.voice-health-code {
+  text-align: left;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--text);
+  background: var(--surface-3);
+  border: 1px solid var(--border-mid);
+  border-radius: var(--r-sm);
+  padding: 8px 10px;
+  word-break: break-all;
+  cursor: copy;
+}
+.voice-health-code:hover { border-color: var(--border-hi); }
+.voice-health-note { margin: 4px 0 0; color: var(--text-3); font-size: var(--fs-xs); }
+
+</style>
   </head>
   <body>
     <div id="body-main">
@@ -35226,6 +36391,9 @@ pre.st-code {
           </button>
           <button class="nav-btn" id="nav-monitors" onclick="setMode('monitors')" data-tip="Monitores" aria-label="Monitores">
             <span class="nav-ico" data-icon="clock"></span><span class="nav-lbl">Monitores</span>
+          </button>
+          <button class="nav-btn" id="nav-sources" onclick="setMode('sources')" data-tip="Fontes" aria-label="Fontes">
+            <span class="nav-ico" data-icon="rss"></span><span class="nav-lbl">Fontes</span>
           </button>
           </div>
           <span class="nav-sep" aria-hidden="true"></span>
@@ -36521,7 +37689,10 @@ pre.st-code {
                 <div id="mon-toolbar-top">
                   <div id="mon-title-wrap">
                     <div id="mon-title" class="display"></div>
-                    <span id="mon-status" class="chip"></span>
+                    <select id="mon-status" class="sel mon-status-sel"
+                      onchange="changeMonitorStatus(this.value)"
+                      title="Alterar status do monitor"
+                      aria-label="Status do monitor"></select>
                   </div>
                   <div id="mon-toolbar-actions">
                     <button id="mon-playpause" class="tool-btn"
@@ -36584,6 +37755,117 @@ pre.st-code {
                     <div id="mon-state"></div>
                   </section>
                 </aside>
+              </div>
+            </div>
+          </section>
+        </main>
+
+        <!-- ═══ MODE: SOURCES (Fontes) ═══ -->
+        <main id="mode-sources" class="mode">
+          <aside id="src-sidebar">
+            <div id="src-sidebar-head">
+              <div>
+                <div id="src-sidebar-title">Fontes</div>
+                <div id="src-sidebar-count">0 temas</div>
+              </div>
+              <button id="src-new-btn" onclick="openSourceTopicModal()"
+                title="Novo tema" aria-label="Novo tema" data-icon="plus"></button>
+            </div>
+            <div id="src-search-wrap">
+              <span data-icon="search"></span>
+              <input id="src-search" class="field" type="text"
+                placeholder="Buscar temas" autocomplete="off" spellcheck="false"
+                aria-label="Buscar temas" oninput="renderSourceTopics()">
+            </div>
+            <nav id="src-list" aria-label="Temas de fontes"></nav>
+          </aside>
+
+          <section id="src-workspace">
+            <div id="src-empty" class="empty-state">
+              <div class="empty-mark" data-icon="rss"></div>
+              <div class="empty-title">Uma IA vigia, todas as sessões leem</div>
+              <div class="empty-hint">Junte num tema as threads, docs, planilhas,
+                arquivos do Grid e tickets de um assunto. Uma IA só olha as fontes
+                e grava cada mudança como registro, com o link; você dá o parecer;
+                as sessões do tema leem um lugar só.</div>
+              <ol id="src-empty-steps">
+                <li>Crie o tema e cadastre as fontes</li>
+                <li>Cole o prompt de registro na IA que vigia</li>
+                <li>Cole o prompt de consumo nas sessões do tema</li>
+              </ol>
+              <button class="app-primary-btn" onclick="openSourceTopicModal()">
+                <span data-icon="plus"></span> Novo tema
+              </button>
+            </div>
+
+            <div id="src-active" hidden>
+              <header id="src-head">
+                <div id="src-head-top">
+                  <div id="src-title-wrap">
+                    <h2 id="src-title" class="display"></h2>
+                    <span id="src-live" class="status"></span>
+                  </div>
+                  <div id="src-head-actions">
+                    <button class="tool-btn primary" onclick="copySourcePrompt('recorder')"
+                      aria-label="Copiar prompt de registro"
+                      title="Para a IA que vigia as fontes: somente leitura, grava fatos com link">
+                      <span data-icon="bot"></span><span>Prompt de registro</span>
+                    </button>
+                    <button class="tool-btn" onclick="copySourcePrompt('consumer')"
+                      aria-label="Copiar prompt de consumo"
+                      title="Para as sessões do tema: leem o contexto, avisam contradições e respeitam pareceres">
+                      <span data-icon="users"></span><span>Prompt de consumo</span>
+                    </button>
+                    <button class="icon-btn" onclick="openSourceTopicModal(currentSourceTopicId)"
+                      title="Editar tema" aria-label="Editar tema" data-icon="pencil"></button>
+                    <button class="icon-btn danger" onclick="deleteCurrentSourceTopic()"
+                      title="Excluir tema" aria-label="Excluir tema" data-icon="trash"></button>
+                  </div>
+                </div>
+                <p id="src-desc"></p>
+                <div id="src-tags"></div>
+              </header>
+
+              <div id="src-body">
+                <div id="src-attention" class="src-attention" role="status" hidden></div>
+
+                <section class="src-card" aria-labelledby="src-guard-title">
+                  <h3 id="src-guard-title" class="src-card-title">Guardrails</h3>
+                  <ul id="src-guardrails" class="src-guard-list"></ul>
+                  <p class="src-prompt-note"><span data-icon="message-square"></span>
+                    Os dois prompts usam o padrão conversa curta: resumos de até duas
+                    frases e parada visível se a skill não carregar.</p>
+                </section>
+
+                <section class="src-card" aria-labelledby="src-sources-title">
+                  <div class="src-section-head">
+                    <h3 id="src-sources-title" class="src-card-title">Fontes</h3>
+                    <span id="src-source-count" class="chip">0</span>
+                    <span class="src-spacer"></span>
+                    <button class="tool-btn" onclick="openSourceItemModal()">
+                      <span data-icon="plus"></span><span>Nova fonte</span>
+                    </button>
+                  </div>
+                  <ul id="src-sources" class="src-source-list"></ul>
+                </section>
+
+                <section class="src-card" aria-labelledby="src-timeline-title">
+                  <div class="src-section-head">
+                    <h3 id="src-timeline-title" class="src-card-title">Linha do tempo</h3>
+                    <span id="src-entry-count" class="chip">0</span>
+                    <span id="src-filter"></span>
+                    <span class="src-spacer"></span>
+                    <button type="button" id="src-att-toggle" class="tool-btn" aria-pressed="false"
+                      title="Mostrar só registros que pedem atenção" onclick="toggleSourceOnlyAttention()">
+                      <span data-icon="alert-triangle"></span><span>Pede atenção</span>
+                    </button>
+                    <div class="seg" id="src-status-seg" role="group" aria-label="Quais registros mostrar">
+                      <button type="button" data-all="0" class="on" onclick="setSourceShowObsolete(false)">Vigentes</button>
+                      <button type="button" data-all="1" onclick="setSourceShowObsolete(true)">Tudo</button>
+                    </div>
+                  </div>
+                  <ol id="src-timeline" class="src-timeline"></ol>
+                </section>
               </div>
             </div>
           </section>
@@ -36800,6 +38082,158 @@ pre.st-code {
             </div>
             <div class="app-modal-body">
               <div id="mon-report-body" class="mon-report"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Fontes: criar/editar tema -->
+        <div class="app-modal-overlay" id="src-topic-overlay"
+          onclick="closeSourceTopicModal(event)">
+          <form class="app-modal wide" id="src-topic-form" role="dialog" aria-modal="true"
+            aria-labelledby="src-topic-modal-title" onsubmit="saveSourceTopicFromModal(event)">
+            <div class="app-modal-head">
+              <span id="src-topic-modal-title">Novo tema</span>
+              <button type="button" onclick="closeSourceTopicModal()"
+                title="Fechar" aria-label="Fechar" data-icon="x"></button>
+            </div>
+            <div class="app-modal-body">
+              <input id="src-f-topic-id" type="hidden" value="">
+              <label><span class="app-field-label">Título</span>
+                <input id="src-f-title" type="text" required maxlength="200"
+                  placeholder="contrato-cupons">
+              </label>
+              <label><span class="app-field-label">Descrição</span>
+                <textarea id="src-f-desc" rows="3" maxlength="2000"
+                  placeholder="O que este tema acompanha e por quê."></textarea>
+              </label>
+              <label><span class="app-field-label">Tags (separadas por vírgula)</span>
+                <input id="src-f-tags" type="text" placeholder="cupons, contrato">
+              </label>
+              <div class="src-list-field">
+                <span class="app-field-label">Guardrails (um por vez, com o papel)</span>
+                <div id="src-f-guards" class="src-edit-list"></div>
+                <div class="src-add-row">
+                  <select id="src-f-guard-role" aria-label="Papel do guardrail">
+                    <option value="both">ambos</option>
+                    <option value="recorder">registro</option>
+                    <option value="consumer">consumo</option>
+                  </select>
+                  <input id="src-f-guard-input" type="text" maxlength="780"
+                    aria-label="Novo guardrail"
+                    placeholder="Ex: ignorar mensagens de bots"
+                    onkeydown="if(event.key==='Enter'){event.preventDefault();addSourceGuardrail();}">
+                  <button type="button" class="app-secondary-btn" onclick="addSourceGuardrail()">
+                    <span data-icon="plus"></span> Adicionar
+                  </button>
+                </div>
+              </div>
+              <div id="src-topic-error" class="src-form-error" role="alert" hidden></div>
+            </div>
+            <div class="app-modal-actions">
+              <button type="button" class="app-secondary-btn"
+                onclick="closeSourceTopicModal()">Cancelar</button>
+              <button type="submit" class="app-primary-btn">
+                <span data-icon="check"></span><span>Salvar tema</span>
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Fontes: criar/editar fonte -->
+        <div class="app-modal-overlay" id="src-item-overlay"
+          onclick="closeSourceItemModal(event)">
+          <form class="app-modal" id="src-item-form" role="dialog" aria-modal="true"
+            aria-labelledby="src-item-modal-title" onsubmit="saveSourceItemFromModal(event)">
+            <div class="app-modal-head">
+              <span id="src-item-modal-title">Nova fonte</span>
+              <button type="button" onclick="closeSourceItemModal()"
+                title="Fechar" aria-label="Fechar" data-icon="x"></button>
+            </div>
+            <div class="app-modal-body">
+              <input id="src-f-item-id" type="hidden" value="">
+              <div class="src-list-field">
+                <span class="app-field-label" id="src-f-kind-label">Tipo</span>
+                <div id="src-f-kind" class="src-choices" role="radiogroup"
+                  aria-labelledby="src-f-kind-label" onkeydown="onSourceKindKey(event)"></div>
+              </div>
+              <label><span class="app-field-label">Título</span>
+                <input id="src-f-item-title" type="text" required maxlength="200"
+                  placeholder="#thread-contrato">
+              </label>
+              <label><span class="app-field-label">Link</span>
+                <input id="src-f-url" type="url" required maxlength="2000"
+                  placeholder="https://...">
+              </label>
+              <div class="src-list-field">
+                <span class="app-field-label" id="src-f-watch-label">O que a IA deve observar</span>
+                <div id="src-f-watch" class="src-choices" role="group"
+                  aria-labelledby="src-f-watch-label"></div>
+                <span class="src-muted">O que não estiver marcado não vira registro.</span>
+              </div>
+              <label><span class="app-field-label">Nota para a IA (opcional)</span>
+                <textarea id="src-f-watch-note" rows="2" maxlength="500"
+                  placeholder="Ex: só mensagens do time de back; ignorar bots"></textarea>
+              </label>
+              <div id="src-item-error" class="src-form-error" role="alert" hidden></div>
+            </div>
+            <div class="app-modal-actions">
+              <button type="button" class="app-secondary-btn"
+                onclick="closeSourceItemModal()">Cancelar</button>
+              <button type="submit" class="app-primary-btn">
+                <span data-icon="check"></span><span>Salvar fonte</span>
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Fontes: parecer (veredito do humano sobre registros) -->
+        <div class="app-modal-overlay" id="src-review-overlay"
+          onclick="closeSourceReviewModal(event)">
+          <form class="app-modal wide" id="src-review-form" role="dialog" aria-modal="true"
+            aria-labelledby="src-review-modal-title" onsubmit="saveSourceReviewFromModal(event)">
+            <div class="app-modal-head">
+              <span id="src-review-modal-title">Novo parecer</span>
+              <button type="button" onclick="closeSourceReviewModal()"
+                title="Fechar" aria-label="Fechar" data-icon="x"></button>
+            </div>
+            <div class="app-modal-body">
+              <p id="src-r-supersedes" class="src-muted" hidden></p>
+              <label><span class="app-field-label">Veredito</span>
+                <input id="src-r-verdict" type="text" required maxlength="140"
+                  placeholder="Ex: vale o contrato do back">
+              </label>
+              <label><span class="app-field-label">Comentário (opcional)</span>
+                <textarea id="src-r-comment" rows="3" maxlength="2000"
+                  placeholder="Por que esta é a decisão."></textarea>
+              </label>
+              <fieldset class="src-list-field src-pick-field">
+                <legend class="app-field-label">Registros que este parecer cobre</legend>
+                <div id="src-r-entries" class="src-pick-list"></div>
+              </fieldset>
+              <div id="src-review-error" class="src-form-error" role="alert" hidden></div>
+            </div>
+            <div class="app-modal-actions">
+              <button type="button" class="app-secondary-btn"
+                onclick="closeSourceReviewModal()">Cancelar</button>
+              <button type="submit" class="app-primary-btn">
+                <span data-icon="check"></span><span>Salvar parecer</span>
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Fontes: conteúdo bruto de um registro -->
+        <div class="app-modal-overlay" id="src-raw-overlay"
+          onclick="closeSourceRaw(event)">
+          <div class="app-modal wide" role="dialog" aria-modal="true"
+            aria-labelledby="src-raw-title">
+            <div class="app-modal-head">
+              <span id="src-raw-title">Conteúdo bruto</span>
+              <button type="button" onclick="closeSourceRaw()"
+                title="Fechar" aria-label="Fechar" data-icon="x"></button>
+            </div>
+            <div class="app-modal-body">
+              <pre id="src-raw-body" class="src-raw"></pre>
             </div>
           </div>
         </div>
@@ -37314,6 +38748,39 @@ pre.st-code {
     </div>
     <!-- /#body-main -->
 
+    <!-- Ligação de voz: FAB persistente em todas as telas (ui/scripts/voice-*.js) -->
+    <div id="vfab-wrap">
+      <button id="vfab" type="button" data-state="off" data-agent="off"
+        title="Ligação de voz com a IA. Durante a ligação, clique para pausar o microfone. Arraste para mover." aria-label="Ligação de voz com a IA">
+        <span class="vfab-ring"></span>
+        <span class="vfab-mic" data-icon="mic"></span>
+        <span class="vfab-bars"><i></i><i></i><i></i></span>
+        <span class="vfab-dot"></span>
+        <span class="vfab-slash"></span>
+      </button>
+      <button id="vfab-end" type="button" data-icon="x"
+        title="Encerrar ligação" aria-label="Encerrar ligação"></button>
+    </div>
+    <div class="app-modal-overlay" id="voice-health-overlay"
+      onclick="vcCloseHealth(event)">
+      <div class="app-modal" role="dialog" aria-label="Ligação de voz">
+        <div class="app-modal-head">
+          <span>Ligação de voz</span>
+          <button type="button" onclick="vcCloseHealth()"
+            title="Fechar" aria-label="Fechar" data-icon="x"></button>
+        </div>
+        <div class="app-modal-body">
+          <p class="voice-health-lead">Instale o que falta para usar a ligação de voz.</p>
+          <div id="voice-health-list"></div>
+          <p class="voice-health-note">Clique no comando para copiar. Depois de instalar, clique no botão de voz de novo.</p>
+        </div>
+        <div class="app-modal-actions">
+          <button type="button" class="app-secondary-btn"
+            onclick="vcCloseHealth()">Fechar</button>
+        </div>
+      </div>
+    </div>
+
     <div id="tooltip"></div>
     <div id="toast"></div>
 
@@ -37440,6 +38907,22 @@ const ICON_PATHS = {
   reply: '<path d="m9.5 14-5-5 5-5"/><path d="M4.5 9H14a6 6 0 0 1 6 6v3.5"/>',
   shield: '<path d="M12 3 5 6v5.5c0 4.2 2.9 8 7 9.5 4.1-1.5 7-5.3 7-9.5V6z"/><path d="m9 12 2 2 4-4"/>',
   'bar-chart': '<path d="M4 20h16"/><path d="M7.5 16v-5M12 16V6M16.5 16v-8"/>',
+  // Logos das fontes: glifos próprios e simplificados, monocromáticos
+  // (currentColor), desenhados para esta grade — sem cor nem arquivo de marca.
+  // Slack: quatro cápsulas em cata-vento ao redor do centro.
+  'brand-slack': '<rect x="9.2" y="2.8" width="3.6" height="9" rx="1.8"/><rect x="12.2" y="9.2" width="9" height="3.6" rx="1.8"/><rect x="11.2" y="12.2" width="3.6" height="9" rx="1.8"/><rect x="2.8" y="11.2" width="9" height="3.6" rx="1.8"/>',
+  // Jira: losango com o losango menor preenchido dentro.
+  'brand-jira': '<path d="M12 2.8 21.2 12 12 21.2 2.8 12z"/><path d="M12 8.6 15.4 12 12 15.4 8.6 12z" fill="currentColor"/>',
+  // Google Docs: folha com canto dobrado preenchido e linhas de texto.
+  'brand-gdocs': '<path d="M6.5 3h7.5l4.5 4.5V21h-12z"/><path d="M14 3v4.5h4.5" fill="currentColor" fill-opacity=".35"/><path d="M9 11.5h6.5M9 14.5h6.5M9 17.5h4"/>',
+  // Google Sheets: folha com canto dobrado e uma tabela 2x2.
+  'brand-gsheets': '<path d="M6.5 3h7.5l4.5 4.5V21h-12z"/><path d="M14 3v4.5h4.5" fill="currentColor" fill-opacity=".35"/><rect x="8.8" y="10.8" width="7.4" height="7" rx=".6"/><path d="M8.8 14.3h7.4M12.5 10.8v7"/>',
+  // Grid (arquivos do MELI): sem logo público conhecido; quadro com treliça.
+  'brand-grid': '<rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M9.2 3.5v17M14.8 3.5v17M3.5 9.2h17M3.5 14.8h17"/>',
+  // Outro: quadro com seta saindo (fonte genérica com link).
+  'source-other': '<rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="m9.5 14.5 5-5M10.5 9.5h4v4"/>',
+  // Fontes: antena de sinais chegando (modo Fontes)
+  rss: '<path d="M5 11a8 8 0 0 1 8 8"/><path d="M5 4.5A14.5 14.5 0 0 1 19.5 19"/><circle cx="6" cy="18" r="1.6" fill="currentColor"/>',
 };
 
 const ICON = (name, cls = '') =>
@@ -37618,7 +39101,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 let currentMode = 'canvas';
 
-const MODE_LABEL = { notes: 'Notas', macros: 'Macros', skills: 'Skills', tasks: 'Kanban', trilhas: 'Trilhas', agentchats: 'Chats', monitors: 'Monitores', study: 'Estudo', mocks: 'Mocks', favorites: 'Favoritos', podcasts: 'Podcasts', canvas: 'Blueprint', debug: 'Debug', graph: 'Grafo' };
+const MODE_LABEL = { notes: 'Notas', macros: 'Macros', skills: 'Skills', tasks: 'Kanban', trilhas: 'Trilhas', agentchats: 'Chats', monitors: 'Monitores', sources: 'Fontes', study: 'Estudo', mocks: 'Mocks', favorites: 'Favoritos', podcasts: 'Podcasts', canvas: 'Blueprint', debug: 'Debug', graph: 'Grafo' };
 
 // ── Sidebar panel collapse (notes-col, macros-col, etc.) ──
 // depends on: dom.js ($)
@@ -37632,6 +39115,7 @@ const PANEL_BY_MODE = {
   trilhas: 'trilha-sidebar',
   agentchats: 'ac-sidebar',
   monitors: 'mon-sidebar',
+  sources: 'src-sidebar',
   study: 'study-sidebar',
 };
 
@@ -37667,6 +39151,7 @@ const setMode = (mode) => {
   else if (mode === 'trilhas') loadTrilhas();
   else if (mode === 'agentchats') loadAgentChatsList();
   else if (mode === 'monitors') loadMonitorsList();
+  else if (mode === 'sources') loadSources();
   else if (mode === 'study')     loadStudy();
   else if (mode === 'mocks')     loadMocksData();
   else if (mode === 'favorites') loadFavoritesData();
@@ -37674,6 +39159,9 @@ const setMode = (mode) => {
   else if (mode === 'canvas')    loadCanvas();
   else if (mode === 'debug')     loadDebug();
   else if (mode === 'graph')     loadGraph();
+
+  // Avisa quem depende da tela atual (ex.: o FAB de voz lembra um canto por tela).
+  document.dispatchEvent(new CustomEvent('docmap:mode', { detail: mode }));
 };
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -37749,11 +39237,12 @@ const EMBED_OPEN = {
   skill: ['skills', (id) => openSkill(id)],
   macro: ['macros', (id) => openMacro(id)],
   podcast: ['podcasts', (id) => openPodcast(id)],
+  source: ['sources', (id) => openSourceTopic(id)],
 };
 
 const handleEmbed = () => {
   const spec = new URLSearchParams(window.location.search).get('embed') || '';
-  const m = spec.match(/^(note|skill|macro|podcast):([a-f0-9-]{36})$/);
+  const m = spec.match(/^(note|skill|macro|podcast|source):([a-f0-9-]{36})$/);
   if (!m) return false;
   document.body.classList.add('embed', \`embed-\${m[1]}\`);
   const [mode, open] = EMBED_OPEN[m[1]];
@@ -37789,6 +39278,13 @@ const handleDeepLink = () => {
   if (monitor) {
     setMode('monitors');
     openMonitor(monitor[1]);
+    history.replaceState(null, '', '/');
+    return;
+  }
+  const source = hash.match(/^#source\\/([a-f0-9-]{36})$/);
+  if (source) {
+    setMode('sources');
+    openSourceTopic(source[1]);
     history.replaceState(null, '', '/');
     return;
   }
@@ -41524,6 +43020,7 @@ const TR_REF_ICON = {
   macro: 'macro',
   podcast: 'mic',
   favorite: 'bookmark',
+  source: 'rss',
   guardrail: 'shield',
 };
 const TR_SIGNAL_ICON = {
@@ -43073,6 +44570,7 @@ const TR_ARSENAL_SECTIONS = [
   ['notes', 'Notas', 'notebook'],
   ['podcasts', 'Podcasts', 'mic'],
   ['favorites', 'Favoritos', 'bookmark'],
+  ['sources', 'Fontes', 'rss'],
 ];
 
 let trilhaArsenalData = null;
@@ -43242,7 +44740,7 @@ const trilhaLinkedHtml = (node) => {
   const html = ownSec + trilhaDockSection('Na trilha inteira', 'Todos os blocos e agentes recebem estes itens.', pinned, 'bookmark') +
     (node ? trilhaDockSection('Neste bloco', \`Só para “\${escHtml(node.title)}”.\`, here, 'link') : '') +
     trilhaDockSection('Guardrails ativos por tag', 'Valem sem fixar, porque a nota tem i-guardrail e a tag da trilha.', byTag, 'shield');
-  return html || \`<div class="tr-dock-empty">Nada vinculado ainda.<br>Busque acima uma nota, skill, macro, podcast ou favorito e vincule à trilha ou a um bloco.</div>\`;
+  return html || \`<div class="tr-dock-empty">Nada vinculado ainda.<br>Busque acima uma nota, skill, macro, podcast, favorito ou tema de Fontes e vincule à trilha ou a um bloco.</div>\`;
 };
 
 const trilhaResultsHtml = (node) => {
@@ -43432,6 +44930,10 @@ const TR_EMBED_OPEN = {
   skill: (id) => openSkill(id),
   macro: (id) => openMacro(id),
   podcast: (id) => openPodcast(id),
+  source: (id) => {
+    setMode('sources');
+    openSourceTopic(id);
+  },
 };
 
 let trilhaEmbed = null;
@@ -44243,9 +45745,7 @@ const renderMonitorDetail = (m) => {
   $('mon-active').hidden = false;
 
   $('mon-title').textContent = m.title || 'Sem título';
-  const status = $('mon-status');
-  status.textContent = MON_STATUS_LABEL[m.status] || m.status;
-  status.className = 'chip ' + m.status;
+  renderMonitorStatusSelect(m);
   $('mon-objective').textContent = m.objective || '(sem objetivo)';
 
   const review = $('mon-review');
@@ -44280,6 +45780,51 @@ const renderMonitorDetail = (m) => {
   renderMonitorStats(m);
   renderMonitorSide(m);
   renderMonitorTimeline(m);
+};
+
+// Estados que o humano escolhe; \`halted\`/\`review\` só aparecem quando são o atual.
+const MON_MANUAL_STATUS = ['active', 'paused', 'done'];
+
+const renderMonitorStatusSelect = (m) => {
+  const select = $('mon-status');
+  const options = MON_MANUAL_STATUS.includes(m.status)
+    ? MON_MANUAL_STATUS
+    : [m.status, ...MON_MANUAL_STATUS];
+  select.innerHTML = options.map((s) =>
+    \`<option value="\${s}" \${MON_MANUAL_STATUS.includes(s) ? '' : 'disabled'}>\${escHtml(MON_STATUS_LABEL[s] || s)}</option>\`
+  ).join('');
+  select.value = m.status;
+  select.className = 'sel mon-status-sel ' + m.status;
+};
+
+const changeMonitorStatus = async (status) => {
+  if (!currentMonitor || status === currentMonitor.status) return;
+  const previous = currentMonitor.status;
+  if (status === 'done') {
+    const ok = await confirmDialog(
+      \`Marcar "\${currentMonitor.title}" como concluído? A IA para de receber execuções.\`,
+      { okLabel: 'Concluir' },
+    );
+    if (!ok) return renderMonitorStatusSelect(currentMonitor);
+  }
+  const res = await fetch(\`/monitors/\${currentMonitor.id}/status\`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ status }),
+  });
+  if (!res.ok) {
+    const msg = await res.text();
+    console.error('Erro ao alterar status do monitor:', res.status, msg);
+    renderMonitorStatusSelect(currentMonitor);
+    return toast(msg === 'expired'
+      ? 'Prazo vencido — edite o prazo antes de reativar'
+      : 'Não consegui alterar o status');
+  }
+  toast(status === 'active' && previous !== 'paused'
+    ? 'Monitor reativado. Avise a IA para voltar ao inbox.'
+    : \`Status: \${MON_STATUS_LABEL[status]}\`);
+  await loadMonitorsList();
+  await refreshCurrentMonitor(true);
 };
 
 const renderMonitorStats = (m) => {
@@ -44639,6 +46184,1008 @@ const ensureMonitorPoll = () => {
     if (currentMode !== 'monitors' || document.hidden) return;
     if (currentMonitorId) refreshCurrentMonitor(true);
   }, 8000);
+};
+
+</script>
+    <script>
+// ════ Fontes — acesso à API (:3333) ════
+// Todo erro vira Error com a mensagem do servidor (inclusive os \`problems\`
+// do 422). Quem chama mostra ao usuário; nada é engolido aqui.
+
+const srcErrorMessage = (res, data, text) => {
+  if (data && Array.isArray(data.problems) && data.problems.length) {
+    return data.problems.join('; ');
+  }
+  if (data && (data.detail || data.error)) {
+    return [data.error, data.detail].filter(Boolean).join(': ');
+  }
+  return text || \`HTTP \${res.status}\`;
+};
+
+const srcApi = async (path, opts = {}) => {
+  const init = { method: opts.method || 'GET', headers: {} };
+  if (opts.body !== undefined) {
+    init.headers['Content-Type'] = 'application/json';
+    init.body = JSON.stringify(opts.body);
+  }
+  const res = await fetch(path, init);
+  const text = await res.text();
+  const isJson = (res.headers.get('content-type') || '').includes('json');
+  const data = isJson && text ? JSON.parse(text) : null;
+  if (!res.ok) throw new Error(srcErrorMessage(res, data, text));
+  return isJson ? data : text;
+};
+
+const srcTopicPath = (id, rest = '') =>
+  \`/sources/topics/\${encodeURIComponent(id)}\${rest}\`;
+
+// Falha de ação do usuário: registra no console e avisa na tela.
+const srcFail = (what, err) => {
+  console.error(\`Fontes: \${what}\`, err);
+  toast(\`\${what}: \${err.message}\`);
+};
+
+</script>
+    <script>
+// ════ Fontes — estado do modo, sidebar de temas e abertura do tema ════
+// A IA registradora grava fatos com link; aqui o humano organiza temas e
+// fontes e acompanha a linha do tempo. A tela nunca guarda estado próprio:
+// tudo vem do GET (o tempo real só avisa "mudou").
+
+let srcTopics = [];
+let currentSourceTopicId = null;
+let currentSourceTopic = null;
+let srcEntries = [];
+let srcEntriesCapped = false;
+let srcFilterSource = null;
+let srcShowObsolete = false;
+let srcOnlyAttention = false;
+
+let srcReviews = [];
+
+const SRC_KIND = {
+  slack: { label: 'Slack', icon: 'brand-slack' },
+  jira: { label: 'Jira', icon: 'brand-jira' },
+  doc: { label: 'Google Docs', icon: 'brand-gdocs' },
+  sheet: { label: 'Google Sheets', icon: 'brand-gsheets' },
+  grid: { label: 'Grid', icon: 'brand-grid' },
+  outro: { label: 'Outro', icon: 'source-other' },
+};
+
+// Logo do tipo de fonte, sempre com o nome acessível.
+const srcKindLogo = (kindId, cls = 'src-logo') => {
+  const kind = SRC_KIND[kindId] || SRC_KIND.outro;
+  return \`<span class="\${cls}" role="img" aria-label="\${escHtml(kind.label)}" title="\${escHtml(kind.label)}">\${ICON(kind.icon)}</span>\`;
+};
+
+// O que a IA registradora observa. Fonte antiga sem \`watch\` = conteúdo.
+const SRC_WATCH = {
+  conteudo: 'conteúdo',
+  comentarios: 'comentários',
+  anexos: 'anexos',
+  'historico-de-versoes': 'histórico de versões',
+};
+
+const SRC_STATE = {
+  pending: { label: 'aguardando', cls: '' },
+  ok: { label: 'ok', cls: 'ok' },
+  changed: { label: 'mudou', cls: 'warn' },
+  error: { label: 'erro', cls: 'danger' },
+};
+
+// Status do registro (um campo, editável aqui). tone: cor do destaque.
+// Pedem atenção: tudo que não é informativo, resolvido ou descartado.
+const SRC_ATTENTION = {
+  info: { label: 'informativo', tone: '', needs: false },
+  open: { label: 'aberto', tone: 'warn', needs: true },
+  question: { label: 'pergunta', tone: 'warn', needs: true },
+  risk: { label: 'risco', tone: 'warn', needs: true },
+  divergence: { label: 'divergência', tone: 'danger', needs: true },
+  blocker: { label: 'bloqueio', tone: 'danger', needs: true },
+  reviewing: { label: 'em análise', tone: 'info', needs: true },
+  resolved: { label: 'resolvido', tone: 'ok', needs: false },
+  dismissed: { label: 'descartado', tone: '', needs: false },
+};
+
+const srcAttOf = (e) => (SRC_ATTENTION[e.attention] ? e.attention : 'info');
+
+// Só registro vigente pede atenção: o obsoleto já foi substituído.
+const srcNeedsAttention = (e) => e.status === 'current' && SRC_ATTENTION[srcAttOf(e)].needs;
+
+const srcAttentionOfSource = (sourceId) => srcEntries.filter((e) =>
+  e.sourceId === sourceId && srcNeedsAttention(e));
+
+const srcAgo = (iso) => {
+  const t = Date.parse(iso || '');
+  if (!Number.isFinite(t)) return 'nunca';
+  const min = Math.floor((Date.now() - t) / 60000);
+  if (min < 1) return 'agora';
+  if (min < 60) return \`há \${min} min\`;
+  const h = Math.floor(min / 60);
+  if (h < 24) return \`há \${h} h\`;
+  return \`há \${Math.floor(h / 24)} d\`;
+};
+
+const srcHost = (url) => {
+  try {
+    return new URL(url).hostname.replace(/^www\\./, '');
+  } catch (err) {
+    console.error('Fontes: url inválida vinda do servidor', url, err);
+    return url;
+  }
+};
+
+const srcTopicHealth = (t) => {
+  const s = t.summary || {};
+  const att = s.attention || { count: 0, top: null };
+  if (att.count) {
+    const tone = SRC_ATTENTION[att.top]?.tone || 'warn';
+    return { cls: tone === 'danger' ? 'danger' : 'warn', label: att.count === 1 ? '1 pede atenção' : \`\${att.count} pedem atenção\` };
+  }
+  if (s.error) return { cls: 'danger', label: \`\${s.error} com erro\` };
+  if (s.changed) return { cls: 'warn', label: s.changed === 1 ? '1 mudou' : \`\${s.changed} mudaram\` };
+  if (!s.sources) return { cls: '', label: 'sem fontes' };
+  if (s.pending === s.sources) return { cls: '', label: 'aguardando a IA' };
+  return { cls: 'ok', label: 'em dia' };
+};
+
+const loadSources = async () => {
+  try {
+    srcTopics = await srcApi('/sources/topics');
+    renderSourceTopics();
+    startSourcesLive();
+  } catch (err) {
+    srcFail('Não consegui carregar os temas', err);
+  }
+};
+
+const renderSourceTopics = () => {
+  const list = $('src-list');
+  if (!list) return;
+  const q = ($('src-search')?.value || '').toLowerCase();
+  const filtered = srcTopics.filter((t) => !q ||
+    [t.title, t.description, (t.tags || []).join(' ')].join(' ').toLowerCase().includes(q));
+  $('src-sidebar-count').textContent = srcTopics.length === 1 ? '1 tema' : \`\${srcTopics.length} temas\`;
+  list.innerHTML = filtered.map((t) => {
+    const health = srcTopicHealth(t);
+    const seen = t.summary?.lastSeenAt ? \`visto \${srcAgo(t.summary.lastSeenAt)}\` : 'nunca visto';
+    const tone = t.summary?.attention?.count ? (health.cls === 'danger' ? ' attn-danger' : ' attn-warn') : '';
+    return \`<button class="src-topic-item\${tone} \${t.id === currentSourceTopicId ? 'active' : ''}"
+      onclick="openSourceTopic('\${escHtml(t.id)}')" aria-current="\${t.id === currentSourceTopicId}">
+      <span class="src-topic-title">\${escHtml(t.title)}</span>
+      <span class="src-topic-meta">
+        <span class="status \${health.cls}">\${escHtml(health.label)}</span>
+        <span>\${t.summary?.sources || 0} fontes · \${escHtml(seen)}</span>
+      </span>
+    </button>\`;
+  }).join('') || \`<div class="src-list-empty">\${srcTopics.length
+    ? 'Nenhum tema encontrado.'
+    : 'Nenhum tema ainda. Crie o primeiro.'}</div>\`;
+};
+
+const openSourceTopic = async (id) => {
+  if (id !== currentSourceTopicId) {
+    srcFilterSource = null;
+    srcShowObsolete = false;
+    srcOnlyAttention = false;
+  }
+  currentSourceTopicId = id;
+  renderSourceTopics();
+  await refreshSourceTopic();
+};
+
+const refreshSourceTopic = async () => {
+  const id = currentSourceTopicId;
+  if (!id) return;
+  try {
+    const [topic, list, reviews] = await Promise.all([
+      srcApi(srcTopicPath(id)),
+      srcApi(srcTopicPath(id, '/entries?status=all&limit=2000')),
+      srcApi(srcTopicPath(id, '/reviews?status=all')),
+    ]);
+    if (currentSourceTopicId !== id) return;
+    currentSourceTopic = topic;
+    srcEntries = list.entries;
+    srcReviews = reviews.reviews;
+    srcEntriesCapped = list.total >= 2000;
+    renderSourceTopic();
+  } catch (err) {
+    srcFail('Não consegui carregar o tema', err);
+  }
+};
+
+const renderSourceTopic = () => {
+  $('src-empty').hidden = true;
+  $('src-active').hidden = false;
+  renderSourceHead();
+  renderSourceAttention();
+  renderSourceList();
+  renderSourceTimeline();
+};
+
+const showSourcesEmpty = () => {
+  currentSourceTopic = null;
+  currentSourceTopicId = null;
+  srcEntries = [];
+  srcReviews = [];
+  $('src-active').hidden = true;
+  $('src-empty').hidden = false;
+  renderSourceTopics();
+};
+
+</script>
+    <script>
+// ════ Fontes — cabeçalho do tema: título, tags, guardrails, prompts ════
+
+const SRC_ROLE_PREFIX = { recorder: 'registro:', consumer: 'consumo:' };
+const SRC_ROLE_LABEL = { recorder: 'registro', consumer: 'consumo', both: 'ambos' };
+
+// "consumo: texto" → { role: 'consumer', text: 'texto' }. Sem prefixo = ambos.
+const srcSplitGuardrail = (raw) => {
+  const lower = raw.toLowerCase();
+  for (const [role, prefix] of Object.entries(SRC_ROLE_PREFIX)) {
+    if (lower.startsWith(prefix)) return { role, text: raw.slice(prefix.length).trim() };
+  }
+  return { role: 'both', text: raw };
+};
+
+const srcJoinGuardrail = (role, text) =>
+  role === 'both' ? text : \`\${SRC_ROLE_PREFIX[role]} \${text}\`;
+
+const srcGuardrailRow = (g, locked) =>
+  \`<li class="src-guard \${locked ? 'locked' : ''}">
+    <span class="chip">\${escHtml(SRC_ROLE_LABEL[g.role])}</span>
+    <span class="src-guard-text">\${escHtml(g.text)}</span>
+    \${locked ? \`<span class="chip" title="Regra fixa do docmap: não pode ser removida nem editada">\${ICON('lock')} travado</span>\` : ''}
+  </li>\`;
+
+const renderSourceGuardrails = (t) => {
+  const locked = (t.lockedGuardrails?.recorder || []).map((text) => ({ role: 'recorder', text }));
+  const editable = (t.guardrails || []).map(srcSplitGuardrail);
+  $('src-guardrails').innerHTML =
+    locked.map((g) => srcGuardrailRow(g, true)).join('') +
+    (editable.length
+      ? editable.map((g) => srcGuardrailRow(g, false)).join('')
+      : '<li class="src-muted">Nenhum guardrail editável.</li>');
+};
+
+const renderSourceHead = () => {
+  const t = currentSourceTopic;
+  $('src-title').textContent = t.title;
+  $('src-desc').textContent = t.description || '';
+  $('src-desc').hidden = !t.description;
+  $('src-tags').innerHTML = (t.tags || []).length
+    ? t.tags.map((tag) => \`<span class="chip">\${ICON('tag')}\${escHtml(tag)}</span>\`).join('')
+    : '<span class="src-muted">Sem tags</span>';
+  renderSourceGuardrails(t);
+};
+
+const SRC_PROMPT_OK = {
+  recorder: 'Prompt de registro copiado: cole na IA que vigia as fontes',
+  consumer: 'Prompt de consumo copiado: cole nas sessões do tema',
+};
+
+const copySourcePrompt = async (role) => {
+  if (!currentSourceTopic) return;
+  try {
+    const md = await srcApi(srcTopicPath(currentSourceTopic.id, \`/prompt?role=\${role}\`));
+    await navigator.clipboard.writeText(md);
+    toast(SRC_PROMPT_OK[role]);
+  } catch (err) {
+    srcFail('Não consegui copiar o prompt', err);
+  }
+};
+
+const deleteCurrentSourceTopic = async () => {
+  const t = currentSourceTopic;
+  if (!t) return;
+  const ok = await confirmDialog(
+    \`Excluir "\${t.title}", as fontes e todo o histórico de registros?\`,
+    { okLabel: 'Excluir', danger: true },
+  );
+  if (!ok) return;
+  try {
+    await srcApi(srcTopicPath(t.id), { method: 'DELETE' });
+    toast('Tema excluído');
+    showSourcesEmpty();
+    await loadSources();
+  } catch (err) {
+    srcFail('Não consegui excluir o tema', err);
+  }
+};
+
+</script>
+    <script>
+// ════ Fontes — lista de fontes do tema ════
+// Clicar numa fonte filtra a linha do tempo só dela; clicar de novo limpa.
+
+const srcSourceById = (id) =>
+  (currentSourceTopic?.sources || []).find((s) => s.id === id) || null;
+
+const srcSourceRow = (s) => {
+  const kind = SRC_KIND[s.kind] || SRC_KIND.outro;
+  const state = SRC_STATE[s.state] || SRC_STATE.pending;
+  const active = s.id === srcFilterSource;
+  const id = escHtml(s.id);
+  const pending = srcAttentionOfSource(s.id);
+  const tone = pending.some((e) => SRC_ATTENTION[srcAttOf(e)].tone === 'danger') ? 'danger' : 'warn';
+  const attn = pending.length
+    ? \`<span class="chip src-attn-chip \${tone}" title="Registros desta fonte que pedem atenção">\${ICON('alert-triangle')}\${pending.length}</span>\`
+    : '';
+  return \`<li class="src-source \${active ? 'active' : ''}\${pending.length ? \` attn-\${tone}\` : ''}">
+    <button class="src-source-main" aria-pressed="\${active}"
+      onclick="toggleSourceFilter('\${id}')"
+      title="\${active ? 'Mostrar todas as fontes' : 'Filtrar a linha do tempo por esta fonte'}">
+      \${srcKindLogo(s.kind, 'src-kind')}
+      <span class="src-source-text">
+        <span class="src-source-title">\${escHtml(s.title)}</span>
+        <span class="src-source-sub">\${escHtml(kind.label)} · \${escHtml(srcHost(s.url))}</span>
+        <span class="src-source-watch">observa: \${escHtml((s.watch || ['conteudo']).map((w) => SRC_WATCH[w] || w).join(', '))}\${s.watchNote ? \` · \${escHtml(s.watchNote)}\` : ''}</span>
+        \${s.lastError ? \`<span class="src-source-error">\${escHtml(s.lastError)}</span>\` : ''}
+      </span>
+      \${attn}
+      <span class="src-seen">\${escHtml(s.lastSeenAt ? \`visto \${srcAgo(s.lastSeenAt)}\` : 'nunca visto')}</span>
+      <span class="status \${state.cls}">\${state.label}</span>
+    </button>
+    <a class="icon-btn" href="\${escHtml(s.url)}" title="Abrir a fonte" aria-label="Abrir a fonte \${escHtml(s.title)}">\${ICON('external-link')}</a>
+    <button class="icon-btn" onclick="openSourceItemModal('\${id}')" title="Editar fonte" aria-label="Editar fonte \${escHtml(s.title)}">\${ICON('pencil')}</button>
+    <button class="icon-btn danger" onclick="deleteSourceItem('\${id}')" title="Excluir fonte" aria-label="Excluir fonte \${escHtml(s.title)}">\${ICON('trash')}</button>
+  </li>\`;
+};
+
+const renderSourceList = () => {
+  const sources = currentSourceTopic?.sources || [];
+  $('src-source-count').textContent = sources.length;
+  $('src-sources').innerHTML = sources.length
+    ? sources.map(srcSourceRow).join('')
+    : \`<li class="src-section-empty">Nenhuma fonte ainda. Cadastre a thread, o doc,
+        a planilha ou o ticket que a IA deve vigiar.</li>\`;
+};
+
+const toggleSourceFilter = (id) => {
+  srcFilterSource = srcFilterSource === id ? null : id;
+  renderSourceList();
+  renderSourceTimeline();
+};
+
+const deleteSourceItem = async (id) => {
+  const s = srcSourceById(id);
+  if (!s || !currentSourceTopic) return;
+  const ok = await confirmDialog(\`Excluir a fonte "\${s.title}"?\`, { okLabel: 'Excluir', danger: true });
+  if (!ok) return;
+  try {
+    await srcApi(srcTopicPath(currentSourceTopic.id, \`/sources/\${encodeURIComponent(id)}\`), { method: 'DELETE' });
+    if (srcFilterSource === id) srcFilterSource = null;
+    toast('Fonte excluída');
+    await refreshSourceTopic();
+  } catch (err) {
+    srcFail('Não consegui excluir a fonte', err);
+  }
+};
+
+</script>
+    <script>
+// ════ Fontes — linha do tempo por dia (registros + pareceres) ════
+// Registro = fato gravado pela IA. Parecer = veredito do humano sobre
+// registros; aparece no dia em que foi gravado. Obsoleto fica atenuado e
+// aponta para quem o substituiu. Por padrão só vigentes; "Tudo" mostra o resto.
+
+const srcDayLabel = (day) => {
+  const [y, m, d] = day.split('-').map(Number);
+  const date = new Date(y, m - 1, d);
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const diff = Math.round((today - date) / 86400000);
+  const label = date.toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit' });
+  if (diff === 0) return { label, rel: 'hoje' };
+  if (diff === 1) return { label, rel: 'ontem' };
+  return { label, rel: '' };
+};
+
+const srcTime = (iso) =>
+  new Date(iso).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+
+const srcClip = (text, n = 60) => (text.length > n ? \`\${text.slice(0, n - 1)}…\` : text);
+
+const srcVisibleEntries = () => srcEntries.filter((e) =>
+  (srcShowObsolete || e.status === 'current') &&
+  (!srcFilterSource || e.sourceId === srcFilterSource) &&
+  (!srcOnlyAttention || srcNeedsAttention(e)));
+
+// Parecer aparece se estiver no filtro de status e citar algum registro visível
+// (quando há filtro de fonte ou de atenção).
+const srcVisibleReviews = () => {
+  const scoped = !!srcFilterSource || srcOnlyAttention;
+  const visible = new Set(srcEntries.filter((e) =>
+    (!srcFilterSource || e.sourceId === srcFilterSource) &&
+    (!srcOnlyAttention || srcNeedsAttention(e))).map((e) => e.id));
+  return srcReviews.filter((r) =>
+    (srcShowObsolete || r.status === 'current') &&
+    (!scoped || r.entryIds.some((id) => visible.has(id))));
+};
+
+const srcJumpBtn = (kind, id, icon, label) =>
+  \`<button class="ghost-btn" onclick="jumpToSourceItem('\${kind}', '\${escHtml(id)}')">\${ICON(icon)}<span>\${escHtml(label)}</span></button>\`;
+
+// Relações entre registros (substitui / substituído por): linha própria, discreta.
+const srcEntryRelations = (e, byId) => {
+  const parts = [];
+  const next = e.supersededBy && byId.get(e.supersededBy);
+  if (next) parts.push(srcJumpBtn('entry', next.id, 'arrow-right', \`substituído por: \${srcClip(next.summary)}\`));
+  const prev = e.supersedes && byId.get(e.supersedes);
+  if (prev) parts.push(srcJumpBtn('entry', prev.id, 'arrow-left', \`substitui: \${srcClip(prev.summary)}\`));
+  return parts.length ? \`<div class="src-entry-rel">\${parts.join('')}</div>\` : '';
+};
+
+// Rodapé: o link de origem à esquerda; ações secundárias à direita (esmaecidas).
+const srcEntryFoot = (e) => {
+  const actions = [];
+  if (e.hasRaw) {
+    actions.push(\`<button class="ghost-btn" onclick="openSourceRaw('\${escHtml(e.id)}')">\${ICON('file')}<span>ver bruto</span></button>\`);
+  }
+  if (e.status === 'current') {
+    actions.push(\`<button class="ghost-btn" onclick="openSourceReviewModal('\${escHtml(e.id)}')">\${ICON('check-square')}<span>Adicionar parecer</span></button>\`);
+  }
+  return \`<div class="src-entry-foot">
+    <a class="src-ref" href="\${escHtml(e.refUrl)}" title="\${escHtml(e.refUrl)}">\${ICON('link')}<span>\${escHtml(srcHost(e.refUrl))}</span></a>
+    <span class="src-entry-actions">\${actions.join('')}</span>
+  </div>\`;
+};
+
+// Selo "com parecer": leva ao parecer vigente mais recente que cita o registro.
+const srcReviewSeal = (list) => {
+  if (!list.length) return '';
+  const label = list.length === 1 ? 'com parecer' : \`com \${list.length} pareceres\`;
+  return \`<button class="chip src-seal" onclick="jumpToSourceItem('review', '\${escHtml(list[0].id)}')"
+    title="Ir para o parecer: \${escHtml(list[0].verdict)}">\${ICON('check-circle')}\${label}</button>\`;
+};
+
+// Seletor de status do registro: discreto no informativo, em destaque quando
+// pede atenção. Obsoleto não muda de status (já foi substituído).
+const srcAttentionSelect = (e) => {
+  const cur = srcAttOf(e);
+  const opts = Object.entries(SRC_ATTENTION).map(([k, v]) =>
+    \`<option value="\${k}" \${k === cur ? 'selected' : ''}>\${v.label}</option>\`).join('');
+  return \`<select class="sel src-att-sel \${SRC_ATTENTION[cur].tone || 'none'}" aria-label="Status do registro"
+    title="Status do registro" onchange="changeSourceEntryAttention('\${escHtml(e.id)}', this.value, this)">\${opts}</select>\`;
+};
+
+// Hierarquia do registro: 1) o que mudou (resumo), 2) de onde veio e o selo
+// de estado, 3) relações, 4) link e ações. "Vigente" é o padrão e não aparece.
+const srcEntryRow = (e, byId, reviewsOf) => {
+  const source = srcSourceById(e.sourceId);
+  const obsolete = e.status === 'obsolete';
+  const tone = SRC_ATTENTION[srcAttOf(e)].tone;
+  return \`<li class="src-entry \${obsolete ? 'obsolete' : ''}\${!obsolete && tone ? \` attn-\${tone}\` : ''}" id="src-entry-\${escHtml(e.id)}" tabindex="-1">
+    <time class="src-entry-time" datetime="\${escHtml(e.at)}">\${escHtml(srcTime(e.at))}</time>
+    <div class="src-entry-main">
+      <div class="src-entry-top">
+        <span class="src-entry-source">\${srcKindLogo(source?.kind)}<span>\${escHtml(source?.title || 'fonte removida')}</span></span>
+        \${obsolete ? '<span class="status">obsoleto</span>' : ''}
+        \${srcReviewSeal(reviewsOf(e.id))}
+        \${obsolete ? '' : srcAttentionSelect(e)}
+      </div>
+      <p class="src-entry-summary">\${escHtml(e.summary)}</p>
+      \${srcEntryRelations(e, byId)}
+      \${srcEntryFoot(e)}
+    </div>
+  </li>\`;
+};
+
+const srcTimelineEmpty = () => {
+  if (!srcEntries.length) {
+    return 'Nenhum registro ainda. Copie o prompt de registro e cole na IA que vai vigiar as fontes.';
+  }
+  if (srcOnlyAttention) return 'Nada pede atenção agora.';
+  return srcFilterSource ? 'Nada nesta fonte com o filtro atual.' : 'Nenhum registro vigente. Use "Tudo" para ver o histórico.';
+};
+
+const srcDayItems = () => {
+  const items = [
+    ...srcVisibleEntries().map((e) => ({ type: 'entry', at: e.at, day: e.day, value: e })),
+    ...srcVisibleReviews().map((r) => ({ type: 'review', at: r.at, day: r.day, value: r })),
+  ].sort((a, b) => b.at.localeCompare(a.at));
+  const days = new Map();
+  for (const it of items) days.set(it.day, [...(days.get(it.day) || []), it]);
+  return { items, days };
+};
+
+const renderSourceTimeline = () => {
+  const byId = new Map(srcEntries.map((e) => [e.id, e]));
+  const reviewById = new Map(srcReviews.map((r) => [r.id, r]));
+  const reviewsOf = (entryId) => srcReviews
+    .filter((r) => r.status === 'current' && r.entryIds.includes(entryId))
+    .sort((a, b) => b.at.localeCompare(a.at));
+  const { items, days } = srcDayItems();
+  const nEntries = items.filter((i) => i.type === 'entry').length;
+  const nReviews = items.length - nEntries;
+  $('src-entry-count').textContent = \`\${nEntries} \${nEntries === 1 ? 'registro' : 'registros'}\` +
+    (nReviews ? \` · \${nReviews} \${nReviews === 1 ? 'parecer' : 'pareceres'}\` : '');
+  document.querySelectorAll('#src-status-seg > button').forEach((b) =>
+    b.classList.toggle('on', (b.dataset.all === '1') === srcShowObsolete));
+  const pendingCount = srcEntries.filter(srcNeedsAttention).length;
+  const toggle = $('src-att-toggle');
+  toggle.classList.toggle('on', srcOnlyAttention);
+  toggle.setAttribute('aria-pressed', srcOnlyAttention);
+  toggle.querySelector('span:last-child').textContent = pendingCount ? \`Pede atenção (\${pendingCount})\` : 'Pede atenção';
+  const filter = srcFilterSource && srcSourceById(srcFilterSource);
+  $('src-filter').innerHTML = filter
+    ? \`<button class="chip" onclick="toggleSourceFilter('\${escHtml(filter.id)}')" title="Limpar filtro">\${escHtml(filter.title)} \${ICON('x')}</button>\`
+    : '';
+  const row = (it) => it.type === 'entry'
+    ? srcEntryRow(it.value, byId, reviewsOf)
+    : srcReviewRow(it.value, byId, reviewById);
+  $('src-timeline').innerHTML = items.length
+    ? [...days.entries()].map(([day, list]) => {
+      const { label, rel } = srcDayLabel(day);
+      return \`<li class="src-day"><h3 class="src-day-head"><span>\${escHtml(label)}</span>\${rel ? \`<span class="src-muted">\${rel}</span>\` : ''}<span class="chip" title="Registros e pareceres deste dia">\${list.length}</span></h3>
+        <ol class="src-day-list">\${list.map(row).join('')}</ol></li>\`;
+    }).join('') + (srcEntriesCapped ? '<li class="src-muted">Mostrando os 2000 registros mais recentes.</li>' : '')
+    : \`<li class="src-section-empty">\${srcTimelineEmpty()}</li>\`;
+};
+
+const setSourceShowObsolete = (on) => {
+  srcShowObsolete = on;
+  renderSourceTimeline();
+};
+
+// Leva até o registro ou parecer (abre "Tudo"/limpa o filtro se escondido).
+const jumpToSourceItem = (kind, id) => {
+  const list = kind === 'review' ? srcReviews : srcEntries;
+  const target = list.find((x) => x.id === id);
+  if (!target) return toast(kind === 'review' ? 'Parecer não encontrado' : 'Registro não encontrado no histórico carregado');
+  if (target.status === 'obsolete') srcShowObsolete = true;
+  renderSourceTimeline();
+  if (!$(\`src-\${kind}-\${id}\`) && srcFilterSource) {
+    srcFilterSource = null;
+    renderSourceList();
+    renderSourceTimeline();
+  }
+  const el = $(\`src-\${kind}-\${id}\`);
+  el.scrollIntoView({ block: 'center' });
+  el.focus({ preventScroll: true });
+};
+
+const toggleSourceOnlyAttention = () => {
+  srcOnlyAttention = !srcOnlyAttention;
+  renderSourceTimeline();
+};
+
+// Aviso no topo do tema: quantos pedem atenção, por status, e atalho p/ filtrar.
+const renderSourceAttention = () => {
+  const el = $('src-attention');
+  const pending = srcEntries.filter(srcNeedsAttention);
+  el.hidden = !pending.length;
+  if (!pending.length) return;
+  const counts = new Map();
+  for (const e of pending) counts.set(srcAttOf(e), (counts.get(srcAttOf(e)) || 0) + 1);
+  const danger = pending.some((e) => SRC_ATTENTION[srcAttOf(e)].tone === 'danger');
+  el.className = \`src-attention \${danger ? 'danger' : 'warn'}\`;
+  const chips = Object.keys(SRC_ATTENTION).filter((k) => counts.has(k))
+    .map((k) => \`<span class="chip">\${counts.get(k)} \${SRC_ATTENTION[k].label}</span>\`).join('');
+  el.innerHTML = \`\${ICON('alert-triangle')}
+    <span class="src-attention-text"><b>\${pending.length === 1 ? '1 registro pede' : \`\${pending.length} registros pedem\`} sua atenção</b></span>
+    <span class="src-attention-chips">\${chips}</span>
+    <button class="tool-btn" onclick="showSourceAttention()">Ver na linha do tempo</button>\`;
+};
+
+const showSourceAttention = () => {
+  srcOnlyAttention = true;
+  srcFilterSource = null;
+  renderSourceList();
+  renderSourceTimeline();
+  $('src-timeline-title').scrollIntoView({ block: 'start' });
+};
+
+// Troca o status pelo humano (a API recusa a IA). Refaz tudo pelo GET.
+const changeSourceEntryAttention = async (entryId, attention, select) => {
+  select.blur();
+  const topicId = currentSourceTopicId;
+  try {
+    await srcApi(srcTopicPath(topicId, \`/entries/\${encodeURIComponent(entryId)}/attention\`), {
+      method: 'PUT',
+      body: { attention },
+    });
+    toast(\`Status: \${SRC_ATTENTION[attention].label}\`);
+    srcTopics = await srcApi('/sources/topics');
+    renderSourceTopics();
+    await refreshSourceTopic();
+  } catch (err) {
+    srcFail('Não consegui alterar o status do registro', err);
+    renderSourceTimeline();
+  }
+};
+
+</script>
+    <script>
+// ════ Fontes — parecer (veredito do humano sobre registros) ════
+// Só o humano grava (esta UI fala com :3333). Parecer não edita registro:
+// só o anota. Mudar de ideia = parecer novo que substitui o antigo.
+
+let srcReviewSupersedes = null;
+
+const srcReviewRow = (r, byId, reviewById) => {
+  const obsolete = r.status === 'obsolete';
+  const cites = r.entryIds.map((id) => {
+    const e = byId.get(id);
+    return srcJumpBtn('entry', id, 'arrow-down', e ? srcClip(e.summary, 48) : 'registro');
+  }).join('');
+  const next = r.supersededBy && reviewById.get(r.supersededBy);
+  const prev = r.supersedes && reviewById.get(r.supersedes);
+  return \`<li class="src-review \${obsolete ? 'obsolete' : ''}" id="src-review-\${escHtml(r.id)}" tabindex="-1">
+    <time class="src-entry-time" datetime="\${escHtml(r.at)}">\${escHtml(srcTime(r.at))}</time>
+    <div class="src-entry-main">
+      <div class="src-entry-top">
+        <span class="src-review-kind">\${ICON('user')}<span>parecer</span></span>
+        <span class="status \${obsolete ? '' : 'ok'}">\${obsolete ? 'obsoleto' : 'vigente'}</span>
+      </div>
+      <p class="src-review-verdict">\${escHtml(r.verdict)}</p>
+      \${r.comment ? \`<p class="src-review-comment">\${escHtml(r.comment)}</p>\` : ''}
+      <div class="src-entry-meta">
+        <span class="src-muted">sobre:</span>\${cites}
+        \${next ? srcJumpBtn('review', next.id, 'arrow-right', \`substituído por: \${srcClip(next.verdict)}\`) : ''}
+        \${prev ? srcJumpBtn('review', prev.id, 'arrow-left', \`substitui: \${srcClip(prev.verdict)}\`) : ''}
+        \${obsolete ? '' : \`<button class="ghost-btn" onclick="openSourceReviewModal(null, '\${escHtml(r.id)}')">\${ICON('rotate-ccw')}<span>Substituir parecer</span></button>\`}
+      </div>
+    </div>
+  </li>\`;
+};
+
+const renderSourceReviewPicker = (checked) => {
+  const current = srcEntries.filter((e) => e.status === 'current');
+  $('src-r-entries').innerHTML = current.map((e) => {
+    const source = srcSourceById(e.sourceId);
+    return \`<label class="src-pick">
+      <input type="checkbox" value="\${escHtml(e.id)}" \${checked.has(e.id) ? 'checked' : ''}>
+      \${srcKindLogo(source?.kind)}
+      <span class="src-pick-text"><span>\${escHtml(e.summary)}</span>
+        <span class="src-muted">\${escHtml(source?.title || 'fonte removida')} · \${escHtml(srcTime(e.at))} · \${escHtml(e.day)}</span></span>
+    </label>\`;
+  }).join('') || '<div class="src-muted">Nenhum registro vigente neste tema.</div>';
+};
+
+// De um registro (origem já marcada) ou substituindo um parecer existente.
+const openSourceReviewModal = (entryId, supersedesId) => {
+  const old = supersedesId ? srcReviews.find((r) => r.id === supersedesId) : null;
+  srcReviewSupersedes = old ? old.id : null;
+  const checked = new Set(old ? old.entryIds : entryId ? [entryId] : []);
+  $('src-review-modal-title').textContent = old ? 'Substituir parecer' : 'Novo parecer';
+  $('src-r-supersedes').hidden = !old;
+  $('src-r-supersedes').textContent = old ? \`Substitui o parecer "\${old.verdict}" (que fica obsoleto).\` : '';
+  $('src-r-verdict').value = old ? old.verdict : '';
+  $('src-r-comment').value = old ? old.comment : '';
+  srcModalError('src-review-error', '');
+  renderSourceReviewPicker(checked);
+  $('src-review-overlay').classList.add('visible');
+  setTimeout(() => $('src-r-verdict').focus(), 0);
+};
+
+const closeSourceReviewModal = (e) => {
+  if (e && e.target !== $('src-review-overlay')) return;
+  $('src-review-overlay').classList.remove('visible');
+};
+
+const saveSourceReviewFromModal = async (e) => {
+  e.preventDefault();
+  if (!currentSourceTopic) return;
+  const entryIds = [...document.querySelectorAll('#src-r-entries input:checked')].map((i) => i.value);
+  const body = {
+    entryIds,
+    verdict: $('src-r-verdict').value,
+    comment: $('src-r-comment').value,
+    ...(srcReviewSupersedes ? { supersedes: srcReviewSupersedes } : {}),
+  };
+  try {
+    await srcApi(srcTopicPath(currentSourceTopic.id, '/reviews'), { method: 'POST', body });
+    $('src-review-overlay').classList.remove('visible');
+    toast(srcReviewSupersedes ? 'Parecer substituído' : 'Parecer registrado');
+    await refreshSourceTopic();
+  } catch (err) {
+    console.error('Fontes: falha ao gravar parecer', err);
+    srcModalError('src-review-error', err.message);
+  }
+};
+
+</script>
+    <script>
+// ════ Fontes — modal de tema (título, descrição, tags, guardrails) ════
+// Guardrails seguem o editor "um por vez" dos monitores, com papel:
+// ambos | registro | consumo. O travado aparece mas não sai nem muda.
+// Ao criar, a lista já vem com os guardrails padrão (vindos do servidor) e
+// o que o usuário vê é o que é salvo (defaultGuardrails: false).
+
+let srcGuardDraft = [];
+// Guardrails travados/padrão vêm do servidor (GET /sources/defaults).
+let srcLockedCache = [];
+let srcDefaultsCache = null;
+
+const srcModalError = (id, msg) => {
+  const el = $(id);
+  el.textContent = msg || '';
+  el.hidden = !msg;
+};
+
+const renderSourceGuardEditor = () => {
+  const locked = (currentSourceTopic?.lockedGuardrails?.recorder || srcLockedCache)
+    .map((text) => \`<div class="src-edit-item locked"><span class="chip">registro</span>
+      <span class="src-guard-text">\${escHtml(text)}</span>
+      <span class="chip" title="Regra fixa do docmap">\${ICON('lock')} travado</span></div>\`).join('');
+  const editable = srcGuardDraft.map((raw, i) => {
+    const g = srcSplitGuardrail(raw);
+    return \`<div class="src-edit-item"><span class="chip">\${escHtml(SRC_ROLE_LABEL[g.role])}</span>
+      <span class="src-guard-text">\${escHtml(g.text)}</span>
+      <button type="button" class="icon-btn danger" onclick="removeSourceGuardrail(\${i})"
+        title="Remover" aria-label="Remover guardrail">\${ICON('x')}</button></div>\`;
+  }).join('');
+  $('src-f-guards').innerHTML = locked + (editable || '<div class="src-muted">Nenhum guardrail editável.</div>');
+};
+
+const srcLoadDefaults = async () => {
+  if (srcDefaultsCache) return srcDefaultsCache;
+  const caps = await srcApi('/sources/defaults');
+  srcDefaultsCache = caps;
+  srcLockedCache = caps.lockedGuardrails.recorder;
+  return caps;
+};
+
+const openSourceTopicModal = async (id) => {
+  const t = id && currentSourceTopic?.id === id ? currentSourceTopic : null;
+  try {
+    const defaults = await srcLoadDefaults();
+    srcGuardDraft = t ? [...t.guardrails] : [...defaults.defaultGuardrails];
+  } catch (err) {
+    return srcFail('Não consegui carregar os guardrails padrão', err);
+  }
+  $('src-topic-modal-title').textContent = t ? 'Editar tema' : 'Novo tema';
+  $('src-f-topic-id').value = t?.id || '';
+  $('src-f-title').value = t?.title || '';
+  $('src-f-desc').value = t?.description || '';
+  $('src-f-tags').value = (t?.tags || []).join(', ');
+  $('src-f-guard-input').value = '';
+  $('src-f-guard-role').value = 'both';
+  srcModalError('src-topic-error', '');
+  renderSourceGuardEditor();
+  $('src-topic-overlay').classList.add('visible');
+  setTimeout(() => $('src-f-title').focus(), 0);
+};
+
+const closeSourceTopicModal = (e) => {
+  if (e && e.target !== $('src-topic-overlay')) return;
+  $('src-topic-overlay').classList.remove('visible');
+};
+
+const addSourceGuardrail = () => {
+  const input = $('src-f-guard-input');
+  const text = String(input.value || '').trim();
+  if (!text) return;
+  const raw = srcJoinGuardrail($('src-f-guard-role').value, text);
+  if (!srcGuardDraft.includes(raw)) srcGuardDraft.push(raw);
+  input.value = '';
+  renderSourceGuardEditor();
+};
+
+const removeSourceGuardrail = (index) => {
+  srcGuardDraft = srcGuardDraft.filter((_, i) => i !== index);
+  renderSourceGuardEditor();
+};
+
+const saveSourceTopicFromModal = async (e) => {
+  e.preventDefault();
+  const id = $('src-f-topic-id').value;
+  const body = {
+    title: $('src-f-title').value,
+    description: $('src-f-desc').value,
+    tags: $('src-f-tags').value.split(',').map((v) => v.trim()).filter(Boolean),
+    guardrails: srcGuardDraft,
+    ...(id ? {} : { defaultGuardrails: false }),
+  };
+  try {
+    const saved = await srcApi(id ? srcTopicPath(id) : '/sources/topics', {
+      method: id ? 'PUT' : 'POST',
+      body,
+    });
+    $('src-topic-overlay').classList.remove('visible');
+    toast(id ? 'Tema atualizado' : 'Tema criado: cadastre as fontes e copie o prompt de registro');
+    await loadSources();
+    await openSourceTopic(saved.id);
+  } catch (err) {
+    console.error('Fontes: falha ao salvar tema', err);
+    srcModalError('src-topic-error', err.message);
+  }
+};
+
+</script>
+    <script>
+// ════ Fontes — modal de fonte (tipo com logo, o que observar) e bruto ════
+
+// Tipo e "o que observar" são grupos de botões (o <select> nativo não
+// mostra logo). Estado fica no DOM: aria-checked / aria-pressed.
+const renderSourceKindPicker = (selected) => {
+  $('src-f-kind').innerHTML = Object.entries(SRC_KIND).map(([id, k]) =>
+    \`<button type="button" role="radio" class="src-choice" data-kind="\${id}"
+      aria-checked="\${id === selected}" tabindex="\${id === selected ? 0 : -1}"
+      onclick="setSourceKind('\${id}')">\${srcKindLogo(id)}<span>\${escHtml(k.label)}</span></button>\`).join('');
+};
+
+const setSourceKind = (id) => {
+  document.querySelectorAll('#src-f-kind .src-choice').forEach((b) => {
+    const on = b.dataset.kind === id;
+    b.setAttribute('aria-checked', String(on));
+    b.tabIndex = on ? 0 : -1;
+    if (on) b.focus();
+  });
+};
+
+// Setas movem a seleção no grupo de tipo (padrão de radiogroup).
+const onSourceKindKey = (e) => {
+  if (!['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp'].includes(e.key)) return;
+  e.preventDefault();
+  const ids = Object.keys(SRC_KIND);
+  const i = ids.indexOf(srcSelectedKind());
+  const step = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : -1;
+  setSourceKind(ids[(i + step + ids.length) % ids.length]);
+};
+
+const srcSelectedKind = () =>
+  document.querySelector('#src-f-kind [aria-checked="true"]')?.dataset.kind || 'slack';
+
+const renderSourceWatchPicker = (selected) => {
+  $('src-f-watch').innerHTML = Object.entries(SRC_WATCH).map(([id, label]) =>
+    \`<button type="button" class="src-choice" data-watch="\${id}" aria-pressed="\${selected.includes(id)}"
+      onclick="this.setAttribute('aria-pressed', String(this.getAttribute('aria-pressed') !== 'true'))">\${ICON('plus', 'off')}\${ICON('check', 'on')}<span>\${escHtml(label)}</span></button>\`).join('');
+};
+
+const openSourceItemModal = (id) => {
+  const s = id ? srcSourceById(id) : null;
+  $('src-item-modal-title').textContent = s ? 'Editar fonte' : 'Nova fonte';
+  $('src-f-item-id').value = s?.id || '';
+  renderSourceKindPicker(s?.kind || 'slack');
+  renderSourceWatchPicker(s?.watch || ['conteudo']);
+  $('src-f-item-title').value = s?.title || '';
+  $('src-f-url').value = s?.url || '';
+  $('src-f-watch-note').value = s?.watchNote || '';
+  srcModalError('src-item-error', '');
+  $('src-item-overlay').classList.add('visible');
+  setTimeout(() => $('src-f-item-title').focus(), 0);
+};
+
+const closeSourceItemModal = (e) => {
+  if (e && e.target !== $('src-item-overlay')) return;
+  $('src-item-overlay').classList.remove('visible');
+};
+
+const saveSourceItemFromModal = async (e) => {
+  e.preventDefault();
+  if (!currentSourceTopic) return;
+  const id = $('src-f-item-id').value;
+  const body = {
+    kind: srcSelectedKind(),
+    title: $('src-f-item-title').value,
+    url: $('src-f-url').value.trim(),
+    watch: [...document.querySelectorAll('#src-f-watch [aria-pressed="true"]')].map((b) => b.dataset.watch),
+    watchNote: $('src-f-watch-note').value,
+  };
+  const path = srcTopicPath(currentSourceTopic.id, id ? \`/sources/\${encodeURIComponent(id)}\` : '/sources');
+  try {
+    await srcApi(path, { method: id ? 'PUT' : 'POST', body });
+    $('src-item-overlay').classList.remove('visible');
+    toast(id ? 'Fonte atualizada' : 'Fonte adicionada');
+    await refreshSourceTopic();
+    await loadSources();
+  } catch (err) {
+    console.error('Fontes: falha ao salvar fonte', err);
+    srcModalError('src-item-error', err.message);
+  }
+};
+
+const openSourceRaw = async (entryId) => {
+  if (!currentSourceTopic) return;
+  try {
+    const text = await srcApi(srcTopicPath(currentSourceTopic.id, \`/entries/\${encodeURIComponent(entryId)}/raw\`));
+    const entry = srcEntries.find((e) => e.id === entryId);
+    $('src-raw-title').textContent = entry ? \`Bruto: \${srcClip(entry.summary, 50)}\` : 'Conteúdo bruto';
+    $('src-raw-body').textContent = text;
+    $('src-raw-overlay').classList.add('visible');
+  } catch (err) {
+    srcFail('Não consegui abrir o conteúdo bruto', err);
+  }
+};
+
+const closeSourceRaw = (e) => {
+  if (e && e.target !== $('src-raw-overlay')) return;
+  $('src-raw-overlay').classList.remove('visible');
+};
+
+// Esc fecha o modal de Fontes que estiver aberto (o de confirmação tem o seu).
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape' || $('modal-overlay')?.classList.contains('visible')) return;
+  for (const id of ['src-raw-overlay', 'src-review-overlay', 'src-item-overlay', 'src-topic-overlay']) {
+    const el = $(id);
+    if (el?.classList.contains('visible')) {
+      el.classList.remove('visible');
+      return;
+    }
+  }
+});
+
+</script>
+    <script>
+// ════ Fontes — tempo real ════
+// A IA grava pela API; o servidor avisa por SSE ("mudou", sem payload) e a
+// UI refaz o GET. Um poll lento é rede de segurança e também atualiza o
+// "visto há X". Nunca redesenha com modal aberto ou durante digitação.
+
+const SRC_FALLBACK_POLL_MS = 15000;
+const SRC_TICK_MS = 30000;
+
+let srcStream = null;
+let srcQueueTimer = null;
+let srcTimers = null;
+
+const srcModalOpen = () => !!document.querySelector(
+  '#src-topic-overlay.visible, #src-item-overlay.visible, #src-raw-overlay.visible, #src-review-overlay.visible, #modal-overlay.visible',
+);
+
+const srcTyping = () => {
+  const el = document.activeElement;
+  return !!el?.closest?.('#mode-sources') && el.matches('input, textarea, select');
+};
+
+const pollSourcesOnce = async () => {
+  if (currentMode !== 'sources') return true;
+  if (srcModalOpen() || srcTyping()) return false;
+  try {
+    srcTopics = await srcApi('/sources/topics');
+    renderSourceTopics();
+    if (currentSourceTopicId) await refreshSourceTopic();
+    if (srcStream?.readyState === 1) setSourcesLive('ao vivo', 'ok');
+  } catch (err) {
+    console.error('Fontes: falha no auto-refresh', err);
+    setSourcesLive('erro ao atualizar', 'danger');
+  }
+  return true;
+};
+
+const queueSourcesRefresh = () => {
+  clearTimeout(srcQueueTimer);
+  srcQueueTimer = setTimeout(async () => {
+    if (!(await pollSourcesOnce())) queueSourcesRefresh();
+  }, 300);
+};
+
+const setSourcesLive = (label, cls) => {
+  const el = $('src-live');
+  if (!el) return;
+  el.textContent = label;
+  el.className = \`status \${cls}\`;
+};
+
+const connectSourcesStream = () => {
+  if (!window.EventSource) return setSourcesLive('sem tempo real', '');
+  srcStream = new EventSource('/sources/stream');
+  srcStream.addEventListener('open', () => setSourcesLive('ao vivo', 'ok'));
+  srcStream.addEventListener('change', queueSourcesRefresh);
+  srcStream.addEventListener('error', (err) => {
+    console.error('Fontes: stream de tempo real caiu; o navegador tenta reconectar', err);
+    setSourcesLive('reconectando', 'warn');
+  });
+};
+
+// Só re-renderiza o que depende do relógio ("visto há X").
+const tickSourcesClock = () => {
+  if (currentMode !== 'sources' || srcModalOpen() || srcTyping()) return;
+  renderSourceTopics();
+  if (currentSourceTopic) renderSourceList();
+};
+
+const startSourcesLive = () => {
+  if (srcTimers) return;
+  connectSourcesStream();
+  srcTimers = [
+    setInterval(pollSourcesOnce, SRC_FALLBACK_POLL_MS),
+    setInterval(tickSourcesClock, SRC_TICK_MS),
+  ];
+  window.addEventListener('focus', queueSourcesRefresh);
 };
 
 </script>
@@ -48011,8 +50558,15 @@ const downloadBackup = async () => {
     const data = await res.json();
     if (data.ok) {
       // modal com caminho copiável — toast some rápido demais
+      // Avisos do export (ex.: conteúdo bruto de Fontes que sumiu do disco)
+      // aparecem aqui, nunca só no log.
+      const warnings = (data.warnings || []).length
+        ? \`<br><br><strong>Atenção:</strong> \${data.warnings.length} aviso(s):<br>\` +
+          data.warnings.map((w) => escHtml(w)).join('<br>')
+        : '';
+      if (warnings) console.error('Backup com avisos:', data.warnings);
       $('modal-msg').innerHTML =
-        \`Backup salvo com <strong>\${data.entries} itens</strong>.<br><br>\` +
+        \`Backup salvo com <strong>\${data.entries} itens</strong> e \${data.files || 0} arquivo(s) de Fontes.\${warnings}<br><br>\` +
         \`<code id="backup-path-text" style="word-break:break-all;font-size:12px;">\${escHtml(data.path)}</code>\`;
       $('modal-ok').textContent   = '⧉ Copiar caminho';
       $('modal-cancel').textContent = 'Fechar';
@@ -48049,6 +50603,12 @@ const triggerRestore = async () => {
   if (!ok) return;
   try {
     const res  = await fetch('/system/restore-pick', { method: 'POST' });
+    if (!res.ok) {
+      // O servidor explica por que recusou (ex.: caminho suspeito no backup).
+      const msg = await res.text();
+      console.error('Restore recusado:', msg);
+      return toast(\`Restore recusado: \${msg}\`);
+    }
     const data = await res.json();
     if (data.cancelled) return;
     if (data.ok) {
@@ -48061,6 +50621,682 @@ const triggerRestore = async () => {
 };
 
 document.addEventListener('DOMContentLoaded', initSystem);
+
+</script>
+    <script>
+// Ligação de voz: métricas por turno no console (voiceStats() → p50/p95).
+// Diagnóstico sem texto na tela: o FAB não exibe nada disso.
+
+window.voiceMetrics = [];
+function vcPct(xs, p){
+  if (!xs.length) return null;
+  var s = xs.slice().sort(function(a, b){ return a - b; });
+  return Math.round(s[Math.min(s.length - 1, Math.floor(p * (s.length - 1) + 0.5))]);
+}
+window.voiceStats = function(){
+  var keys = ['sttMs', 'speechToQueue', 'queueToReply', 'speechToAudio', 'bargeStopMs'];
+  var out = {};
+  keys.forEach(function(k){
+    var xs = window.voiceMetrics.map(function(m){ return m[k]; })
+      .filter(function(v){ return typeof v === 'number'; });
+    out[k] = { n: xs.length, p50: vcPct(xs, 0.5), p95: vcPct(xs, 0.95) };
+  });
+  console.table(out);
+  return out;
+};
+
+</script>
+    <script>
+// Ligação de voz: microfone + VAD por energia + WAV 16 kHz. Sem dependências:
+// RMS por quadro, piso de ruído adaptativo, pré-roll para não cortar o início
+// da fala. O cancelamento de eco é o do próprio WebKit (echoCancellation).
+
+var VC_FRAME = 2048;          // amostras por quadro (~43 ms a 48 kHz)
+var VC_MIN_LOUD = 0.012;      // RMS mínimo para contar como voz
+var VC_START_MS = 120;        // voz contínua para abrir a fala
+var VC_BARGE_MS = 220;        // idem enquanto a IA fala (evita eco)
+var VC_END_MS = 550;          // silêncio que fecha a fala
+var VC_PREROLL_MS = 300;
+// O whisper roda com janela de ~10 s (-ac 512): fala longa vai em pedaços.
+// Depois de 6,5 s corta na primeira pausa curta; em 9,5 s corta de qualquer jeito.
+var VC_SOFT_SEG_MS = 6500;
+var VC_SOFT_PAUSE_MS = 200;
+var VC_SEG_MAX_MS = 9500;
+var VC_MIN_SPEECH_MS = 600;   // menos que isso é tosse/clique/eco
+var VC = { ctx: null, stream: null, src: null, node: null, rate: 48000,
+  speaking: false, voiced: 0, silent: 0, noise: 0.004, pre: [], buf: [],
+  gate: 1, deafUntil: 0, paused: false, onStart: null, onEnd: null };
+
+function vcEnsureCtx(){
+  if (!VC.ctx) VC.ctx = new (window.AudioContext || window.webkitAudioContext)();
+  VC.rate = VC.ctx.sampleRate;
+  return VC.ctx.resume();
+}
+
+function vcOpenMic(){
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    return Promise.reject(new Error('getUserMedia indisponível nesta janela'));
+  }
+  return navigator.mediaDevices.getUserMedia({ audio: {
+    echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1
+  } }).then(function(stream){
+    VC.stream = stream;
+    VC.src = VC.ctx.createMediaStreamSource(stream);
+    VC.node = VC.ctx.createScriptProcessor(VC_FRAME, 1, 1);
+    VC.node.onaudioprocess = function(e){ vcFrame(e.inputBuffer.getChannelData(0)); };
+    VC.src.connect(VC.node);
+    VC.node.connect(VC.ctx.destination); // saída fica em silêncio
+  });
+}
+
+function vcCloseMic(){
+  if (VC.node) { VC.node.onaudioprocess = null; VC.node.disconnect(); }
+  if (VC.src) VC.src.disconnect();
+  if (VC.stream) VC.stream.getTracks().forEach(function(t){ t.stop(); });
+  VC.node = VC.src = VC.stream = null;
+  VC.speaking = false; VC.buf = []; VC.pre = []; VC.voiced = 0;
+}
+
+function vcFrame(input){
+  if (VC.paused) return; // microfone pausado pelo usuário
+  if (!VC.speaking && performance.now() < VC.deafUntil) return;
+  var f = new Float32Array(input);
+  var sum = 0;
+  for (var i = 0; i < f.length; i++) sum += f[i] * f[i];
+  var rms = Math.sqrt(sum / f.length);
+  var frameMs = VC_FRAME / VC.rate * 1000;
+  var loud = rms > Math.max(VC.noise * 3, VC_MIN_LOUD) * VC.gate;
+  if (!VC.speaking) {
+    if (!loud) VC.noise = VC.noise * 0.95 + rms * 0.05;
+    VC.pre.push(f);
+    if (VC.pre.length * frameMs > VC_PREROLL_MS) VC.pre.shift();
+    VC.voiced = loud ? VC.voiced + 1 : 0;
+    if (VC.voiced * frameMs >= (VC.gate > 1 ? VC_BARGE_MS : VC_START_MS)) {
+      VC.speaking = true; VC.buf = VC.pre; VC.pre = []; VC.silent = 0;
+      if (VC.onStart) VC.onStart();
+    }
+    return;
+  }
+  VC.buf.push(f);
+  VC.silent = loud ? 0 : VC.silent + frameMs;
+  var dur = VC.buf.length * frameMs;
+  var frames = VC.buf;
+  if (VC.silent >= VC_END_MS) {
+    VC.speaking = false; VC.buf = []; VC.voiced = 0;
+    if (VC.onEnd) VC.onEnd(frames, dur - VC.silent, false);
+  } else if (dur >= VC_SEG_MAX_MS || (dur >= VC_SOFT_SEG_MS && VC.silent >= VC_SOFT_PAUSE_MS)) {
+    VC.buf = []; // continua falando: este é só um pedaço
+    if (VC.onEnd) VC.onEnd(frames, dur - VC.silent, true);
+  }
+}
+
+// Mono 16 kHz PCM 16 bits (o que o whisper espera), por média de janela.
+function vcWav(frames, rate){
+  var len = 0;
+  frames.forEach(function(f){ len += f.length; });
+  var all = new Float32Array(len), o = 0;
+  frames.forEach(function(f){ all.set(f, o); o += f.length; });
+  var ratio = rate / 16000, n = Math.floor(len / ratio);
+  var dv = new DataView(new ArrayBuffer(44 + n * 2));
+  var str = function(off, s){ for (var k = 0; k < s.length; k++) dv.setUint8(off + k, s.charCodeAt(k)); };
+  str(0, 'RIFF'); dv.setUint32(4, 36 + n * 2, true); str(8, 'WAVE'); str(12, 'fmt ');
+  dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
+  dv.setUint32(24, 16000, true); dv.setUint32(28, 32000, true);
+  dv.setUint16(32, 2, true); dv.setUint16(34, 16, true); str(36, 'data'); dv.setUint32(40, n * 2, true);
+  for (var i = 0; i < n; i++) {
+    var a = Math.floor(i * ratio), b = Math.min(len, Math.floor((i + 1) * ratio)), s = 0;
+    for (var j = a; j < b; j++) s += all[j];
+    var v = Math.max(-1, Math.min(1, s / Math.max(1, b - a)));
+    dv.setInt16(44 + i * 2, v * 0x7fff, true);
+  }
+  return new Blob([dv.buffer], { type: 'audio/wav' });
+}
+
+</script>
+    <script>
+// Ligação de voz: reprodução da IA pelo mesmo AudioContext do microfone
+// (liberado no clique, sem bloqueio de autoplay). Se o WebView não decodificar
+// o MP3, cai para <audio>. Barge-in PAUSA; só descarta quando o whisper
+// confirma fala real. Guarda o recibo (played/cut) do que o usuário ouviu.
+
+// played/cut = recibo do que o usuário ouviu (vai junto com a próxima fala).
+var VP = { queue: [], playing: null, held: false, played: [], cut: null };
+
+function vcLoad(item){
+  return fetch('/voice/tts/' + encodeURIComponent(item.id)).then(function(r){
+    if (!r.ok) return r.text().then(function(t){ throw new Error(r.status + ' ' + t); });
+    return r.arrayBuffer();
+  }).then(function(ab){
+    var copy = ab.slice(0);
+    return new Promise(function(res, rej){ VC.ctx.decodeAudioData(ab, res, rej); })
+      .then(function(b){ item.buf = b; }, function(err){
+        console.warn('[voice] decodeAudioData falhou; usando <audio>', err);
+        item.url = URL.createObjectURL(new Blob([copy], { type: 'audio/mpeg' }));
+      });
+  }).catch(function(err){ item.failed = true; vcFail('falha ao gerar a voz', err); });
+}
+
+function vcEnqueue(chunk, onFirstAudio){
+  var item = { id: chunk.id, replyTo: chunk.replyTo, offset: 0, onFirstAudio: onFirstAudio };
+  item.ready = vcLoad(item);
+  VP.queue.push(item);
+  console.info('[voice] trecho recebido', chunk.id, 'resposta a', chunk.replyTo);
+  vcPump();
+}
+
+function vcPlay(item){
+  if (item.buf) {
+    var src = VC.ctx.createBufferSource();
+    src.buffer = item.buf;
+    src.connect(VC.ctx.destination);
+    src.onended = function(){ if (VP.playing === item) vcPlayEnded(); };
+    item.t0 = VC.ctx.currentTime - item.offset;
+    item.node = src;
+    src.start(0, item.offset);
+    return Promise.resolve();
+  }
+  if (!item.el) item.el = new Audio(item.url);
+  item.el.onended = function(){ if (VP.playing === item) vcPlayEnded(); };
+  return item.el.play();
+}
+
+function vcPlayEnded(){
+  var item = VP.playing;
+  VP.playing = null; VC.gate = 1;
+  VP.played.push(item.id);
+  if (VP.played.length > 30) VP.played.shift();
+  if (item.url) URL.revokeObjectURL(item.url);
+  vcRefreshState(); vcPump();
+}
+
+function vcPump(){
+  if (VP.playing || VP.held || !VP.queue.length || VC.speaking) return;
+  var item = VP.queue[0];
+  item.ready.then(function(){
+    if (VP.queue[0] !== item || VP.playing || VP.held || VC.speaking) return;
+    VP.queue.shift();
+    if (item.failed) { vcPump(); return; }
+    VP.playing = item; VC.gate = 2;
+    vcPlay(item).then(function(){
+      if (item.started) return;
+      item.started = true;
+      if (item.onFirstAudio) item.onFirstAudio(performance.now());
+    }, function(err){
+      VP.playing = null; VC.gate = 1;
+      vcFail('não consegui tocar a voz', err);
+      vcPump();
+    });
+    vcRefreshState();
+  });
+}
+
+/** Barge-in provável: pausa e devolve o trecho à frente da fila. */
+function vcHoldPlayback(){
+  VP.held = true;
+  var item = VP.playing;
+  if (!item) return false;
+  VP.playing = null; VC.gate = 1;
+  var ratio = 0;
+  if (item.node) {
+    item.offset = Math.max(0, VC.ctx.currentTime - item.t0);
+    ratio = item.offset / item.buf.duration;
+    item.node.onended = null;
+    try { item.node.stop(); } catch (err) { console.error('[voice] falha ao parar áudio', err); }
+    item.node = null;
+  } else if (item.el) {
+    item.el.pause();
+    ratio = item.el.duration ? item.el.currentTime / item.el.duration : 0;
+  }
+  VP.cut = { id: item.id, ratio: Math.round(ratio * 100) / 100 };
+  VP.queue.unshift(item);
+  console.info('[voice] pausado', item.id);
+  return true;
+}
+
+/** Era ruído: segue de onde parou. */
+function vcResumePlayback(){
+  if (!VP.held) return;
+  VP.held = false; VP.cut = null;
+  console.info('[voice] retomando (não era fala)');
+  vcPump();
+}
+
+/** Fala confirmada: respostas a falas anteriores ficaram obsoletas. */
+function vcDropRepliesBefore(seq){
+  VP.held = false; VP.cut = null;
+  var before = VP.queue.length;
+  VP.queue = VP.queue.filter(function(it){ return it.replyTo >= seq; });
+  if (before > VP.queue.length) console.info('[voice] descartados', before - VP.queue.length, 'trechos antigos');
+  vcPump();
+}
+
+/** Recibo para o servidor: o que tocou inteiro e onde cortou. */
+function vcPlaybackHeader(){
+  return JSON.stringify({ played: VP.played.slice(-30), cut: VP.cut });
+}
+
+/** Fim da ligação: para tudo. */
+function vcStopPlayback(){
+  vcHoldPlayback();
+  VP.queue.forEach(function(it){ if (it.url) URL.revokeObjectURL(it.url); });
+  VP.playing = null; VP.queue = []; VP.held = false; VP.cut = null; VC.gate = 1;
+}
+
+// Retorno imediato (< 100 ms) de que a fala foi ouvida. O mic fica surdo
+// durante o bipe: sem isso o próprio bipe virava "E aí" no whisper.
+function vcBeep(){
+  if (!VC.ctx) return;
+  VC.deafUntil = performance.now() + 300;
+  var t = VC.ctx.currentTime, osc = VC.ctx.createOscillator(), g = VC.ctx.createGain();
+  osc.frequency.value = 660;
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(0.04, t + 0.01);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.08);
+  osc.connect(g); g.connect(VC.ctx.destination);
+  osc.start(t); osc.stop(t + 0.09);
+}
+
+</script>
+    <script>
+// Ligação de voz: sinais de espera, sem idioma. Só sons — o DocMap não fala
+// frase nenhuma por conta própria (a frase de aviso, se houver, vem da IA).
+//   · A IA mandou \`working\` (vai demorar): som de espera agora e a cada 12 s
+//     até a resposta chegar ou o usuário falar de novo.
+//   · Rede de segurança: a IA recebeu a fala mas está calada há 4 s e não
+//     mandou \`working\` → o mesmo som, uma vez. Só se ela RECEBEU (deliveredSeq):
+//     se a IA saiu da linha, tocar "estou vendo" seria mentir.
+
+var VW_REPEAT_MS = 12000;
+var VW_SILENT_MS = 4000;
+var VW = { timer: null, working: false, lastCue: 0, deliveredAt: 0, deliveredFor: 0, nudged: 0 };
+
+// Dois tons suaves descendo: "um momento". Mic surdo durante o som.
+function vcWaitCue(){
+  if (!VC.ctx) return;
+  VW.lastCue = performance.now();
+  VC.deafUntil = performance.now() + 450;
+  var t = VC.ctx.currentTime;
+  [[523, 0], [392, 0.16]].forEach(function(n){
+    var osc = VC.ctx.createOscillator(), g = VC.ctx.createGain();
+    osc.frequency.value = n[0];
+    g.gain.setValueAtTime(0.0001, t + n[1]);
+    g.gain.exponentialRampToValueAtTime(0.035, t + n[1] + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + n[1] + 0.14);
+    osc.connect(g); g.connect(VC.ctx.destination);
+    osc.start(t + n[1]); osc.stop(t + n[1] + 0.15);
+  });
+}
+
+function vcAwaitingReply(){ return VCALL.lastSent > VCALL.lastReplied; }
+function vcBusyAudio(){ return !!VP.playing || VP.queue.length > 0 || VC.speaking; }
+
+/** Chamado a cada snapshot do servidor. */
+function vcWaitUpdate(snap){
+  if (snap.deliveredSeq >= VCALL.lastSent && VW.deliveredFor !== VCALL.lastSent) {
+    VW.deliveredFor = VCALL.lastSent;
+    VW.deliveredAt = performance.now();
+  }
+  var was = VW.working;
+  VW.working = !!snap.working;
+  if (VW.working && !was) {
+    console.info('[voice] IA avisou que vai demorar');
+    if (vcBusyAudio()) VW.lastCue = performance.now(); // o aviso falado já cobre
+    else vcWaitCue();
+  }
+}
+
+function vcWaitTick(){
+  if (!VCALL.on || vcBusyAudio()) return;
+  var now = performance.now();
+  if (VW.working) {
+    if (now - VW.lastCue >= VW_REPEAT_MS) vcWaitCue();
+    return;
+  }
+  var received = VW.deliveredFor === VCALL.lastSent && VW.deliveredAt > 0;
+  if (vcAwaitingReply() && received && VW.nudged !== VCALL.lastSent &&
+      now - VW.deliveredAt >= VW_SILENT_MS) {
+    VW.nudged = VCALL.lastSent;
+    console.info('[voice] IA calada após receber a fala: som de espera');
+    vcWaitCue();
+  }
+}
+
+function vcWaitStart(){
+  vcWaitStop();
+  VW.timer = setInterval(vcWaitTick, 500);
+}
+function vcWaitStop(){
+  if (VW.timer) clearInterval(VW.timer);
+  VW.timer = null; VW.working = false; VW.deliveredAt = 0; VW.deliveredFor = 0; VW.nudged = 0;
+}
+
+</script>
+    <script>
+// Ligação de voz: o FAB em si. Arraste o próprio botão para qualquer lugar
+// (clique sem mover liga/desliga; mover mais de 4 px vira arrasto). A posição
+// é lembrada POR TELA, em proporção da janela, e fica sempre dentro dela.
+// Antes de ligar, confere se whisper/modelo/edge-tts existem e, se faltar
+// algo, mostra como instalar em vez de abrir a ligação.
+
+var vfab = document.getElementById('vfab');
+var vfabWrap = document.getElementById('vfab-wrap');
+var VFAB_POS_KEY = 'docmap-voice-pos';
+var VFAB_MARGIN = 8;
+var VFAB_DRAG_PX = 4;
+var VDRAG = { id: null, sx: 0, sy: 0, ox: 0, oy: 0, moved: false, justDragged: false };
+
+// ── Posição (fx/fy = fração do espaço livre; sem nada salvo, canto do CSS) ──
+function vcPosKey(){ return VFAB_POS_KEY + ':' + currentMode; }
+function vcFreeSpace(){
+  return { w: window.innerWidth - vfabWrap.offsetWidth - 2 * VFAB_MARGIN,
+    h: window.innerHeight - vfabWrap.offsetHeight - 2 * VFAB_MARGIN };
+}
+function vcPlace(x, y){
+  var f = vcFreeSpace();
+  var cx = Math.min(Math.max(x, VFAB_MARGIN), VFAB_MARGIN + Math.max(0, f.w));
+  var cy = Math.min(Math.max(y, VFAB_MARGIN), VFAB_MARGIN + Math.max(0, f.h));
+  vfabWrap.style.setProperty('--vfab-x', cx + 'px');
+  vfabWrap.style.setProperty('--vfab-y', cy + 'px');
+  vfabWrap.classList.add('placed');
+  return { x: cx, y: cy };
+}
+function vcLoadPos(){
+  var saved = null;
+  try {
+    saved = JSON.parse(localStorage.getItem(vcPosKey()) || 'null');
+  } catch (err) {
+    console.error('[voice] não li a posição salva do botão', err);
+  }
+  if (!saved || typeof saved.fx !== 'number' || typeof saved.fy !== 'number') {
+    vfabWrap.classList.remove('placed');
+    vfabWrap.style.removeProperty('--vfab-x');
+    vfabWrap.style.removeProperty('--vfab-y');
+    return;
+  }
+  var f = vcFreeSpace();
+  vcPlace(VFAB_MARGIN + saved.fx * f.w, VFAB_MARGIN + saved.fy * f.h);
+}
+function vcSavePos(p){
+  var f = vcFreeSpace();
+  var pos = { fx: f.w > 0 ? (p.x - VFAB_MARGIN) / f.w : 1, fy: f.h > 0 ? (p.y - VFAB_MARGIN) / f.h : 1 };
+  try {
+    localStorage.setItem(vcPosKey(), JSON.stringify(pos));
+  } catch (err) {
+    console.error('[voice] não salvei a posição do botão', err);
+  }
+}
+document.addEventListener('docmap:mode', vcLoadPos);
+window.addEventListener('resize', vcLoadPos);
+
+// ── Arrasto (o próprio botão) ──
+// Iframes (Blueprint) engolem o ponteiro e a captura não os atravessa: eles
+// ficam sem eventos desde o pointerdown, e o movimento é ouvido na janela.
+function vcDragMove(e){
+  if (VDRAG.id !== e.pointerId) return;
+  if (!VDRAG.moved) {
+    if (Math.abs(e.clientX - VDRAG.sx) + Math.abs(e.clientY - VDRAG.sy) < VFAB_DRAG_PX) return;
+    VDRAG.moved = true;
+    vfabWrap.classList.add('dragging');
+  }
+  vcPlace(e.clientX - VDRAG.ox, e.clientY - VDRAG.oy);
+}
+function vcEndDrag(e){
+  if (VDRAG.id !== e.pointerId) return;
+  VDRAG.id = null;
+  window.removeEventListener('pointermove', vcDragMove, true);
+  window.removeEventListener('pointerup', vcEndDrag, true);
+  window.removeEventListener('pointercancel', vcEndDrag, true);
+  document.body.classList.remove('vfab-dragging');
+  if (!VDRAG.moved) return;
+  vfabWrap.classList.remove('dragging');
+  vcSavePos(vcPlace(e.clientX - VDRAG.ox, e.clientY - VDRAG.oy));
+  VDRAG.justDragged = true; // o click que vem depois do arrasto não liga/desliga
+}
+vfab.addEventListener('pointerdown', function(e){
+  if (e.button !== 0) return;
+  var r = vfabWrap.getBoundingClientRect();
+  VDRAG.id = e.pointerId; VDRAG.moved = false;
+  VDRAG.sx = e.clientX; VDRAG.sy = e.clientY;
+  VDRAG.ox = e.clientX - r.left; VDRAG.oy = e.clientY - r.top;
+  document.body.classList.add('vfab-dragging');
+  window.addEventListener('pointermove', vcDragMove, true);
+  window.addEventListener('pointerup', vcEndDrag, true);
+  window.addEventListener('pointercancel', vcEndDrag, true);
+});
+function vcConsumeDrag(){
+  var was = VDRAG.justDragged;
+  VDRAG.justDragged = false;
+  return was;
+}
+vcLoadPos();
+
+// ── Dependências ──
+function vcCheckHealth(){
+  return fetch('/voice/health').then(vcOk).then(function(h){
+    if (h.ready) return true;
+    vcShowHealth(h.missing || []);
+    return false;
+  });
+}
+function vcShowHealth(missing){
+  var list = $('voice-health-list');
+  list.innerHTML = missing.map(function(m){
+    return '<div class="voice-health-cmd"><span class="status warn">' + escHtml(m.dep) +
+      '</span><button type="button" class="voice-health-code" title="Copiar comando">' +
+      escHtml(m.cmd) + '</button></div>';
+  }).join('');
+  list.querySelectorAll('.voice-health-code').forEach(function(btn){
+    btn.addEventListener('click', function(){ copyToClipboard(btn.textContent, 'Comando copiado'); });
+  });
+  $('voice-health-overlay').classList.add('visible');
+}
+function vcCloseHealth(e){
+  if (e && e.target !== e.currentTarget) return;
+  $('voice-health-overlay').classList.remove('visible');
+}
+
+function vcMicMessage(err){
+  return err && err.name === 'NotAllowedError'
+    ? 'microfone bloqueado: libere em Ajustes do Sistema, Privacidade, Microfone'
+    : 'não consegui abrir a ligação';
+}
+
+</script>
+    <script>
+// Ligação de voz: controle (FAB persistente em todas as telas). Liga/desliga,
+// manda cada fala, sincroniza respostas (SSE sem payload + GET) e decide
+// interrupção. Erro nunca é engolido: console + toast + FAB vermelho.
+
+var VCALL = { on: false, es: null, lastChunk: 0, lastSent: 0, lastReplied: 0,
+  dropBefore: 0, posting: 0, turn: null, barge: false, segmenting: false, paused: false,
+  chain: Promise.resolve(), prompt: '' };
+
+fetch('/voice/prompt').then(function(r){ return r.ok ? r.text() : ''; })
+  .then(function(t){ VCALL.prompt = t; })
+  .catch(function(err){ console.error('[voice] prompt indisponível', err); });
+
+function vcOk(r){
+  if (!r.ok) return r.text().then(function(t){ throw new Error(r.status + ' ' + t); });
+  return r.json();
+}
+function vcFail(msg, err){
+  console.error('[voice] ' + msg, err);
+  toast('Voz: ' + msg);
+  vfab.dataset.state = 'error';
+}
+function vcRefreshState(){
+  var waiting = VCALL.posting > 0 || VCALL.lastSent > VCALL.lastReplied;
+  var s = !VCALL.on ? 'off' : VC.speaking ? 'user' : VP.playing ? 'agent'
+    // O aviso falado do \`working\` conta como resposta, mas a IA segue trabalhando.
+    : VW.working ? 'working' : waiting ? 'thinking' : 'listening';
+  vfab.dataset.state = s;
+  vfab.dataset.muted = VCALL.on && VCALL.paused ? 'on' : 'off';
+  vfabWrap.classList.toggle('in-call', VCALL.on);
+}
+
+// Pausar = microfone mudo com a ligação aberta (alguém veio falar com você).
+// A IA continua na linha e o áudio dela continua tocando.
+function vcTogglePause(){
+  VCALL.paused = !VCALL.paused;
+  VC.paused = VCALL.paused;
+  if (VCALL.paused && VC.speaking) {
+    VC.speaking = false; VC.buf = []; VC.voiced = 0; VCALL.barge = false;
+    vcResumePlayback(); // o que estava sendo dito não era para a IA
+  }
+  console.info('[voice] microfone', VCALL.paused ? 'pausado' : 'retomado');
+  vcRefreshState();
+}
+
+// Chamado ainda dentro do clique (gesto do usuário), antes de qualquer espera:
+// clipboard e áudio só são liberados pelo navegador durante o gesto.
+function vcCopyPrompt(){
+  if (!VCALL.prompt || !navigator.clipboard || !navigator.clipboard.writeText) {
+    return Promise.resolve(false);
+  }
+  return navigator.clipboard.writeText(VCALL.prompt).then(function(){ return true; }, function(err){
+    console.error('[voice] não copiei o prompt', err);
+    return false;
+  });
+}
+
+function vcStart(){
+  vfab.dataset.state = 'connecting';
+  var copied = vcCopyPrompt();
+  var ctxReady = vcEnsureCtx();
+  vcCheckHealth().then(function(ready){
+    if (!ready) { vfab.dataset.state = 'off'; return; }
+    return ctxReady
+      .then(function(){ return fetch('/voice/start', { method: 'POST' }).then(vcOk); })
+      .then(vcOpenMic)
+      .then(function(){
+        VCALL.on = true; VCALL.paused = false; VC.paused = false;
+        vcWaitStart();
+        VC.onStart = vcOnSpeechStart; VC.onEnd = vcOnSpeechEnd;
+        VCALL.es = new EventSource('/voice/stream');
+        VCALL.es.addEventListener('change', vcSync);
+        VCALL.es.onerror = function(e){ console.warn('[voice] SSE caiu; reconectando', e); };
+        vcSync(); vcRefreshState();
+        return copied;
+      })
+      .then(function(ok){
+        toast(ok ? 'Ligação aberta. Prompt copiado: cole na sua IA'
+          : 'Ligação aberta. Prompt em 127.0.0.1:3334/voice/prompt');
+      });
+  }).catch(function(err){ vcStop(); vcFail(vcMicMessage(err), err); });
+}
+
+function vcStop(){
+  var wasOn = VCALL.on;
+  VCALL.on = false; VCALL.paused = false; VC.paused = false;
+  vcWaitStop();
+  vcStopPlayback(); vcCloseMic();
+  if (VCALL.es) { VCALL.es.close(); VCALL.es = null; }
+  fetch('/voice/end', { method: 'POST' }).then(vcOk)
+    .catch(function(err){ if (wasOn) vcFail('falha ao encerrar', err); else console.error('[voice] end', err); });
+  vcRefreshState();
+}
+
+vfab.addEventListener('click', function(){
+  if (vcConsumeDrag()) return; // foi arrasto, não clique
+  if (VCALL.on) vcTogglePause(); else vcStart();
+});
+document.getElementById('vfab-end').addEventListener('click', vcStop);
+
+// Detector disparou: pausa a IA, mas ainda não sabe se é fala de verdade.
+function vcOnSpeechStart(){
+  var waiting = VCALL.posting > 0 || VCALL.lastSent > VCALL.lastReplied;
+  var t0 = performance.now();
+  var paused = vcHoldPlayback();
+  VCALL.barge = paused || waiting || VP.queue.length > 0;
+  if (paused) window.voiceMetrics.push({ bargeStopMs: Math.round(performance.now() - t0) });
+  vcRefreshState();
+}
+
+function vcPostAudio(wav, clientId, barge, attempt){
+  var q = '/voice/audio?clientId=' + clientId + (barge ? '&interrupted=1' : '');
+  var headers = { 'Content-Type': 'audio/wav', 'X-Voice-Playback': vcPlaybackHeader() };
+  return fetch(q, { method: 'POST', headers: headers, body: wav })
+    .then(vcOk)
+    .catch(function(err){
+      if (attempt >= 2) throw err;
+      console.warn('[voice] reenviando fala (mesmo clientId, sem duplicar)', err);
+      return new Promise(function(r){ setTimeout(r, 400 * (attempt + 1)); })
+        .then(function(){ return vcPostAudio(wav, clientId, barge, attempt + 1); });
+    });
+}
+
+// Fala (ou pedaço de fala longa, more=true) fechou. Só depois do whisper
+// confirmar é que respostas antigas caem; ruído só retoma o áudio pausado.
+// Os envios vão em fila (VCALL.chain) para o seq seguir a ordem da fala.
+function vcOnSpeechEnd(frames, speechMs, more){
+  var tEnd = performance.now();
+  var barge = VCALL.barge;
+  var tail = VCALL.segmenting;
+  VCALL.barge = false;
+  VCALL.segmenting = more;
+  if (!more && !tail && speechMs < VC_MIN_SPEECH_MS) {
+    console.info('[voice] ruído curto ignorado', Math.round(speechMs), 'ms');
+    vcResumePlayback(); vcRefreshState();
+    return;
+  }
+  if (!more) vcBeep();
+  var wav = vcWav(frames, VC.rate), clientId = crypto.randomUUID();
+  VCALL.posting++; vcRefreshState();
+  VCALL.chain = VCALL.chain.then(function(){
+    return vcPostAudio(wav, clientId, barge, 0);
+  }).then(function(r){
+    VCALL.posting--;
+    if (r.skipped) {
+      console.info('[voice] STT descartou "' + r.heard + '" (logprob ' + r.logprob + ')');
+      if (!more) vcResumePlayback();
+      vcRefreshState();
+      return;
+    }
+    VCALL.lastSent = Math.max(VCALL.lastSent, r.seq);
+    VCALL.dropBefore = Math.max(VCALL.dropBefore, r.seq);
+    vcDropRepliesBefore(r.seq);
+    var now = performance.now();
+    VCALL.turn = { seq: r.seq, end: tEnd, queued: now, m: { seq: r.seq, sttMs: r.sttMs,
+      speechToQueue: Math.round(now - tEnd) } };
+    window.voiceMetrics.push(VCALL.turn.m);
+    console.info('[voice] fala', r.seq, 'na fila', barge ? '(interrompeu a IA)' : '', more ? '(continua)' : '');
+    vcRefreshState();
+  }, function(err){
+    VCALL.posting--;
+    if (!more) vcResumePlayback();
+    vcFail('falha ao transcrever', err);
+  });
+}
+
+var vcSyncing = false, vcSyncAgain = false;
+function vcSync(){
+  if (!VCALL.on) return;
+  if (vcSyncing) { vcSyncAgain = true; return; }
+  vcSyncing = true;
+  fetch('/voice?afterChunk=' + VCALL.lastChunk).then(vcOk).then(function(s){
+    vfab.dataset.agent = s.agentOnline ? 'on' : 'off';
+    if (!s.active) { vcStop(); vcFail('a ligação caiu no servidor', s); return; }
+    (s.chunks || []).forEach(vcOnChunk);
+    vcWaitUpdate(s);
+    vcRefreshState();
+  }).catch(function(err){ vcFail('falha ao sincronizar', err); }).then(function(){
+    vcSyncing = false;
+    if (vcSyncAgain) { vcSyncAgain = false; vcSync(); }
+  });
+}
+
+function vcOnChunk(c){
+  VCALL.lastChunk = Math.max(VCALL.lastChunk, c.seq);
+  VCALL.lastReplied = Math.max(VCALL.lastReplied, c.replyTo);
+  if (c.replyTo < VCALL.dropBefore) { console.info('[voice] trecho descartado (interrompido)', c.id); return; }
+  var turn = VCALL.turn && VCALL.turn.seq === c.replyTo ? VCALL.turn : null;
+  if (turn && turn.m.queueToReply === undefined) turn.m.queueToReply = Math.round(performance.now() - turn.queued);
+  vcEnqueue(c, function(t){
+    if (!turn || turn.m.speechToAudio !== undefined) return;
+    turn.m.speechToAudio = Math.round(t - turn.end);
+    console.info('[voice] turno', turn.m);
+  });
+}
 
 </script>
   </body>

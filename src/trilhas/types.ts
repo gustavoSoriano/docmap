@@ -83,7 +83,13 @@ export type TrilhaSticky = {
 };
 
 // ── Referências: ponte entre a trilha e os artefatos do docmap ──
-export type RefKind = 'note' | 'skill' | 'macro' | 'podcast' | 'favorite';
+export type RefKind =
+  | 'note'
+  | 'skill'
+  | 'macro'
+  | 'podcast'
+  | 'favorite'
+  | 'source'; // tema do módulo Fontes (radar): targetId = topicId
 
 // guardrail = regra inegociável (sempre no topo do pacote de contexto);
 // context = material de apoio.

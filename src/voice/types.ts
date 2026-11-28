@@ -1,0 +1,60 @@
+// Tipos da ligação de voz. A sessão vive só na memória (como o Estudo):
+// uma ligação por vez, sem KV, sem backup.
+
+/** Fala do usuário já transcrita. `seq` é a ordem global da ligação. */
+export type Utterance = {
+  readonly seq: number;
+  readonly clientId: string;
+  readonly text: string;
+  readonly at: number;
+  /** O usuário falou por cima da resposta anterior (barge-in). */
+  readonly interrupted: boolean;
+  /** O que a IA falou desde a fala anterior e o usuário NÃO ouviu inteiro. */
+  readonly agentAudio: AgentAudio | null;
+};
+
+/**
+ * Recibo do que foi ouvido. `heard`: trechos tocados inteiros ou o começo de
+ * um trecho cortado (termina em "…"). `notHeard`: trechos que o usuário não
+ * ouviu completos (cortados, descartados, com falha de TTS ou nunca tocados).
+ */
+export type AgentAudio = {
+  readonly heard: readonly string[];
+  readonly notHeard: readonly string[];
+};
+
+/** Trecho de resposta da IA. `replyTo` = seq da fala respondida. */
+export type Chunk = {
+  readonly seq: number;
+  readonly id: string;
+  readonly text: string;
+  readonly replyTo: number;
+  readonly at: number;
+};
+
+export type VoiceSession = {
+  readonly id: string;
+  readonly startedAt: number;
+  readonly ended: boolean;
+  readonly nextSeq: number;
+  readonly utterances: readonly Utterance[];
+  readonly chunks: readonly Chunk[];
+  /** Última fala confirmada pela IA (ack implícito do `listen?after=`). */
+  readonly agentCursor: number;
+  /** Maior seq já entregue num `listen`; o ack nunca passa dele. */
+  readonly deliveredSeq: number;
+  readonly agentSeenAt: number | null;
+  /** A próxima fala nasce marcada como interrupção. */
+  readonly interruptPending: boolean;
+  /**
+   * A IA avisou que a tarefa vai demorar (POST /voice/working). Some quando
+   * ela responde de fato (speak) ou quando o usuário fala de novo.
+   */
+  readonly working: { readonly replyTo: number; readonly since: number } | null;
+};
+
+export type QueueError = 'ended' | 'stale' | 'empty_text';
+
+export type QueueResult =
+  | { readonly ok: true; readonly session: VoiceSession; readonly seq: number }
+  | { readonly ok: false; readonly code: QueueError };
