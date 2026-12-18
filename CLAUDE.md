@@ -25,7 +25,6 @@ src/
   fs/                  ← walker e extração de links (funções puras)
   graph/               ← construção do grafo (função pura)
   podcasts/            ← tipos, store KV, pipeline de geração (edge-tts + ffmpeg), TTS
-  study/               ← sessões de estudo em memória (IA publica, humano estuda)
   voice/               ← ligação de voz em memória (FAB no Blueprint ↔ qualquer IA)
   sources/             ← fontes por tema: IA registra fatos com link, sessões leem o contexto
   server/              ← servidor :3333 (handlers da UI)
@@ -196,7 +195,7 @@ registradora** (headless) é somente leitura nas fontes e só grava fatos com
 (`?role=` filtra guardrails; `recorder` vem sem pareceres) e é quem avisa o
 humano de contradições. **Parecer** (`store-reviews.ts`) aponta 1+ registros
 do tema, é só-acrescentar (supersede) e só o humano grava:
-`sourcesHandler(kv, side)` devolve 403 na escrita pela AI API, como o estudo. Prompts em
+`sourcesHandler(kv, side)` devolve 403 na escrita pela AI API. Prompts em
 `GET /sources/topics/:id/prompt?role=recorder|consumer` (`prompt-*.ts`, puros).
 Histórico só-acrescentar: supersede grava um registro novo e marca o antigo
 `obsolete` no mesmo commit atômico (`store-entries.ts`); nada se edita nem se
@@ -217,23 +216,6 @@ consumo) é derivada, nunca gravada; registro antigo sem o campo vale `info`. Gu
 travada (código, `LOCKED_GUARDRAILS`). Tempo real: `notifySources` avisa
 `/sources/stream` e `/sources/topics/:id/stream` (SSE sem payload); a UI
 (`ui/scripts/sources-*.js`, `sources*.css`) refaz o GET.
-
-**Estudo (sessões temporárias):** `src/study/` guia o método SQ3R sobre um
-conteúdo que a IA publica (`POST /study`, só na AI API). **Não usa o KV**: as
-sessões vivem num `Map` em `sessions.ts` (única exceção de estado de runtime,
-como os watchers das trilhas), somem após 12 h paradas e ficam fora do backup.
-A regra é de mão única: a IA escreve **conteúdo** (seções, reforços) e lê o
-**progresso**; o humano escreve o progresso (`PUT /study/:id/progress/:sec`,
-só na UI). O mesmo `studyHandler(side)` atende `:3333` (`'ui'`) e `:3334`
-(`'api'`) e devolve 403 para a escrita do lado errado. Tempo real: `rev`
-sobe a cada mudança; `GET /study/:id/wait?since=` (long-poll, para agentes) e
-`/study/:id/stream` (SSE sem payload, para a UI) avisam; quem recebe refaz o
-GET. Validação em `validate*.ts` (puras, 422 com `problems`); nota/sinais e o
-`summary.needs` que a IA lê vêm de `progress.ts` (puro). UI em
-`ui/scripts/study-*.js` (read, api, sidebar, stage, actions, pomodoro) e
-`study.css` + `study-stage.css`; o pomodoro (25/5/15) é só da tela. Teste
-isolado: `DOCMAP_UI_PORT`/`DOCMAP_API_PORT` e `HOME` isolado; os servidores
-sobem por `src/worker.ts` dentro de um `Worker` (ele usa `self.postMessage`).
 
 **Voz (ligação com IA):** `src/voice/` é ledger + transporte, não motor de
 IA (filosofia dos monitores): uma ligação por vez, em memória (`session.ts`,

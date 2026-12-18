@@ -1,15 +1,15 @@
 ---
 name: docmap
-version: 13.7.0
+version: 13.9.0
 description: >
   Bootstrap da Headless API local do docmap desktop. Use para descobrir as
   instruções atualizadas via GET /headless/capabilities e /headless/manual,
   incluindo notas, desenhos, skills de usuário, macros, tasks, trilhas,
-  monitores autônomos, fontes vigiadas por tema (registros e pareceres), estudo
-  guiado, podcasts, mocks,
+  monitores autônomos, fontes vigiadas por tema (registros e pareceres),
+  podcasts, mocks,
   favoritos, canvas e debug.
   Use quando o usuário mencionar notas, desenhos, diagramas, skills, macros, tasks,
-  trilhas, fluxos, kanban, agentes, chats, monitores, fontes, estudo, favoritos, podcasts, slides, mocks,
+  trilhas, fluxos, kanban, agentes, chats, monitores, fontes, favoritos, podcasts, slides, mocks,
   canvas, canva, ou compartilhar um ID/link do docmap. O app precisa estar rodando.
 metadata:
   category: productivity

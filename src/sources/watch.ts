@@ -1,5 +1,5 @@
 // Tempo real: quem assina é avisado de que "algo mudou" e refaz o GET.
-// Estado local de runtime (como os watchers das trilhas/estudo): nunca vai
+// Estado local de runtime (como os watchers das trilhas): nunca vai
 // ao KV. Chave = topicId, ou SOURCES_GLOBAL para qualquer tema.
 
 export const SOURCES_GLOBAL = '*';

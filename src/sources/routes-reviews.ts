@@ -1,6 +1,6 @@
 // /sources/topics/:id/reviews[/:reviewId] — pareceres (review humana).
 // Escrita SÓ pelo lado humano (UI :3333): a AI API (:3334) recebe 403,
-// como no studyHandler(side). Leitura liberada nos dois lados.
+// Leitura liberada nos dois lados.
 
 import { json } from '../server/response.ts';
 import {

@@ -58,13 +58,6 @@ const handleDeepLink = () => {
     history.replaceState(null, '', '/');
     return;
   }
-  const study = hash.match(/^#study\/([a-f0-9-]{36})$/);
-  if (study) {
-    setMode('study');
-    openStudy(study[1]);
-    history.replaceState(null, '', '/');
-    return;
-  }
   // Sem deep link → abre no blueprint por padrão.
   setMode('canvas');
 };

@@ -9,7 +9,7 @@ Deno.test('sources/manual: feature registrada e trecho filtrável', () => {
   assert(caps.filters.feature.includes('sources'), 'sources nas capabilities');
   const manual = renderHeadlessManual({ features: ['sources'] });
   assert(manual.includes('## Fontes'), 'seção de fontes');
-  assert(!manual.includes('## Estudo'), 'filtro não vaza outras seções');
+  assert(!manual.includes('## Podcasts'), 'filtro não vaza outras seções');
   assert(manual.includes('?role=consumer'), 'documenta os dois prompts');
   assert(manual.includes('/sources/topics/:id/seen'), 'documenta seen');
 });

@@ -14,7 +14,6 @@ import { trilhasHandler } from '../trilhas/handler.ts';
 import { agentChatsHandler } from '../agentchats/handler.ts';
 import { createDebugHandler } from '../debug/handler.ts';
 import { monitorsHandler } from '../monitors/handler.ts';
-import { studyHandler } from '../study/handler.ts';
 import { sourcesHandler } from '../sources/handler.ts';
 import { voiceHandler } from '../voice/handler.ts';
 import { headlessHandler } from '../headless/handler.ts';
@@ -39,7 +38,6 @@ export const createRouter = (deps: HandlerDeps) => {
   const canvas = createCanvasHandler(deps);
   const trilhas = trilhasHandler(deps.kv);
   const monitors = monitorsHandler(deps.kv, 'ui');
-  const study = studyHandler('ui');
   const sources = sourcesHandler(deps.kv, 'ui');
   const voice = voiceHandler('ui');
   const agentChats = agentChatsHandler(deps.kv);
@@ -77,7 +75,6 @@ export const createRouter = (deps: HandlerDeps) => {
     if (pathname.startsWith('/trilhas')) return trilhas(req, url);
     if (pathname.startsWith('/agentchats')) return agentChats(req, url);
     if (pathname.startsWith('/monitors')) return monitors(req, url);
-    if (pathname.startsWith('/study')) return study(req, url);
     if (pathname === '/sources' || pathname.startsWith('/sources/')) {
       return sources(req, url);
     }

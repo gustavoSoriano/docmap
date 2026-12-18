@@ -23,7 +23,7 @@ import { topicsView, topicView } from './view.ts';
 import { notifySources } from './watch.ts';
 
 // side: 'ui' = :3333 (humano), 'api' = :3334 (IAs). Só muda a escrita de
-// parecer (exclusiva do humano), como no studyHandler(side).
+// parecer (exclusiva do humano).
 export type SourcesSide = 'ui' | 'api';
 
 export type Ctx = {

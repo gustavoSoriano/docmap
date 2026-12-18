@@ -1,4 +1,4 @@
-// Estado de runtime da ligação (uma por vez), como as sessões do Estudo:
+// Estado de runtime da ligação (uma por vez):
 // memória do processo, sem KV. Toda mudança passa por `commit`, que avisa
 // os assinantes (SSE da tela e long-polls da IA).
 

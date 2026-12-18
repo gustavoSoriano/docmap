@@ -1,4 +1,4 @@
-// Tipos da ligação de voz. A sessão vive só na memória (como o Estudo):
+// Tipos da ligação de voz. A sessão vive só na memória:
 // uma ligação por vez, sem KV, sem backup.
 
 /** Fala do usuário já transcrita. `seq` é a ordem global da ligação. */
