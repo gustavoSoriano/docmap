@@ -223,31 +223,44 @@ fora do KV e do backup). Fluxo: FAB persistente em todas as telas
 (`ui/scripts/voice-*.js` + `ui/styles/voice.css`, na moldura do app, oculto
 em embed; arrastável, posição lembrada por tela via evento `docmap:mode` de
 `app.js`; no clique confere `GET /voice/health` e mostra o que instalar)
-captura o mic com `echoCancellation`; VAD por energia fecha
-a fala após 550 ms de silêncio e corta fala longa em pedaços de até 9,5 s
-(enviados em fila, em ordem); `POST /voice/audio` (WAV 16 kHz) →
-`whisper-server` residente durante a ligação (`stt.ts`, `-fa -ac 512`: janela
-de ~10 s, ~350 ms por fala; pedaço maior faz o whisper repetir frases).
-Fala ≤ 2,5 s pede `verbose_json` e passa pelo filtro de confiança
-(`model.ts`: ruído e o próprio bipe viram "E aí" com logprob ≈ -0,4); fala
-longa usa `json` (~270 ms mais rápido). A IA externa faz long-poll em
-`GET /voice/listen?after=&wait=` (ack implícito, nunca passa do já entregue)
-e responde em `POST /voice/speak` (409 `stale` se o usuário já falou de novo);
-o speak é dividido em frases (`speech-text.ts`), sintetizadas em paralelo por
-um edge-tts residente (`tts-worker.ts`, Python do próprio edge-tts, 1 nova
+captura o mic com `echoCancellation` **só processando quadros durante a
+gravação explícita**: o FAB abre a ligação no primeiro clique (sem gravar;
+passa a `ready`), e cada clique seguinte alterna gravar/parar. Fora da
+gravação nada do ambiente vira fala, pausa a IA ou capta eco. Durante a
+gravação, o VAD por energia (`ui/scripts/voice-capture.js`) é só auxiliar:
+corta silêncio inicial, fecha pedaços em pausas de ~350 ms e em até 4 s
+(para a IA ouvir enquanto o usuário ainda fala, `turnId` comum); no clique
+de parar o trecho atual é fechado na hora (sem esperar 550 ms de silêncio).
+`POST /voice/record/start?turnId=` bloqueia respostas antigas na hora
+(`recording`/`replyBlocked` na sessão): `speak`/`working` viram 409 `stale`
+até o `POST /voice/record/stop?turnId=`, que emite um `turnEnd` em `seq`
+próprio (quando houve fala; silêncio só destrava e mantém a resposta velha
+bloqueada). `POST /voice/audio` (WAV 16 kHz, `turnId`) →
+`whisper-server` residente durante a ligação (`stt.ts`, `-fa -ac 512`:
+janela de ~10 s, ~350 ms por fala; pedaço maior faz o whisper repetir
+frases). Fala ≤ 2,5 s pede `verbose_json` e passa pelo filtro de confiança
+(`model.ts`: ruído e clique viram "E aí" com logprob ≈ -0,4); fala longa usa
+`json` (~270 ms mais rápido). A IA externa faz long-poll em
+`GET /voice/listen?after=&wait=` (ack implícito, nunca passa do já entregue;
+devolve `utterances` e `turnEnds`; `after` cobre os dois `seq`) e só deve
+responder depois do `turnEnd` (`replyTo` = maior seq de fala do turno),
+podendo adiantar leitura/ferramentas com os pedaços provisórios. O speak é
+dividido em frases (`speech-text.ts`), sintetizadas em paralelo por um
+edge-tts residente (`tts-worker.ts`, Python do próprio edge-tts, 1 nova
 tentativa em falha de rede; sem Python cai para a CLI) e tocadas via
 `GET /voice/tts/:id`. **Recibo de reprodução** (`playback.ts`): a tela manda,
 junto com o áudio da fala (header `X-Voice-Playback`), o que tocou inteiro e
 onde cortou; cada fala nasce com `agentAudio {heard, notHeard}` quando algo
 que a IA disse não foi ouvido. Regra conservadora: só conta como ouvido o que
-a tela confirmou. Barge-in pausa o áudio e só descarta quando o whisper
-confirma fala real (ruído retoma). Lados: `voiceHandler(side)` — tela
-abre/encerra/fala (403 na AI API); IA ouve/responde (403 na UI). Prompt
-agnóstico em `GET /voice/prompt` (speak + listen num comando só por turno).
-Sem texto na tela: estado só pelo FAB; métricas no console (`voiceStats()`).
-Ligação encerrada ainda entrega no `listen` as falas que a IA não leu.
-Durante a ligação, clique no FAB pausa/retoma o microfone (a IA segue na
-linha); encerrar é o botão pequeno sempre visível ao lado. **Tarefa longa**:
+a tela confirmou. Interrupção é explícita: começar a gravar durante a fala
+da IA corta o áudio na hora (`vcCutPlayback`), descarta a fila antiga e não
+depende de whisper; sem gravação não há pausa/retomada por ruído. Lados:
+`voiceHandler(side)` — tela abre/encerra/fala (403 na AI API); IA
+ouve/responde (403 na UI). Prompt agnóstico em `GET /voice/prompt`.
+Sem texto na tela: estado só pelo FAB (`ready`/`user`/...); métricas no
+console (`voiceStats()`). Ligação encerrada ainda entrega no `listen` as
+falas que a IA não leu. Encerrar continua no botão pequeno sempre visível ao
+lado. **Tarefa longa**:
 a IA chama `POST /voice/working {replyTo, text?}` (só AI API) antes de
 trabalhar; `text` é o aviso escrito por ela, no idioma da conversa — o
 DocMap nunca gera frase (agnóstico de idioma). A sessão guarda `working`

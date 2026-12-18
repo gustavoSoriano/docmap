@@ -9,8 +9,27 @@ export type Utterance = {
   readonly at: number;
   /** O usuário falou por cima da resposta anterior (barge-in). */
   readonly interrupted: boolean;
+  /** Gravação (turno) a que o pedaço pertence. Vários pedaços = fala longa. */
+  readonly turnId: string;
   /** O que a IA falou desde a fala anterior e o usuário NÃO ouviu inteiro. */
   readonly agentAudio: AgentAudio | null;
+};
+
+/**
+ * Fim de uma gravação do usuário: o usuário clicou para parar. A IA só deve
+ * responder depois deste evento (pode ir lendo/preparando com os pedaços antes).
+ */
+export type TurnEnd = {
+  readonly seq: number;
+  readonly turnId: string;
+  /** Maior seq de fala do turno; é o `replyTo` a usar no speak/working. */
+  readonly replyTo: number;
+  readonly at: number;
+};
+
+export type Recording = {
+  readonly turnId: string;
+  readonly startedAt: number;
 };
 
 /**
@@ -38,7 +57,12 @@ export type VoiceSession = {
   readonly ended: boolean;
   readonly nextSeq: number;
   readonly utterances: readonly Utterance[];
+  readonly turnEnds: readonly TurnEnd[];
   readonly chunks: readonly Chunk[];
+  /** Gravação em andamento (começa no clique e termina no próximo clique). */
+  readonly recording: Recording | null;
+  /** Bloqueia respostas antigas enquanto o usuário grava ou interrompeu. */
+  readonly replyBlocked: boolean;
   /** Última fala confirmada pela IA (ack implícito do `listen?after=`). */
   readonly agentCursor: number;
   /** Maior seq já entregue num `listen`; o ack nunca passa dele. */

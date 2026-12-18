@@ -3,7 +3,8 @@
    Arraste o próprio botão para qualquer lugar; a posição é lembrada por
    tela. Sem texto: o estado aparece pela forma do botão (data-state) e
    pelo ponto do agente (data-agent).
-     off · connecting · listening · user · thinking · agent · error
+     off · connecting · ready · user (gravando) · thinking · agent · working · error
+     Na ligação, clique alterna gravar/parar; fora dela, abre a ligação.
    ════════════════════════════════════════════════════════════════ */
 
 #vfab-wrap {
@@ -91,6 +92,8 @@ body.vfab-dragging { user-select: none; }
   border-color: var(--accent-line);
   animation: vfab-breathe 2.4s var(--ease) infinite;
 }
+#vfab[data-state="ready"] { border-color: var(--border-hi); color: var(--text-2); }
+#vfab[data-state="ready"] .vfab-dot { opacity: 1; }
 #vfab[data-state="user"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 #vfab[data-state="user"] .vfab-ring {
   border-color: var(--accent);

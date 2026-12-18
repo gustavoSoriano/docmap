@@ -1,8 +1,9 @@
 // Ligação de voz: o FAB em si. Arraste o próprio botão para qualquer lugar
-// (clique sem mover liga/desliga; mover mais de 4 px vira arrasto). A posição
-// é lembrada POR TELA, em proporção da janela, e fica sempre dentro dela.
-// Antes de ligar, confere se whisper/modelo/edge-tts existem e, se faltar
-// algo, mostra como instalar em vez de abrir a ligação.
+// (clique sem mover abre a ligação e, já na ligação, grava/para a gravação;
+// mover mais de 4 px vira arrasto). A posição é lembrada POR TELA, em
+// proporção da janela, e fica sempre dentro dela. Antes de ligar, confere se
+// whisper/modelo/edge-tts existem e, se faltar algo, mostra como instalar em
+// vez de abrir a ligação.
 
 var vfab = document.getElementById('vfab');
 var vfabWrap = document.getElementById('vfab-wrap');

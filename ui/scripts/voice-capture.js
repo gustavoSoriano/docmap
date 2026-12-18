@@ -1,22 +1,23 @@
-// Ligação de voz: microfone + VAD por energia + WAV 16 kHz. Sem dependências:
-// RMS por quadro, piso de ruído adaptativo, pré-roll para não cortar o início
-// da fala. O cancelamento de eco é o do próprio WebKit (echoCancellation).
+// Ligação de voz: captura só durante a gravação explícita (clique no FAB).
+// O microfone fica aquecido na ligação, mas quadros fora da gravação são
+// ignorados. Durante a gravação, o VAD por energia é só auxiliar: confirma
+// o início da fala para cortar silêncio inicial, fecha pedaços em pausas
+// naturais e limita o tamanho para a IA ouvir enquanto o usuário ainda fala.
+// No clique de parar o trecho atual é fechado na hora, sem esperar silêncio.
 
 var VC_FRAME = 2048;          // amostras por quadro (~43 ms a 48 kHz)
 var VC_MIN_LOUD = 0.012;      // RMS mínimo para contar como voz
-var VC_START_MS = 120;        // voz contínua para abrir a fala
-var VC_BARGE_MS = 220;        // idem enquanto a IA fala (evita eco)
-var VC_END_MS = 550;          // silêncio que fecha a fala
-var VC_PREROLL_MS = 300;
-// O whisper roda com janela de ~10 s (-ac 512): fala longa vai em pedaços.
-// Depois de 6,5 s corta na primeira pausa curta; em 9,5 s corta de qualquer jeito.
-var VC_SOFT_SEG_MS = 6500;
-var VC_SOFT_PAUSE_MS = 200;
-var VC_SEG_MAX_MS = 9500;
-var VC_MIN_SPEECH_MS = 600;   // menos que isso é tosse/clique/eco
-var VC = { ctx: null, stream: null, src: null, node: null, rate: 48000,
-  speaking: false, voiced: 0, silent: 0, noise: 0.004, pre: [], buf: [],
-  gate: 1, deafUntil: 0, paused: false, onStart: null, onEnd: null };
+var VC_START_MS = 120;        // voz contínua para confirmar que começou fala
+var VC_END_MS = 350;          // pausa que fecha um pedaço durante a gravação
+var VC_PREROLL_MS = 300;      // pré-roll para não cortar o início da fala
+var VC_SEG_MS = 4000;         // pedaço máximo durante a gravação
+var VC_TAIL_MS = 160;         // cauda depois da última voz (não cortar consoante)
+var VC_MIN_SPEECH_MS = 180;   // menos que isso é clique/sopro
+var VC = {
+  ctx: null, stream: null, src: null, node: null, rate: 48000,
+  recording: false, hasSpeech: false, voiced: 0, silent: 0, speechMs: 0,
+  noise: 0.004, pre: [], buf: [], lastLoud: -1, onSegment: null,
+};
 
 function vcEnsureCtx(){
   if (!VC.ctx) VC.ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -40,44 +41,81 @@ function vcOpenMic(){
   });
 }
 
+function vcResetSpeech(){
+  VC.hasSpeech = false; VC.voiced = 0; VC.silent = 0; VC.speechMs = 0;
+  VC.buf = []; VC.lastLoud = -1;
+}
+
+function vcCaptureStart(){
+  vcResetSpeech(); VC.pre = []; VC.recording = true;
+}
+
+function vcCaptureDiscard(){
+  VC.recording = false; VC.pre = []; vcResetSpeech();
+}
+
+function vcEmitSegment(frames){
+  if (!VC.hasSpeech || VC.lastLoud < 0 || VC.speechMs < VC_MIN_SPEECH_MS) {
+    vcResetSpeech();
+    return;
+  }
+  var frameMs = VC_FRAME / VC.rate * 1000;
+  var end = Math.min(VC.buf.length, VC.lastLoud + 1 + Math.ceil(VC_TAIL_MS / frameMs));
+  var wavFrames = frames === 'all' ? VC.buf.slice(0) : VC.buf.slice(0, end);
+  var speechMs = VC.speechMs;
+  vcResetSpeech();
+  if (VC.onSegment) VC.onSegment(wavFrames, speechMs);
+}
+
+function vcCaptureStop(){
+  if (!VC.recording) return;
+  VC.recording = false;
+  // Clique de parar: fecha o trecho agora (sem os 550 ms de pausa do VAD).
+  vcEmitSegment('all');
+  VC.pre = [];
+}
+
 function vcCloseMic(){
+  vcCaptureDiscard();
   if (VC.node) { VC.node.onaudioprocess = null; VC.node.disconnect(); }
   if (VC.src) VC.src.disconnect();
   if (VC.stream) VC.stream.getTracks().forEach(function(t){ t.stop(); });
   VC.node = VC.src = VC.stream = null;
-  VC.speaking = false; VC.buf = []; VC.pre = []; VC.voiced = 0;
 }
 
 function vcFrame(input){
-  if (VC.paused) return; // microfone pausado pelo usuário
-  if (!VC.speaking && performance.now() < VC.deafUntil) return;
+  if (!VC.recording) return; // fora da gravação nada do ambiente entra na ligação
   var f = new Float32Array(input);
   var sum = 0;
   for (var i = 0; i < f.length; i++) sum += f[i] * f[i];
   var rms = Math.sqrt(sum / f.length);
   var frameMs = VC_FRAME / VC.rate * 1000;
-  var loud = rms > Math.max(VC.noise * 3, VC_MIN_LOUD) * VC.gate;
-  if (!VC.speaking) {
+  var loud = rms > Math.max(VC.noise * 3, VC_MIN_LOUD);
+  if (!VC.hasSpeech) {
     if (!loud) VC.noise = VC.noise * 0.95 + rms * 0.05;
     VC.pre.push(f);
     if (VC.pre.length * frameMs > VC_PREROLL_MS) VC.pre.shift();
     VC.voiced = loud ? VC.voiced + 1 : 0;
-    if (VC.voiced * frameMs >= (VC.gate > 1 ? VC_BARGE_MS : VC_START_MS)) {
-      VC.speaking = true; VC.buf = VC.pre; VC.pre = []; VC.silent = 0;
-      if (VC.onStart) VC.onStart();
+    if (VC.voiced * frameMs >= VC_START_MS) {
+      VC.hasSpeech = true; VC.buf = VC.pre; VC.pre = [];
+      VC.silent = 0; VC.speechMs = VC.voiced * frameMs;
+      VC.lastLoud = VC.buf.length - 1;
     }
     return;
   }
   VC.buf.push(f);
-  VC.silent = loud ? 0 : VC.silent + frameMs;
+  if (loud) {
+    VC.lastLoud = VC.buf.length - 1;
+    VC.silent = 0;
+    VC.speechMs += frameMs;
+  } else {
+    VC.silent += frameMs;
+  }
   var dur = VC.buf.length * frameMs;
-  var frames = VC.buf;
   if (VC.silent >= VC_END_MS) {
-    VC.speaking = false; VC.buf = []; VC.voiced = 0;
-    if (VC.onEnd) VC.onEnd(frames, dur - VC.silent, false);
-  } else if (dur >= VC_SEG_MAX_MS || (dur >= VC_SOFT_SEG_MS && VC.silent >= VC_SOFT_PAUSE_MS)) {
-    VC.buf = []; // continua falando: este é só um pedaço
-    if (VC.onEnd) VC.onEnd(frames, dur - VC.silent, true);
+    vcEmitSegment('trim'); // pausa natural: entrega este pedaço e continua gravando
+  } else if (dur >= VC_SEG_MS) {
+    vcEmitSegment('trim'); // fala longa: manda em pedaços para a IA ouvir antes
   }
 }
 

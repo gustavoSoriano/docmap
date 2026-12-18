@@ -35335,7 +35335,8 @@ svg#kg-svg.kg-has-sel .kg-node:not(.kg-dim) .kg-label {
    Arraste o próprio botão para qualquer lugar; a posição é lembrada por
    tela. Sem texto: o estado aparece pela forma do botão (data-state) e
    pelo ponto do agente (data-agent).
-     off · connecting · listening · user · thinking · agent · error
+     off · connecting · ready · user (gravando) · thinking · agent · working · error
+     Na ligação, clique alterna gravar/parar; fora dela, abre a ligação.
    ════════════════════════════════════════════════════════════════ */
 
 #vfab-wrap {
@@ -35423,6 +35424,8 @@ body.vfab-dragging { user-select: none; }
   border-color: var(--accent-line);
   animation: vfab-breathe 2.4s var(--ease) infinite;
 }
+#vfab[data-state="ready"] { border-color: var(--border-hi); color: var(--text-2); }
+#vfab[data-state="ready"] .vfab-dot { opacity: 1; }
 #vfab[data-state="user"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 #vfab[data-state="user"] .vfab-ring {
   border-color: var(--accent);
@@ -38163,7 +38166,7 @@ body.vfab-dragging { user-select: none; }
     <!-- Ligação de voz: FAB persistente em todas as telas (ui/scripts/voice-*.js) -->
     <div id="vfab-wrap">
       <button id="vfab" type="button" data-state="off" data-agent="off"
-        title="Ligação de voz com a IA. Durante a ligação, clique para pausar o microfone. Arraste para mover." aria-label="Ligação de voz com a IA">
+        title="Ligação de voz com a IA. Fora da ligação, clique para abrir; na ligação, clique para gravar e clique de novo para parar e enviar. Arraste para mover." aria-label="Ligação de voz com a IA">
         <span class="vfab-ring"></span>
         <span class="vfab-mic" data-icon="mic"></span>
         <span class="vfab-bars"><i></i><i></i><i></i></span>
@@ -49596,25 +49599,26 @@ window.voiceStats = function(){
 
 </script>
     <script>
-// Ligação de voz: microfone + VAD por energia + WAV 16 kHz. Sem dependências:
-// RMS por quadro, piso de ruído adaptativo, pré-roll para não cortar o início
-// da fala. O cancelamento de eco é o do próprio WebKit (echoCancellation).
+// Ligação de voz: captura só durante a gravação explícita (clique no FAB).
+// O microfone fica aquecido na ligação, mas quadros fora da gravação são
+// ignorados. Durante a gravação, o VAD por energia é só auxiliar: confirma
+// o início da fala para cortar silêncio inicial, fecha pedaços em pausas
+// naturais e limita o tamanho para a IA ouvir enquanto o usuário ainda fala.
+// No clique de parar o trecho atual é fechado na hora, sem esperar silêncio.
 
 var VC_FRAME = 2048;          // amostras por quadro (~43 ms a 48 kHz)
 var VC_MIN_LOUD = 0.012;      // RMS mínimo para contar como voz
-var VC_START_MS = 120;        // voz contínua para abrir a fala
-var VC_BARGE_MS = 220;        // idem enquanto a IA fala (evita eco)
-var VC_END_MS = 550;          // silêncio que fecha a fala
-var VC_PREROLL_MS = 300;
-// O whisper roda com janela de ~10 s (-ac 512): fala longa vai em pedaços.
-// Depois de 6,5 s corta na primeira pausa curta; em 9,5 s corta de qualquer jeito.
-var VC_SOFT_SEG_MS = 6500;
-var VC_SOFT_PAUSE_MS = 200;
-var VC_SEG_MAX_MS = 9500;
-var VC_MIN_SPEECH_MS = 600;   // menos que isso é tosse/clique/eco
-var VC = { ctx: null, stream: null, src: null, node: null, rate: 48000,
-  speaking: false, voiced: 0, silent: 0, noise: 0.004, pre: [], buf: [],
-  gate: 1, deafUntil: 0, paused: false, onStart: null, onEnd: null };
+var VC_START_MS = 120;        // voz contínua para confirmar que começou fala
+var VC_END_MS = 350;          // pausa que fecha um pedaço durante a gravação
+var VC_PREROLL_MS = 300;      // pré-roll para não cortar o início da fala
+var VC_SEG_MS = 4000;         // pedaço máximo durante a gravação
+var VC_TAIL_MS = 160;         // cauda depois da última voz (não cortar consoante)
+var VC_MIN_SPEECH_MS = 180;   // menos que isso é clique/sopro
+var VC = {
+  ctx: null, stream: null, src: null, node: null, rate: 48000,
+  recording: false, hasSpeech: false, voiced: 0, silent: 0, speechMs: 0,
+  noise: 0.004, pre: [], buf: [], lastLoud: -1, onSegment: null,
+};
 
 function vcEnsureCtx(){
   if (!VC.ctx) VC.ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -49638,44 +49642,81 @@ function vcOpenMic(){
   });
 }
 
+function vcResetSpeech(){
+  VC.hasSpeech = false; VC.voiced = 0; VC.silent = 0; VC.speechMs = 0;
+  VC.buf = []; VC.lastLoud = -1;
+}
+
+function vcCaptureStart(){
+  vcResetSpeech(); VC.pre = []; VC.recording = true;
+}
+
+function vcCaptureDiscard(){
+  VC.recording = false; VC.pre = []; vcResetSpeech();
+}
+
+function vcEmitSegment(frames){
+  if (!VC.hasSpeech || VC.lastLoud < 0 || VC.speechMs < VC_MIN_SPEECH_MS) {
+    vcResetSpeech();
+    return;
+  }
+  var frameMs = VC_FRAME / VC.rate * 1000;
+  var end = Math.min(VC.buf.length, VC.lastLoud + 1 + Math.ceil(VC_TAIL_MS / frameMs));
+  var wavFrames = frames === 'all' ? VC.buf.slice(0) : VC.buf.slice(0, end);
+  var speechMs = VC.speechMs;
+  vcResetSpeech();
+  if (VC.onSegment) VC.onSegment(wavFrames, speechMs);
+}
+
+function vcCaptureStop(){
+  if (!VC.recording) return;
+  VC.recording = false;
+  // Clique de parar: fecha o trecho agora (sem os 550 ms de pausa do VAD).
+  vcEmitSegment('all');
+  VC.pre = [];
+}
+
 function vcCloseMic(){
+  vcCaptureDiscard();
   if (VC.node) { VC.node.onaudioprocess = null; VC.node.disconnect(); }
   if (VC.src) VC.src.disconnect();
   if (VC.stream) VC.stream.getTracks().forEach(function(t){ t.stop(); });
   VC.node = VC.src = VC.stream = null;
-  VC.speaking = false; VC.buf = []; VC.pre = []; VC.voiced = 0;
 }
 
 function vcFrame(input){
-  if (VC.paused) return; // microfone pausado pelo usuário
-  if (!VC.speaking && performance.now() < VC.deafUntil) return;
+  if (!VC.recording) return; // fora da gravação nada do ambiente entra na ligação
   var f = new Float32Array(input);
   var sum = 0;
   for (var i = 0; i < f.length; i++) sum += f[i] * f[i];
   var rms = Math.sqrt(sum / f.length);
   var frameMs = VC_FRAME / VC.rate * 1000;
-  var loud = rms > Math.max(VC.noise * 3, VC_MIN_LOUD) * VC.gate;
-  if (!VC.speaking) {
+  var loud = rms > Math.max(VC.noise * 3, VC_MIN_LOUD);
+  if (!VC.hasSpeech) {
     if (!loud) VC.noise = VC.noise * 0.95 + rms * 0.05;
     VC.pre.push(f);
     if (VC.pre.length * frameMs > VC_PREROLL_MS) VC.pre.shift();
     VC.voiced = loud ? VC.voiced + 1 : 0;
-    if (VC.voiced * frameMs >= (VC.gate > 1 ? VC_BARGE_MS : VC_START_MS)) {
-      VC.speaking = true; VC.buf = VC.pre; VC.pre = []; VC.silent = 0;
-      if (VC.onStart) VC.onStart();
+    if (VC.voiced * frameMs >= VC_START_MS) {
+      VC.hasSpeech = true; VC.buf = VC.pre; VC.pre = [];
+      VC.silent = 0; VC.speechMs = VC.voiced * frameMs;
+      VC.lastLoud = VC.buf.length - 1;
     }
     return;
   }
   VC.buf.push(f);
-  VC.silent = loud ? 0 : VC.silent + frameMs;
+  if (loud) {
+    VC.lastLoud = VC.buf.length - 1;
+    VC.silent = 0;
+    VC.speechMs += frameMs;
+  } else {
+    VC.silent += frameMs;
+  }
   var dur = VC.buf.length * frameMs;
-  var frames = VC.buf;
   if (VC.silent >= VC_END_MS) {
-    VC.speaking = false; VC.buf = []; VC.voiced = 0;
-    if (VC.onEnd) VC.onEnd(frames, dur - VC.silent, false);
-  } else if (dur >= VC_SEG_MAX_MS || (dur >= VC_SOFT_SEG_MS && VC.silent >= VC_SOFT_PAUSE_MS)) {
-    VC.buf = []; // continua falando: este é só um pedaço
-    if (VC.onEnd) VC.onEnd(frames, dur - VC.silent, true);
+    vcEmitSegment('trim'); // pausa natural: entrega este pedaço e continua gravando
+  } else if (dur >= VC_SEG_MS) {
+    vcEmitSegment('trim'); // fala longa: manda em pedaços para a IA ouvir antes
   }
 }
 
@@ -49705,8 +49746,8 @@ function vcWav(frames, rate){
     <script>
 // Ligação de voz: reprodução da IA pelo mesmo AudioContext do microfone
 // (liberado no clique, sem bloqueio de autoplay). Se o WebView não decodificar
-// o MP3, cai para <audio>. Barge-in PAUSA; só descarta quando o whisper
-// confirma fala real. Guarda o recibo (played/cut) do que o usuário ouviu.
+// o MP3, cai para <audio>. Interrupção agora é explícita (clique no FAB para
+// gravar): corta o áudio na hora e guarda o recibo do que tocou/cortou.
 
 // played/cut = recibo do que o usuário ouviu (vai junto com a próxima fala).
 var VP = { queue: [], playing: null, held: false, played: [], cut: null };
@@ -49751,27 +49792,28 @@ function vcPlay(item){
 
 function vcPlayEnded(){
   var item = VP.playing;
-  VP.playing = null; VC.gate = 1;
+  VP.playing = null;
   VP.played.push(item.id);
   if (VP.played.length > 30) VP.played.shift();
-  if (item.url) URL.revokeObjectURL(item.url);
   vcRefreshState(); vcPump();
 }
 
 function vcPump(){
-  if (VP.playing || VP.held || !VP.queue.length || VC.speaking) return;
+  if (VP.playing || VP.held || !VP.queue.length) return;
+  if (typeof VCALL !== 'undefined' && VCALL.recording) return;
   var item = VP.queue[0];
   item.ready.then(function(){
-    if (VP.queue[0] !== item || VP.playing || VP.held || VC.speaking) return;
+    if (VP.queue[0] !== item || VP.playing || VP.held) return;
+    if (typeof VCALL !== 'undefined' && VCALL.recording) return;
     VP.queue.shift();
     if (item.failed) { vcPump(); return; }
-    VP.playing = item; VC.gate = 2;
+    VP.playing = item;
     vcPlay(item).then(function(){
       if (item.started) return;
       item.started = true;
       if (item.onFirstAudio) item.onFirstAudio(performance.now());
     }, function(err){
-      VP.playing = null; VC.gate = 1;
+      VP.playing = null;
       vcFail('não consegui tocar a voz', err);
       vcPump();
     });
@@ -49779,35 +49821,42 @@ function vcPump(){
   });
 }
 
-/** Barge-in provável: pausa e devolve o trecho à frente da fila. */
-function vcHoldPlayback(){
-  VP.held = true;
-  var item = VP.playing;
-  if (!item) return false;
-  VP.playing = null; VC.gate = 1;
+/** Para o trecho atual e calcula o recibo (ratio tocado). */
+function vcCutItem(item){
   var ratio = 0;
   if (item.node) {
     item.offset = Math.max(0, VC.ctx.currentTime - item.t0);
-    ratio = item.offset / item.buf.duration;
+    ratio = item.buf.duration ? item.offset / item.buf.duration : 0;
     item.node.onended = null;
     try { item.node.stop(); } catch (err) { console.error('[voice] falha ao parar áudio', err); }
     item.node = null;
   } else if (item.el) {
+    item.el.onended = null;
     item.el.pause();
     ratio = item.el.duration ? item.el.currentTime / item.el.duration : 0;
+    if (item.url) URL.revokeObjectURL(item.url);
   }
-  VP.cut = { id: item.id, ratio: Math.round(ratio * 100) / 100 };
-  VP.queue.unshift(item);
-  console.info('[voice] pausado', item.id);
-  return true;
+  VP.cut = { id: item.id, ratio: Math.round(Math.max(0, Math.min(1, ratio)) * 100) / 100 };
 }
 
-/** Era ruído: segue de onde parou. */
-function vcResumePlayback(){
-  if (!VP.held) return;
-  VP.held = false; VP.cut = null;
-  console.info('[voice] retomando (não era fala)');
-  vcPump();
+/** Interrupção explícita do usuário: corta a fala e descarta o resto da fila. */
+function vcCutPlayback(){
+  var item = VP.playing;
+  VP.playing = null; VP.held = false;
+  if (item) {
+    vcCutItem(item);
+    console.info('[voice] áudio interrompido', item.id);
+  }
+  var before = VP.queue.length;
+  VP.queue.forEach(function(it){
+    if (it.url) URL.revokeObjectURL(it.url);
+    if (it.node) {
+      it.node.onended = null;
+      try { it.node.stop(); } catch (err) { console.error('[voice] falha ao parar áudio', err); }
+    }
+  });
+  VP.queue = [];
+  if (!item && before) console.info('[voice] descartados', before, 'trechos antigos');
 }
 
 /** Fala confirmada: respostas a falas anteriores ficaram obsoletas. */
@@ -49826,23 +49875,8 @@ function vcPlaybackHeader(){
 
 /** Fim da ligação: para tudo. */
 function vcStopPlayback(){
-  vcHoldPlayback();
-  VP.queue.forEach(function(it){ if (it.url) URL.revokeObjectURL(it.url); });
-  VP.playing = null; VP.queue = []; VP.held = false; VP.cut = null; VC.gate = 1;
-}
-
-// Retorno imediato (< 100 ms) de que a fala foi ouvida. O mic fica surdo
-// durante o bipe: sem isso o próprio bipe virava "E aí" no whisper.
-function vcBeep(){
-  if (!VC.ctx) return;
-  VC.deafUntil = performance.now() + 300;
-  var t = VC.ctx.currentTime, osc = VC.ctx.createOscillator(), g = VC.ctx.createGain();
-  osc.frequency.value = 660;
-  g.gain.setValueAtTime(0.0001, t);
-  g.gain.exponentialRampToValueAtTime(0.04, t + 0.01);
-  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.08);
-  osc.connect(g); g.connect(VC.ctx.destination);
-  osc.start(t); osc.stop(t + 0.09);
+  vcCutPlayback();
+  VP.played = []; VP.cut = null; VP.held = false;
 }
 
 </script>
@@ -49859,11 +49893,10 @@ var VW_REPEAT_MS = 12000;
 var VW_SILENT_MS = 4000;
 var VW = { timer: null, working: false, lastCue: 0, deliveredAt: 0, deliveredFor: 0, nudged: 0 };
 
-// Dois tons suaves descendo: "um momento". Mic surdo durante o som.
+// Dois tons suaves descendo: "um momento". Só tocam fora da gravação.
 function vcWaitCue(){
   if (!VC.ctx) return;
   VW.lastCue = performance.now();
-  VC.deafUntil = performance.now() + 450;
   var t = VC.ctx.currentTime;
   [[523, 0], [392, 0.16]].forEach(function(n){
     var osc = VC.ctx.createOscillator(), g = VC.ctx.createGain();
@@ -49877,7 +49910,10 @@ function vcWaitCue(){
 }
 
 function vcAwaitingReply(){ return VCALL.lastSent > VCALL.lastReplied; }
-function vcBusyAudio(){ return !!VP.playing || VP.queue.length > 0 || VC.speaking; }
+function vcBusyAudio(){
+  return !!VP.playing || VP.queue.length > 0 ||
+    (typeof VCALL !== 'undefined' && (VCALL.recording || VCALL.posting > 0));
+}
 
 /** Chamado a cada snapshot do servidor. */
 function vcWaitUpdate(snap){
@@ -49922,10 +49958,11 @@ function vcWaitStop(){
 </script>
     <script>
 // Ligação de voz: o FAB em si. Arraste o próprio botão para qualquer lugar
-// (clique sem mover liga/desliga; mover mais de 4 px vira arrasto). A posição
-// é lembrada POR TELA, em proporção da janela, e fica sempre dentro dela.
-// Antes de ligar, confere se whisper/modelo/edge-tts existem e, se faltar
-// algo, mostra como instalar em vez de abrir a ligação.
+// (clique sem mover abre a ligação e, já na ligação, grava/para a gravação;
+// mover mais de 4 px vira arrasto). A posição é lembrada POR TELA, em
+// proporção da janela, e fica sempre dentro dela. Antes de ligar, confere se
+// whisper/modelo/edge-tts existem e, se faltar algo, mostra como instalar em
+// vez de abrir a ligação.
 
 var vfab = document.getElementById('vfab');
 var vfabWrap = document.getElementById('vfab-wrap');
@@ -50052,13 +50089,17 @@ function vcMicMessage(err){
 
 </script>
     <script>
-// Ligação de voz: controle (FAB persistente em todas as telas). Liga/desliga,
-// manda cada fala, sincroniza respostas (SSE sem payload + GET) e decide
-// interrupção. Erro nunca é engolido: console + toast + FAB vermelho.
+// Ligação de voz: controle pelo FAB (uma ligação por vez). Fora da ligação o
+// clique abre e copia o prompt; dentro dela, cada clique alterna gravar/parar.
+// Na gravação explícita, o microfone captura e envia pedaços enquanto o
+// usuário fala; a IA ouve antes do clique de parar e só responde no fim do
+// turno (turnEnd). Interromper a IA é explícito e imediato: corta o áudio sem
+// esperar whisper. Erro nunca é engolido: console + toast + FAB vermelho.
 
-var VCALL = { on: false, es: null, lastChunk: 0, lastSent: 0, lastReplied: 0,
-  dropBefore: 0, posting: 0, turn: null, barge: false, segmenting: false, paused: false,
-  chain: Promise.resolve(), prompt: '' };
+var VCALL = { on: false, recording: false, epoch: 0, es: null, lastChunk: 0,
+  lastSent: 0, lastReplied: 0, dropBefore: 0, posting: 0, turn: null,
+  chain: Promise.resolve(), prompt: '', turnId: null, turnInterrupted: false,
+  turnSentInterrupt: false };
 
 fetch('/voice/prompt').then(function(r){ return r.ok ? r.text() : ''; })
   .then(function(t){ VCALL.prompt = t; })
@@ -50074,26 +50115,21 @@ function vcFail(msg, err){
   vfab.dataset.state = 'error';
 }
 function vcRefreshState(){
+  var audioPending = !!VP.playing || VP.queue.length > 0;
   var waiting = VCALL.posting > 0 || VCALL.lastSent > VCALL.lastReplied;
-  var s = !VCALL.on ? 'off' : VC.speaking ? 'user' : VP.playing ? 'agent'
+  var s = !VCALL.on ? 'off'
+    : VCALL.recording ? 'user'
+    : audioPending ? 'agent'
     // O aviso falado do \`working\` conta como resposta, mas a IA segue trabalhando.
-    : VW.working ? 'working' : waiting ? 'thinking' : 'listening';
+    : VW.working ? 'working' : waiting ? 'thinking' : 'ready';
   vfab.dataset.state = s;
-  vfab.dataset.muted = VCALL.on && VCALL.paused ? 'on' : 'off';
+  vfab.dataset.muted = 'off';
   vfabWrap.classList.toggle('in-call', VCALL.on);
 }
 
-// Pausar = microfone mudo com a ligação aberta (alguém veio falar com você).
-// A IA continua na linha e o áudio dela continua tocando.
-function vcTogglePause(){
-  VCALL.paused = !VCALL.paused;
-  VC.paused = VCALL.paused;
-  if (VCALL.paused && VC.speaking) {
-    VC.speaking = false; VC.buf = []; VC.voiced = 0; VCALL.barge = false;
-    vcResumePlayback(); // o que estava sendo dito não era para a IA
-  }
-  console.info('[voice] microfone', VCALL.paused ? 'pausado' : 'retomado');
-  vcRefreshState();
+function vcAgentBusy(){
+  return !!VP.playing || VP.queue.length > 0 || VCALL.posting > 0 ||
+    VCALL.lastSent > VCALL.lastReplied || VW.working;
 }
 
 // Chamado ainda dentro do clique (gesto do usuário), antes de qualquer espera:
@@ -50118,9 +50154,13 @@ function vcStart(){
       .then(function(){ return fetch('/voice/start', { method: 'POST' }).then(vcOk); })
       .then(vcOpenMic)
       .then(function(){
-        VCALL.on = true; VCALL.paused = false; VC.paused = false;
+        VCALL.epoch++;
+        VCALL.chain = Promise.resolve();
+        VCALL.posting = 0;
+        VCALL.on = true; VCALL.recording = false;
+        VCALL.turnId = null; VCALL.turnInterrupted = false;
+        VC.onSegment = vcOnSegment;
         vcWaitStart();
-        VC.onStart = vcOnSpeechStart; VC.onEnd = vcOnSpeechEnd;
         VCALL.es = new EventSource('/voice/stream');
         VCALL.es.addEventListener('change', vcSync);
         VCALL.es.onerror = function(e){ console.warn('[voice] SSE caiu; reconectando', e); };
@@ -50128,15 +50168,18 @@ function vcStart(){
         return copied;
       })
       .then(function(ok){
-        toast(ok ? 'Ligação aberta. Prompt copiado: cole na sua IA'
-          : 'Ligação aberta. Prompt em 127.0.0.1:3334/voice/prompt');
+        toast(ok ? 'Ligação aberta. Prompt copiado: cole na sua IA. Clique no botão para gravar.'
+          : 'Ligação aberta. Prompt em 127.0.0.1:3334/voice/prompt. Clique no botão para gravar.');
       });
   }).catch(function(err){ vcStop(); vcFail(vcMicMessage(err), err); });
 }
 
 function vcStop(){
   var wasOn = VCALL.on;
-  VCALL.on = false; VCALL.paused = false; VC.paused = false;
+  VCALL.epoch++;
+  VCALL.on = false; VCALL.recording = false; VCALL.turnId = null;
+  VCALL.chain = Promise.resolve(); VCALL.posting = 0;
+  vcCaptureDiscard();
   vcWaitStop();
   vcStopPlayback(); vcCloseMic();
   if (VCALL.es) { VCALL.es.close(); VCALL.es = null; }
@@ -50145,24 +50188,78 @@ function vcStop(){
   vcRefreshState();
 }
 
-vfab.addEventListener('click', function(){
-  if (vcConsumeDrag()) return; // foi arrasto, não clique
-  if (VCALL.on) vcTogglePause(); else vcStart();
-});
-document.getElementById('vfab-end').addEventListener('click', vcStop);
-
-// Detector disparou: pausa a IA, mas ainda não sabe se é fala de verdade.
-function vcOnSpeechStart(){
-  var waiting = VCALL.posting > 0 || VCALL.lastSent > VCALL.lastReplied;
+// Na ligação aberta, clique alterna: começa a gravar / para e envia o turno.
+// Durante a fala da IA, começar a gravar já interrompe o áudio na hora.
+function vcStartRecord(){
+  if (!VCALL.on || VCALL.recording) return;
+  var epoch = VCALL.epoch;
+  var busy = vcAgentBusy();
   var t0 = performance.now();
-  var paused = vcHoldPlayback();
-  VCALL.barge = paused || waiting || VP.queue.length > 0;
-  if (paused) window.voiceMetrics.push({ bargeStopMs: Math.round(performance.now() - t0) });
+  if (VP.playing || VP.queue.length) {
+    vcCutPlayback();
+    window.voiceMetrics.push({ bargeStopMs: Math.round(performance.now() - t0) });
+  }
+  var turnId = crypto.randomUUID();
+  VCALL.recording = true;
+  VCALL.turnId = turnId;
+  VCALL.turnInterrupted = busy;
+  VCALL.turnSentInterrupt = false;
+  // Resposta pendente da fala anterior não pode voltar a tocar neste turno.
+  if (VCALL.lastSent > 0) {
+    VCALL.dropBefore = Math.max(VCALL.dropBefore, VCALL.lastSent + 1);
+  }
+  vcCaptureStart();
+  VCALL.chain = VCALL.chain.then(function(){
+    if (VCALL.epoch !== epoch) return null;
+    var q = '/voice/record/start?turnId=' + encodeURIComponent(turnId) +
+      (busy ? '&interrupted=1' : '');
+    return fetch(q, { method: 'POST' }).then(vcOk);
+  }).then(function(r){
+    if (r && VCALL.epoch === epoch) {
+      console.info('[voice] gravação iniciada', turnId, busy ? '(interrompeu a IA)' : '');
+    }
+  }).catch(function(err){
+    if (VCALL.epoch !== epoch) return;
+    vcFail('falha ao iniciar gravação', err);
+    if (VCALL.recording && VCALL.turnId === turnId) vcStopRecord();
+  });
   vcRefreshState();
 }
 
-function vcPostAudio(wav, clientId, barge, attempt){
-  var q = '/voice/audio?clientId=' + clientId + (barge ? '&interrupted=1' : '');
+function vcStopRecord(){
+  if (!VCALL.recording) return;
+  var epoch = VCALL.epoch;
+  var turnId = VCALL.turnId;
+  VCALL.recording = false;
+  vcCaptureStop(); // emite o último pedaço (se houver fala) na fila em ordem
+  VCALL.turnId = null;
+  var stopAt = performance.now();
+  VCALL.chain = VCALL.chain.then(function(){
+    if (VCALL.epoch !== epoch) return null;
+    return fetch('/voice/record/stop?turnId=' + encodeURIComponent(turnId), {
+      method: 'POST',
+    }).then(vcOk);
+  }).then(function(r){
+    if (!r || VCALL.epoch !== epoch) return;
+    console.info('[voice] gravação encerrada', turnId,
+      r.turnEndSeq ? '(fim de turno ' + r.turnEndSeq + ')' : '(sem fala)');
+  }).catch(function(err){
+    if (VCALL.epoch !== epoch) return;
+    vcFail('falha ao encerrar gravação', err);
+  });
+  vcRefreshState();
+}
+
+vfab.addEventListener('click', function(){
+  if (vcConsumeDrag()) return; // foi arrasto, não clique
+  if (!VCALL.on) { vcStart(); return; }
+  if (VCALL.recording) vcStopRecord(); else vcStartRecord();
+});
+document.getElementById('vfab-end').addEventListener('click', vcStop);
+
+function vcPostAudio(wav, clientId, turnId, barge, attempt){
+  var q = '/voice/audio?clientId=' + clientId + '&turnId=' +
+    encodeURIComponent(turnId) + (barge ? '&interrupted=1' : '');
   var headers = { 'Content-Type': 'audio/wav', 'X-Voice-Playback': vcPlaybackHeader() };
   return fetch(q, { method: 'POST', headers: headers, body: wav })
     .then(vcOk)
@@ -50170,34 +50267,29 @@ function vcPostAudio(wav, clientId, barge, attempt){
       if (attempt >= 2) throw err;
       console.warn('[voice] reenviando fala (mesmo clientId, sem duplicar)', err);
       return new Promise(function(r){ setTimeout(r, 400 * (attempt + 1)); })
-        .then(function(){ return vcPostAudio(wav, clientId, barge, attempt + 1); });
+        .then(function(){ return vcPostAudio(wav, clientId, turnId, barge, attempt + 1); });
     });
 }
 
-// Fala (ou pedaço de fala longa, more=true) fechou. Só depois do whisper
-// confirmar é que respostas antigas caem; ruído só retoma o áudio pausado.
-// Os envios vão em fila (VCALL.chain) para o seq seguir a ordem da fala.
-function vcOnSpeechEnd(frames, speechMs, more){
+// Cada pedaço fechado na captura vira uma fala do turno. A tela mantém a fila
+// em ordem (VCALL.chain) e cada resposta registra o seq para a IA responder.
+function vcOnSegment(frames, speechMs){
+  if (!VCALL.on || !VCALL.turnId || !frames || !frames.length) return;
+  var epoch = VCALL.epoch;
+  var turnId = VCALL.turnId;
   var tEnd = performance.now();
-  var barge = VCALL.barge;
-  var tail = VCALL.segmenting;
-  VCALL.barge = false;
-  VCALL.segmenting = more;
-  if (!more && !tail && speechMs < VC_MIN_SPEECH_MS) {
-    console.info('[voice] ruído curto ignorado', Math.round(speechMs), 'ms');
-    vcResumePlayback(); vcRefreshState();
-    return;
-  }
-  if (!more) vcBeep();
+  var barge = VCALL.turnInterrupted && !VCALL.turnSentInterrupt;
+  if (barge) VCALL.turnSentInterrupt = true;
   var wav = vcWav(frames, VC.rate), clientId = crypto.randomUUID();
   VCALL.posting++; vcRefreshState();
   VCALL.chain = VCALL.chain.then(function(){
-    return vcPostAudio(wav, clientId, barge, 0);
+    if (VCALL.epoch !== epoch) return null;
+    return vcPostAudio(wav, clientId, turnId, barge, 0);
   }).then(function(r){
+    if (r === null || VCALL.epoch !== epoch) return;
     VCALL.posting--;
     if (r.skipped) {
       console.info('[voice] STT descartou "' + r.heard + '" (logprob ' + r.logprob + ')');
-      if (!more) vcResumePlayback();
       vcRefreshState();
       return;
     }
@@ -50206,13 +50298,13 @@ function vcOnSpeechEnd(frames, speechMs, more){
     vcDropRepliesBefore(r.seq);
     var now = performance.now();
     VCALL.turn = { seq: r.seq, end: tEnd, queued: now, m: { seq: r.seq, sttMs: r.sttMs,
-      speechToQueue: Math.round(now - tEnd) } };
+      speechToQueue: Math.round(now - tEnd), speechMs: Math.round(speechMs) } };
     window.voiceMetrics.push(VCALL.turn.m);
-    console.info('[voice] fala', r.seq, 'na fila', barge ? '(interrompeu a IA)' : '', more ? '(continua)' : '');
+    console.info('[voice] fala', r.seq, 'na fila', barge ? '(interrompeu a IA)' : '');
     vcRefreshState();
   }, function(err){
+    if (VCALL.epoch !== epoch) return;
     VCALL.posting--;
-    if (!more) vcResumePlayback();
     vcFail('falha ao transcrever', err);
   });
 }
@@ -50237,6 +50329,10 @@ function vcSync(){
 function vcOnChunk(c){
   VCALL.lastChunk = Math.max(VCALL.lastChunk, c.seq);
   VCALL.lastReplied = Math.max(VCALL.lastReplied, c.replyTo);
+  if (VCALL.recording) {
+    console.info('[voice] trecho ignorado durante a gravação', c.id);
+    return;
+  }
   if (c.replyTo < VCALL.dropBefore) { console.info('[voice] trecho descartado (interrompido)', c.id); return; }
   var turn = VCALL.turn && VCALL.turn.seq === c.replyTo ? VCALL.turn : null;
   if (turn && turn.m.queueToReply === undefined) turn.m.queueToReply = Math.round(performance.now() - turn.queued);

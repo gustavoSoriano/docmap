@@ -21,6 +21,7 @@ const snapshot = (url: URL): Response => {
     agentCursor: s.agentCursor,
     // Até onde a IA já recebeu (a tela só toca o som de espera se ela recebeu).
     deliveredSeq: s.deliveredSeq,
+    recording: s.recording !== null,
     working: s.working !== null,
     chunks: chunksAfter(s, after).map((c) => ({
       seq: c.seq,

@@ -11,7 +11,13 @@ import {
 } from './http.ts';
 import { cleanTranscript } from './model.ts';
 import { parsePlaybackReport, type PlaybackReport } from './playback.ts';
-import { addUtterance, endSession, markInterrupt } from './queue.ts';
+import {
+  addUtterance,
+  endSession,
+  markInterrupt,
+  startRecording,
+  stopRecording,
+} from './queue.ts';
 import { commitVoice, getVoice, startVoice } from './session.ts';
 import { voiceStream } from './stream.ts';
 import {
@@ -79,6 +85,10 @@ const audio = async (req: Request, url: URL): Promise<Response> => {
     );
     return json({ skipped: true, sttMs, logprob, heard: heard.text.trim() });
   }
+  const turn = url.searchParams.get('turnId');
+  if (turn !== null && !ID_RE.test(turn)) {
+    return json({ error: 'turnId inválido' }, 400);
+  }
   const now = getVoice();
   if (!now) return noCall();
   // A tela só marca interrupção depois que a fala foi confirmada aqui:
@@ -86,7 +96,13 @@ const audio = async (req: Request, url: URL): Promise<Response> => {
   const interrupted = url.searchParams.get('interrupted') === '1';
   const result = addUtterance(
     now,
-    { clientId, text, interrupted, playback },
+    {
+      clientId,
+      text,
+      interrupted,
+      ...(turn ? { turnId: turn } : {}),
+      playback,
+    },
     Date.now(),
   );
   if (!result.ok) return queueFailure(result.code);
@@ -99,6 +115,29 @@ const interrupt = (): Response => {
   if (!s) return noCall();
   commitVoice(markInterrupt(s));
   return json({ ok: true });
+};
+
+const recordStart = (url: URL): Response => {
+  const s = getVoice();
+  if (!s) return noCall();
+  const turnId = url.searchParams.get('turnId') ?? '';
+  if (!ID_RE.test(turnId)) return json({ error: 'turnId inválido' }, 400);
+  const interrupted = url.searchParams.get('interrupted') === '1';
+  const r = startRecording(s, { turnId, interrupted }, Date.now());
+  if (!r.ok) return queueFailure(r.code);
+  commitVoice(r.session);
+  return json({ ok: true, turnId });
+};
+
+const recordStop = (url: URL): Response => {
+  const s = getVoice();
+  if (!s) return noCall();
+  const turnId = url.searchParams.get('turnId') ?? '';
+  if (!ID_RE.test(turnId)) return json({ error: 'turnId inválido' }, 400);
+  const r = stopRecording(s, turnId, Date.now());
+  if (!r.ok) return queueFailure(r.code);
+  commitVoice(r.session);
+  return json({ ok: true, turnEndSeq: r.turnEndSeq });
 };
 
 const ttsAudio = async (id: string): Promise<Response> => {
@@ -122,6 +161,8 @@ export const uiRoutes = async (
 ): Promise<Response | null> => {
   const [name, id] = seg;
   const post = req.method === 'POST' && seg.length === 1;
+  const record = req.method === 'POST' && seg.length === 2 &&
+    seg[0] === 'record';
   const get = req.method === 'GET';
   const route = post && name === 'start'
     ? start
@@ -131,6 +172,10 @@ export const uiRoutes = async (
     ? () => audio(req, url)
     : post && name === 'interrupt'
     ? interrupt
+    : record && id === 'start'
+    ? () => recordStart(url)
+    : record && id === 'stop'
+    ? () => recordStop(url)
     : get && name === 'stream' && seg.length === 1
     ? voiceStream
     : get && name === 'tts' && seg.length === 2

@@ -8,6 +8,8 @@ import {
   endSession,
   markDelivered,
   newVoiceSession,
+  startRecording,
+  stopRecording,
 } from './queue.ts';
 import {
   commitVoice,
@@ -177,6 +179,8 @@ Deno.test(
         [ui, 'POST', '/voice/speak'],
         [api, 'POST', '/voice/audio?clientId=x'],
         [api, 'POST', '/voice/interrupt'],
+        [api, 'POST', '/voice/record/start?turnId=x'],
+        [api, 'POST', '/voice/record/stop?turnId=x'],
         [api, 'POST', '/voice/end'],
       ] as const
     ) {
@@ -326,6 +330,146 @@ Deno.test(
       `header inválido deveria dar 400, deu ${res.status}`,
     );
     await res.body?.cancel();
+  }),
+);
+
+Deno.test('gravação: bloqueia resposta antiga até parar e emite fim de turno', () => {
+  let s = newVoiceSession('t', 0);
+  const u0 = addUtterance(s, { clientId: 'a', text: 'antiga' }, 1);
+  assert(u0.ok, 'fala antiga');
+  s = u0.session;
+  const started = startRecording(
+    s,
+    { turnId: 'turno-1', interrupted: true },
+    2,
+  );
+  assert(started.ok, 'deveria começar a gravar');
+  s = started.session;
+  assert(s.recording?.turnId === 'turno-1', 'gravação ativa');
+  const old = addChunk(s, { id: 'velha', text: 'resposta velha' }, 3);
+  assert(!old.ok && old.code === 'stale', 'resposta antiga deveria ser stale');
+  const p1 = addUtterance(s, {
+    clientId: 'p1',
+    text: 'primeira parte',
+    turnId: 'turno-1',
+  }, 4);
+  assert(p1.ok, 'pedaço 1');
+  s = p1.session;
+  assert(
+    s.utterances.at(-1)?.interrupted === true,
+    'primeiro pedaço marcado como interrupção',
+  );
+  const early = addChunk(s, { id: 'cedo', text: 'resposta cedo' }, 5);
+  assert(
+    !early.ok && early.code === 'stale',
+    'não pode responder enquanto grava',
+  );
+  const stopped = stopRecording(s, 'turno-1', 6);
+  assert(stopped.ok, 'deveria parar a gravação');
+  s = stopped.session;
+  assert(s.recording === null, 'gravação encerrada');
+  assert(s.turnEnds.length === 1, 'deveria emitir um fim de turno');
+  assert(s.turnEnds[0].turnId === 'turno-1', 'turnId do fim');
+  assert(s.turnEnds[0].replyTo === p1.seq, 'replyTo é a última fala');
+  const ok = addChunk(s, {
+    id: 'resposta',
+    text: 'agora sim',
+    replyTo: s.turnEnds[0].replyTo,
+  }, 7);
+  assert(ok.ok, 'depois do fim de turno a resposta entra');
+});
+
+Deno.test('gravação silenciosa: sem fim de turno, mas resposta antiga continua bloqueada', () => {
+  let s = newVoiceSession('t', 0);
+  const u0 = addUtterance(s, { clientId: 'a', text: 'oi' }, 1);
+  assert(u0.ok, 'fala');
+  s = u0.session;
+  const started = startRecording(s, { turnId: 'mudo' }, 2);
+  assert(started.ok, 'grava');
+  const stopped = stopRecording(started.session, 'mudo', 3);
+  assert(stopped.ok && stopped.turnEndSeq === null, 'silêncio não vira turno');
+  assert(
+    stopped.session.turnEnds.length === 0,
+    'silêncio não emite turnEnd',
+  );
+  s = stopped.session;
+  const old = addChunk(s, { id: 'velha', text: 'resposta velha' }, 4);
+  assert(
+    !old.ok && old.code === 'stale',
+    'resposta anterior não pode voltar depois do clique',
+  );
+  const next = startRecording(s, { turnId: 'turno-2' }, 5);
+  assert(next.ok, 'nova gravação');
+  const u2 = addUtterance(next.session, {
+    clientId: 'b',
+    text: 'nova',
+    turnId: 'turno-2',
+  }, 6);
+  assert(u2.ok, 'fala nova');
+  const end2 = stopRecording(u2.session, 'turno-2', 7);
+  assert(end2.ok && end2.turnEndSeq !== null, 'fim do turno novo');
+  const answer = addChunk(end2.session, {
+    id: 'resposta-2',
+    text: 'ok',
+    replyTo: u2.seq,
+  }, 8);
+  assert(answer.ok, 'resposta nova é aceita');
+});
+
+Deno.test(
+  'listen: pedaços chegam durante a gravação e turnEnd fecha o turno',
+  fresh(async () => {
+    const started = await call(
+      ui,
+      'POST',
+      '/voice/record/start?turnId=turno-1&interrupted=1',
+    );
+    assert(
+      started.status === 200,
+      `record/start deveria dar 200, deu ${started.status}`,
+    );
+    await started.body?.cancel();
+    const s = getVoice();
+    assert(s, 'sessão');
+    const u = addUtterance(s, {
+      clientId: 'p1',
+      text: 'olha o arquivo',
+      turnId: 'turno-1',
+    }, Date.now());
+    assert(u.ok, 'pedaço');
+    commitVoice(u.session);
+    const first = await asJson(await call(api, 'GET', '/voice/listen?wait=0'));
+    assert(first.utterances[0]?.turnId === 'turno-1', 'turnId na fala');
+    assert(first.utterances[0]?.interrupted === true, 'interrupção na fala');
+    assert(first.turnEnds.length === 0, 'ainda não terminou');
+    const waiting = call(
+      api,
+      'GET',
+      `/voice/listen?after=${first.utterances[0].seq}&wait=5`,
+    );
+    await new Promise((r) => setTimeout(r, 30));
+    const stopped = await call(ui, 'POST', '/voice/record/stop?turnId=turno-1');
+    assert(
+      stopped.status === 200,
+      `record/stop deveria dar 200, deu ${stopped.status}`,
+    );
+    const stopBody = await asJson(stopped);
+    assert(typeof stopBody.turnEndSeq === 'number', 'deveria ter turnEndSeq');
+    const body = await asJson(await waiting);
+    assert(
+      body.turnEnds.length === 1,
+      'long-poll deveria acordar com turnEnds',
+    );
+    assert(body.turnEnds[0].turnId === 'turno-1', 'turnId do fim');
+    assert(body.turnEnds[0].replyTo === u.seq, 'replyTo do fim');
+    const acked = await asJson(
+      await call(
+        api,
+        'GET',
+        `/voice/listen?after=${body.turnEnds[0].seq}&wait=0`,
+      ),
+    );
+    assert(acked.turnEnds.length === 0, 'turnEnd confirmado sai da fila');
   }),
 );
 

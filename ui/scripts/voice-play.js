@@ -1,7 +1,7 @@
 // Ligação de voz: reprodução da IA pelo mesmo AudioContext do microfone
 // (liberado no clique, sem bloqueio de autoplay). Se o WebView não decodificar
-// o MP3, cai para <audio>. Barge-in PAUSA; só descarta quando o whisper
-// confirma fala real. Guarda o recibo (played/cut) do que o usuário ouviu.
+// o MP3, cai para <audio>. Interrupção agora é explícita (clique no FAB para
+// gravar): corta o áudio na hora e guarda o recibo do que tocou/cortou.
 
 // played/cut = recibo do que o usuário ouviu (vai junto com a próxima fala).
 var VP = { queue: [], playing: null, held: false, played: [], cut: null };
@@ -46,27 +46,28 @@ function vcPlay(item){
 
 function vcPlayEnded(){
   var item = VP.playing;
-  VP.playing = null; VC.gate = 1;
+  VP.playing = null;
   VP.played.push(item.id);
   if (VP.played.length > 30) VP.played.shift();
-  if (item.url) URL.revokeObjectURL(item.url);
   vcRefreshState(); vcPump();
 }
 
 function vcPump(){
-  if (VP.playing || VP.held || !VP.queue.length || VC.speaking) return;
+  if (VP.playing || VP.held || !VP.queue.length) return;
+  if (typeof VCALL !== 'undefined' && VCALL.recording) return;
   var item = VP.queue[0];
   item.ready.then(function(){
-    if (VP.queue[0] !== item || VP.playing || VP.held || VC.speaking) return;
+    if (VP.queue[0] !== item || VP.playing || VP.held) return;
+    if (typeof VCALL !== 'undefined' && VCALL.recording) return;
     VP.queue.shift();
     if (item.failed) { vcPump(); return; }
-    VP.playing = item; VC.gate = 2;
+    VP.playing = item;
     vcPlay(item).then(function(){
       if (item.started) return;
       item.started = true;
       if (item.onFirstAudio) item.onFirstAudio(performance.now());
     }, function(err){
-      VP.playing = null; VC.gate = 1;
+      VP.playing = null;
       vcFail('não consegui tocar a voz', err);
       vcPump();
     });
@@ -74,35 +75,42 @@ function vcPump(){
   });
 }
 
-/** Barge-in provável: pausa e devolve o trecho à frente da fila. */
-function vcHoldPlayback(){
-  VP.held = true;
-  var item = VP.playing;
-  if (!item) return false;
-  VP.playing = null; VC.gate = 1;
+/** Para o trecho atual e calcula o recibo (ratio tocado). */
+function vcCutItem(item){
   var ratio = 0;
   if (item.node) {
     item.offset = Math.max(0, VC.ctx.currentTime - item.t0);
-    ratio = item.offset / item.buf.duration;
+    ratio = item.buf.duration ? item.offset / item.buf.duration : 0;
     item.node.onended = null;
     try { item.node.stop(); } catch (err) { console.error('[voice] falha ao parar áudio', err); }
     item.node = null;
   } else if (item.el) {
+    item.el.onended = null;
     item.el.pause();
     ratio = item.el.duration ? item.el.currentTime / item.el.duration : 0;
+    if (item.url) URL.revokeObjectURL(item.url);
   }
-  VP.cut = { id: item.id, ratio: Math.round(ratio * 100) / 100 };
-  VP.queue.unshift(item);
-  console.info('[voice] pausado', item.id);
-  return true;
+  VP.cut = { id: item.id, ratio: Math.round(Math.max(0, Math.min(1, ratio)) * 100) / 100 };
 }
 
-/** Era ruído: segue de onde parou. */
-function vcResumePlayback(){
-  if (!VP.held) return;
-  VP.held = false; VP.cut = null;
-  console.info('[voice] retomando (não era fala)');
-  vcPump();
+/** Interrupção explícita do usuário: corta a fala e descarta o resto da fila. */
+function vcCutPlayback(){
+  var item = VP.playing;
+  VP.playing = null; VP.held = false;
+  if (item) {
+    vcCutItem(item);
+    console.info('[voice] áudio interrompido', item.id);
+  }
+  var before = VP.queue.length;
+  VP.queue.forEach(function(it){
+    if (it.url) URL.revokeObjectURL(it.url);
+    if (it.node) {
+      it.node.onended = null;
+      try { it.node.stop(); } catch (err) { console.error('[voice] falha ao parar áudio', err); }
+    }
+  });
+  VP.queue = [];
+  if (!item && before) console.info('[voice] descartados', before, 'trechos antigos');
 }
 
 /** Fala confirmada: respostas a falas anteriores ficaram obsoletas. */
@@ -121,21 +129,6 @@ function vcPlaybackHeader(){
 
 /** Fim da ligação: para tudo. */
 function vcStopPlayback(){
-  vcHoldPlayback();
-  VP.queue.forEach(function(it){ if (it.url) URL.revokeObjectURL(it.url); });
-  VP.playing = null; VP.queue = []; VP.held = false; VP.cut = null; VC.gate = 1;
-}
-
-// Retorno imediato (< 100 ms) de que a fala foi ouvida. O mic fica surdo
-// durante o bipe: sem isso o próprio bipe virava "E aí" no whisper.
-function vcBeep(){
-  if (!VC.ctx) return;
-  VC.deafUntil = performance.now() + 300;
-  var t = VC.ctx.currentTime, osc = VC.ctx.createOscillator(), g = VC.ctx.createGain();
-  osc.frequency.value = 660;
-  g.gain.setValueAtTime(0.0001, t);
-  g.gain.exponentialRampToValueAtTime(0.04, t + 0.01);
-  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.08);
-  osc.connect(g); g.connect(VC.ctx.destination);
-  osc.start(t); osc.stop(t + 0.09);
+  vcCutPlayback();
+  VP.played = []; VP.cut = null; VP.held = false;
 }

@@ -10,11 +10,10 @@ var VW_REPEAT_MS = 12000;
 var VW_SILENT_MS = 4000;
 var VW = { timer: null, working: false, lastCue: 0, deliveredAt: 0, deliveredFor: 0, nudged: 0 };
 
-// Dois tons suaves descendo: "um momento". Mic surdo durante o som.
+// Dois tons suaves descendo: "um momento". Só tocam fora da gravação.
 function vcWaitCue(){
   if (!VC.ctx) return;
   VW.lastCue = performance.now();
-  VC.deafUntil = performance.now() + 450;
   var t = VC.ctx.currentTime;
   [[523, 0], [392, 0.16]].forEach(function(n){
     var osc = VC.ctx.createOscillator(), g = VC.ctx.createGain();
@@ -28,7 +27,10 @@ function vcWaitCue(){
 }
 
 function vcAwaitingReply(){ return VCALL.lastSent > VCALL.lastReplied; }
-function vcBusyAudio(){ return !!VP.playing || VP.queue.length > 0 || VC.speaking; }
+function vcBusyAudio(){
+  return !!VP.playing || VP.queue.length > 0 ||
+    (typeof VCALL !== 'undefined' && (VCALL.recording || VCALL.posting > 0));
+}
 
 /** Chamado a cada snapshot do servidor. */
 function vcWaitUpdate(snap){

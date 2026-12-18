@@ -4,7 +4,12 @@
 
 import { json } from '../server/response.ts';
 import { forbidden, intParam, noCall, type VoiceSide } from './http.ts';
-import { ackAgent, markDelivered, pendingUtterances } from './queue.ts';
+import {
+  ackAgent,
+  markDelivered,
+  pendingTurnEnds,
+  pendingUtterances,
+} from './queue.ts';
 import {
   agentListening,
   commitVoice,
@@ -20,15 +25,22 @@ const only = 'só a IA ouve e responde (use a AI API, porta 3334)';
 // (ex.: ditas depois que a IA saiu da linha) nunca somem em silêncio.
 const listenBody = () => {
   const s = getVoice();
-  if (!s) return { ended: true, utterances: [] };
+  if (!s) return { ended: true, utterances: [], turnEnds: [] };
   const utterances = pendingUtterances(s).map((u) => ({
     seq: u.seq,
     text: u.text,
     interrupted: u.interrupted,
+    turnId: u.turnId,
     // Só aparece quando algo que a IA falou não foi ouvido inteiro.
     ...(u.agentAudio ? { agentAudio: u.agentAudio } : {}),
   }));
-  return { ended: s.ended, utterances };
+  const turnEnds = pendingTurnEnds(s).map((t) => ({
+    seq: t.seq,
+    turnId: t.turnId,
+    replyTo: t.replyTo,
+    at: t.at,
+  }));
+  return { ended: s.ended, utterances, turnEnds };
 };
 
 const listen = async (req: Request, url: URL): Promise<Response> => {
@@ -40,13 +52,20 @@ const listen = async (req: Request, url: URL): Promise<Response> => {
   agentListening(1);
   try {
     let body = listenBody();
-    while (!body.ended && body.utterances.length === 0) {
+    while (
+      !body.ended && body.utterances.length === 0 &&
+      body.turnEnds.length === 0
+    ) {
       const left = deadline - Date.now();
       if (left <= 0 || req.signal.aborted) break;
       await waitForVoice(left, req.signal);
       body = listenBody();
     }
-    const last = body.utterances.at(-1)?.seq;
+    const seqs = [
+      ...body.utterances.map((u) => u.seq),
+      ...body.turnEnds.map((t) => t.seq),
+    ];
+    const last = seqs.length === 0 ? undefined : Math.max(...seqs);
     const now = getVoice();
     if (last !== undefined && now) commitVoice(markDelivered(now, last));
     return json(body);
