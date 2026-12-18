@@ -7,6 +7,7 @@ import {
   updateTask,
 } from './store.ts';
 import { badRequest, json, notFound } from '../server/response.ts';
+import { checkRecordTags } from '../tags/handler.ts';
 import type {
   CreateTaskInput,
   ReorderInput,
@@ -43,6 +44,8 @@ export const tasksHandler =
       }
       const input = body as CreateTaskInput;
       if (!input.title) return badRequest('title required');
+      const tagCheck = await checkRecordTags(kv, input.tags);
+      if (tagCheck) return tagCheck;
       const task = await createTask(kv, input);
       return json({
         ...task,
@@ -72,6 +75,11 @@ export const tasksHandler =
       } catch {
         return badRequest('Invalid JSON');
       }
+      const tagCheck = await checkRecordTags(
+        kv,
+        (body as UpdateTaskInput).tags,
+      );
+      if (tagCheck) return tagCheck;
       const updated = await updateTask(kv, id, body as UpdateTaskInput);
       if (!updated) return notFound();
       return json({

@@ -353,7 +353,7 @@ const showEditorForm = (mock) => {
   $('mock-path-input').value    = mock.path   ?? '';
   $('mock-name-input').value    = mock.name   ?? '';
   $('mock-group-input').value   = mock.group  ?? '';
-  $('mock-tags-input').value    = (mock.tags || []).join(', ');
+  Tags.set($('mock-tags-input'), mock.tags || []);
 
   initScriptEditor();
   editorSet(mock.script ?? DEFAULT_SCRIPT);
@@ -401,7 +401,7 @@ const saveMock = async () => {
   if (!path)          { $('mock-path-input').focus();      return; }
   if (!script.trim()) { editorFocus();                     return; }
 
-  const tags = $('mock-tags-input').value.split(',').map((t) => t.trim()).filter(Boolean);
+  const tags = Tags.value($('mock-tags-input'));
   const body = { collectionId: colId, method, path, name, group, script, tags };
 
   try {

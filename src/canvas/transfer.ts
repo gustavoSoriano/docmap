@@ -172,6 +172,17 @@ export const importCanvas = async (
   kv: Deno.Kv,
   bundle: CanvasBundle,
 ): Promise<CanvasImportResult> => {
+  // Importar é consentimento humano: as tags do pacote entram no vocabulário
+  // (se faltarem) — senão as notas/macros nasceriam com tags "órfãs".
+  const { ensureTags } = await import('../tags/store.ts');
+  await ensureTags(
+    kv,
+    [
+      ...bundle.notes.flatMap((n) => n.note.tags),
+      ...bundle.macros.flatMap((m) => m.tags),
+    ],
+    'human',
+  );
   const taken = new Set((await listMacros(kv)).map((m) => m.name));
   const idMap = new Map<string, string>();
   let macrosCreated = 0;

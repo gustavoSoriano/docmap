@@ -162,7 +162,7 @@ const fillPodcastPlayer = (p) => {
   const tagsInput  = $('pod-tags-input');
   titleInput.title = p.title;
   if (document.activeElement !== titleInput) titleInput.value = p.title;
-  if (document.activeElement !== tagsInput) tagsInput.value = (p.tags || []).join(', ');
+  if (document.activeElement !== tagsInput) Tags.set(tagsInput, p.tags || []);
   if (document.activeElement !== folderInput) folderInput.value = p.folder;
 
   $('pod-id-badge').textContent = p.id.slice(0, 8);
@@ -237,7 +237,7 @@ const savePodcastMeta = async () => {
   if (!currentPodcast) return;
   const title = $('pod-title-input').value.trim();
   const folder = $('pod-folder-input').value.trim() || 'geral';
-  const tags  = $('pod-tags-input').value.split(',').map((t) => t.trim()).filter(Boolean);
+  const tags  = Tags.value($('pod-tags-input'));
   if (!title) { $('pod-title-input').focus(); return toast('Título obrigatório'); }
   try {
     const res = await fetch('/podcasts/' + currentPodcast.id, {
@@ -253,7 +253,7 @@ const savePodcastMeta = async () => {
       // Restaura valores anteriores no DOM
       $('pod-title-input').value = currentPodcast.title;
       $('pod-folder-input').value = currentPodcast.folder;
-      $('pod-tags-input').value = (currentPodcast.tags || []).join(', ');
+      Tags.set($('pod-tags-input'), currentPodcast.tags || []);
       toast('Erro ao atualizar');
     }
   } catch { toast('Erro ao atualizar'); }

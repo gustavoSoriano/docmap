@@ -50,6 +50,7 @@
     <link rel="stylesheet" href="/styles/study.css">
     <link rel="stylesheet" href="/styles/study-stage.css">
     <link rel="stylesheet" href="/styles/voice.css">
+    <link rel="stylesheet" href="/styles/tags.css">
   </head>
   <body>
     <div id="body-main">
@@ -331,6 +332,75 @@
                 onclick="closeCatsModal()">Fechar</button>
               <button type="button" class="app-primary-btn"
                 onclick="createCatFromModal()">
+                <span data-icon="plus"></span>
+                <span>Criar</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Selecionar tags — marcar/desmarcar do vocabulário ( clicar no campo ) -->
+        <div class="app-modal-overlay tags-picker-overlay" id="tags-picker-overlay"
+          onclick="Tags.closePicker(event)">
+          <div class="app-modal" id="tags-picker-modal" role="dialog"
+            aria-label="Selecionar tags">
+            <div class="app-modal-head">
+              <span>Selecionar tags</span>
+              <button type="button" onclick="Tags.closePicker()"
+                title="Fechar" aria-label="Fechar" data-icon="x"></button>
+            </div>
+            <div class="app-modal-body">
+              <input id="tags-picker-search" type="text"
+                placeholder="Buscar tags" aria-label="Buscar tags"
+                autocomplete="off" spellcheck="false"
+                oninput="Tags.pickerSearch(this.value)" />
+              <div id="tags-picker-list"></div>
+            </div>
+            <div class="app-modal-actions">
+              <button type="button" class="ghost-btn"
+                onclick="Tags.clearPicker()">Limpar seleção</button>
+              <button type="button" class="app-primary-btn"
+                onclick="Tags.closePicker()">Concluir</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tags: vocabulário gerenciado ( gêmeo do cadastro de categorias ) -->
+        <div class="app-modal-overlay" id="tags-modal-overlay"
+          onclick="closeTagsAdmin(event)">
+          <div class="app-modal" id="tags-modal" role="dialog"
+            aria-label="Gerenciar tags">
+            <div class="app-modal-head">
+              <span>Tags</span>
+              <button type="button" onclick="closeTagsAdmin()"
+                title="Fechar" aria-label="Fechar" data-icon="x"></button>
+            </div>
+            <div class="app-modal-body">
+              <input id="tags-search" type="text"
+                placeholder="Buscar tags" aria-label="Buscar tags"
+                autocomplete="off" spellcheck="false"
+                oninput="filterTagsDebounced(this.value)" />
+              <div id="tags-list"></div>
+              <div id="tags-new">
+                <div class="cat-section-label">Nova tag</div>
+                <div class="app-form-grid">
+                  <label>
+                    <span>Nome</span>
+                    <input id="tags-new-name" placeholder="Ex.: Produto" />
+                  </label>
+                  <label>
+                    <span>Descrição para a IA</span>
+                    <input id="tags-new-desc"
+                      placeholder="Ex.: temas de produto e roadmap" />
+                  </label>
+                </div>
+              </div>
+            </div>
+            <div class="app-modal-actions">
+              <button type="button" class="app-secondary-btn"
+                onclick="closeTagsAdmin()">Fechar</button>
+              <button type="button" class="app-primary-btn"
+                onclick="createTagFromModal()">
                 <span data-icon="plus"></span>
                 <span>Criar</span>
               </button>
@@ -965,12 +1035,10 @@
                 </label>
                 <label>
                   <span>Tags</span>
-                  <input id="trilha-modal-tags"
-                    placeholder="api, backend, produto">
+                  <input id="trilha-modal-tags" placeholder="Selecionar tags…">
                   <span class="tr-field-hint">A tag liga a trilha ao acervo:
                     notas, skills e macros com a mesma tag entram no
-                    Arsenal.</span>
-                  <span id="trilha-tag-suggest"></span>
+                    Arsenal. Novas tags nascem em Ajustes › Tags.</span>
                 </label>
               </div>
             </div>
@@ -1400,6 +1468,7 @@
                 <div id="mon-toolbar-top">
                   <div id="mon-title-wrap">
                     <div id="mon-title" class="display"></div>
+                    <div id="mon-detail-tags" class="mon-detail-tags" hidden></div>
                     <select id="mon-status" class="sel mon-status-sel"
                       onchange="changeMonitorStatus(this.value)"
                       title="Alterar status do monitor"
@@ -1767,7 +1836,7 @@
                 </button>
               </div>
               </div>
-              <label><span class="app-field-label">Tags (separadas por vírgula)</span>
+              <label><span class="app-field-label">Tags</span>
                 <input id="mon-f-tags" type="text" placeholder="infra, alertas">
               </label>
             </div>
@@ -1817,7 +1886,7 @@
                 <textarea id="src-f-desc" rows="3" maxlength="2000"
                   placeholder="O que este tema acompanha e por quê."></textarea>
               </label>
-              <label><span class="app-field-label">Tags (separadas por vírgula)</span>
+              <label><span class="app-field-label">Tags</span>
                 <input id="src-f-tags" type="text" placeholder="cupons, contrato">
               </label>
               <div class="src-list-field">
@@ -1975,7 +2044,6 @@
               <label>
                 <span>Tags</span>
                 <input id="ac-modal-tags" placeholder="api, backend, produto">
-                <small class="ac-field-hint">Separe por vírgula.</small>
               </label>
             </div>
             <div class="app-modal-actions">
@@ -2240,10 +2308,8 @@
               <div class="fav-cat-sel" id="fav-cat-sel"></div>
             </div>
             <div class="fav-field">
-              <div class="app-field-label">Tags <span class="fav-field-hint">Enter ou vírgula para adicionar</span></div>
-              <div class="fav-tags-wrap" id="fav-modal-tags-wrap">
-                <input class="fav-tags-input" id="fav-modal-tags-input" placeholder="api, design">
-              </div>
+              <div class="app-field-label">Tags</div>
+              <input class="fav-tags-input" id="fav-modal-tags-input" placeholder="Selecionar tags…">
             </div>
             <label>
               <span>Nota <span class="fav-field-hint">Opcional</span></span>
@@ -2432,6 +2498,13 @@
               </span>
               <span class="settings-row-value" id="settings-theme-label"></span>
             </div>
+            <div class="settings-row" onclick="openTagsAdmin()">
+              <span class="settings-row-main">
+                <span class="settings-row-label">Tags</span>
+                <span class="settings-row-hint">Vocabulário: criar, renomear, fundir, descrever</span>
+              </span>
+              <span data-icon="tag"></span>
+            </div>
             <div class="settings-row" onclick="copyHeadlessBootstrap()">
               <span class="settings-row-main">
                 <span class="settings-row-label">Copiar bootstrap para agentes</span>
@@ -2497,6 +2570,7 @@
 
     <script src="/scripts/icons.js"></script>
     <script src="/scripts/dom.js"></script>
+    <script src="/scripts/tags.js"></script>
     <script src="/scripts/theme.js"></script>
     <script src="/scripts/app.js"></script>
     <script src="/scripts/workspace.js"></script>
@@ -2541,6 +2615,7 @@
     <script src="/scripts/podcasts.js"></script>
     <script src="/scripts/graph.js"></script>
     <script src="/scripts/system.js"></script>
+    <script src="/scripts/tags-admin.js"></script>
     <script src="/scripts/voice-metrics.js"></script>
     <script src="/scripts/voice-capture.js"></script>
     <script src="/scripts/voice-play.js"></script>

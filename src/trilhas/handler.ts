@@ -46,6 +46,7 @@ import { loadTrilhaDetail } from './detail.ts';
 import { deleteRefsOf } from './refs.ts';
 import { deleteSignalsOf } from './signals.ts';
 import { badRequest, conflict, json, notFound } from '../server/response.ts';
+import { checkRecordTags } from '../tags/handler.ts';
 import type {
   Assignee,
   ClaimInput,
@@ -116,6 +117,8 @@ export const trilhasHandler =
       if (input.guardrails !== undefined && !Array.isArray(input.guardrails)) {
         return badRequest('guardrails must be string[]');
       }
+      const tagCheck = await checkRecordTags(kv, input.tags);
+      if (tagCheck) return tagCheck;
       const trilha = await createTrilha(kv, input);
       await logEvent(kv, trilha.id, 'trilha.created');
       return json({ ...trilha, deepLink: deepLink(trilha.id) }, 201);
@@ -140,6 +143,8 @@ export const trilhasHandler =
         if (body.guardrails !== undefined && !Array.isArray(body.guardrails)) {
           return badRequest('guardrails must be string[]');
         }
+        const tagCheck = await checkRecordTags(kv, body.tags);
+        if (tagCheck) return tagCheck;
         const before = await getTrilha(kv, id);
         const updated = await updateTrilha(kv, id, body);
         if (!updated) return notFound();

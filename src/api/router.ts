@@ -17,6 +17,7 @@ import { studyHandler } from '../study/handler.ts';
 import { sourcesHandler } from '../sources/handler.ts';
 import { voiceHandler } from '../voice/handler.ts';
 import { headlessHandler } from '../headless/handler.ts';
+import { tagsHandler } from '../tags/handler.ts';
 import { notFound } from '../server/response.ts';
 import { isLoopbackOrigin } from '../server/security.ts';
 import type { HandlerDeps } from '../server/types.ts';
@@ -64,6 +65,7 @@ export const createApiRouter = (deps: HandlerDeps) => {
   const voice = voiceHandler('api');
   const agentChats = agentChatsHandler(deps.kv);
   const debug = createDebugApiHandler();
+  const tags = tagsHandler(deps.kv, 'api');
 
   return async (req: Request): Promise<Response> => {
     const origin = req.headers.get('origin');
@@ -95,8 +97,11 @@ export const createApiRouter = (deps: HandlerDeps) => {
     else if (pathname.startsWith('/projects')) res = await projects(req, url);
     else if (pathname === '/search') res = await search(req, url);
     else if (pathname === '/graph') res = await graph(req, url);
-    else if (pathname.startsWith('/favorites')) res = await favorites(req, url);
-    else if (pathname.startsWith('/mocks')) res = await mocks(req, url);
+    else if (pathname === '/tags' || pathname.startsWith('/tags/')) {
+      res = await tags(req, url);
+    } else if (pathname.startsWith('/favorites')) {
+      res = await favorites(req, url);
+    } else if (pathname.startsWith('/mocks')) res = await mocks(req, url);
     else if (pathname.startsWith('/podcasts')) res = await podcasts(req, url);
     else if (pathname.startsWith('/trilhas')) res = await trilhas(req, url);
     else if (pathname.startsWith('/agentchats')) {

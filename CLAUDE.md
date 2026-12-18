@@ -85,6 +85,7 @@ linhas, é sinal de que precisa ser dividido.
 ["tasks",          "_global_", taskId]           → Task
 ["projects",       "_global_", projectId]        → Project
 ["favorites",      id]                           → Favorite
+["tags",           "_global_", tagId]            → Tag (cadastro do vocabulário: id=slug, rótulo, descrição, origem humano|ia)
 ["diagrams",       "_global_", diagramId]        → Diagram
 ["macros",         "_global_", macroId]          → Macro
 ["macro_collections", id]                      → MacroCollection

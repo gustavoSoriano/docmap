@@ -314,6 +314,26 @@ const migrations: Migration[] = [
   // v23 — monitors (vigias autônomos com lease, orçamento e timeline).
   // Prefixos novos (monitors, monitor_runs), sem dados para transformar.
   async (_kv) => {},
+
+  // v24 — tags viram vocabulário gerenciado: cadastro próprio em
+  // ["tags","_global_",<slug>] (id = slug, rótulo, descrição, origem). A
+  // migração registra TUDO que já está em uso, então nenhuma tag antiga vira
+  // erro para o usuário ou para a IA. Retro-compatível por construção:
+  // leitura nunca consulta o cadastro. Idempotente (ensureTags só cria quem
+  // falta).
+  async (kv) => {
+    const { ensureTags } = await import('../tags/store.ts');
+    const { TAGGED_PREFIXES, tagsOfRaw } = await import('../tags/usage.ts');
+    const raws: unknown[] = [];
+    for (const { prefix } of TAGGED_PREFIXES) {
+      for await (const entry of kv.list<unknown>({ prefix })) {
+        const value = entry.value as { tags?: unknown } | null;
+        if (!value) continue;
+        raws.push(...tagsOfRaw(value.tags));
+      }
+    }
+    await ensureTags(kv, raws, 'human');
+  },
 ];
 
 export const CURRENT_SCHEMA = migrations.length;

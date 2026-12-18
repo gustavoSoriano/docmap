@@ -2,6 +2,7 @@
 // diretório raw temporários + relógio controlável.
 
 import { sourcesHandler } from './handler.ts';
+import { ensureTags } from '../tags/store.ts';
 
 export const assert: (c: unknown, msg: string) => asserts c = (c, msg) => {
   if (!c) throw new Error(msg);
@@ -73,6 +74,8 @@ export const withHarness = async (
 
 // Cria tema + uma fonte e devolve os ids.
 export const seedTopic = async (h: Harness, title = 'contrato-cupons') => {
+  // O vocabulário de tags é gerenciado: registra antes de criar o tema.
+  await ensureTags(h.kv, ['Contrato Cupons'], 'human');
   const topic = await h.call('POST', '/sources/topics', {
     title,
     tags: ['Contrato Cupons'],

@@ -21,6 +21,7 @@ import {
   updateChat,
 } from './store.ts';
 import { badRequest, json, notFound } from '../server/response.ts';
+import { checkRecordTags } from '../tags/handler.ts';
 
 const MAX_WAIT_SECONDS = 600;
 const ID_RE = /^[A-Za-z0-9_-]{1,80}$/;
@@ -82,6 +83,10 @@ export const agentChatsHandler =
           objective?: string;
           tags?: unknown;
         } | null;
+        if (Array.isArray(body?.tags)) {
+          const tagCheck = await checkRecordTags(kv, body.tags);
+          if (tagCheck) return tagCheck;
+        }
         const chat = await createChat(kv, {
           ...(body?.title !== undefined ? { title: body.title } : {}),
           ...(body?.objective !== undefined
@@ -124,6 +129,10 @@ export const agentChatsHandler =
         } | null;
         if (!body || typeof body !== 'object') {
           return badRequest('Invalid JSON');
+        }
+        if (Array.isArray(body.tags)) {
+          const tagCheck = await checkRecordTags(kv, body.tags);
+          if (tagCheck) return tagCheck;
         }
         const updated = await updateChat(kv, id, {
           ...(body.title !== undefined ? { title: body.title } : {}),

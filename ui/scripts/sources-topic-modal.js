@@ -50,7 +50,7 @@ const openSourceTopicModal = async (id) => {
   $('src-f-topic-id').value = t?.id || '';
   $('src-f-title').value = t?.title || '';
   $('src-f-desc').value = t?.description || '';
-  $('src-f-tags').value = (t?.tags || []).join(', ');
+  Tags.set($('src-f-tags'), t?.tags || []);
   $('src-f-guard-input').value = '';
   $('src-f-guard-role').value = 'both';
   srcModalError('src-topic-error', '');
@@ -85,7 +85,7 @@ const saveSourceTopicFromModal = async (e) => {
   const body = {
     title: $('src-f-title').value,
     description: $('src-f-desc').value,
-    tags: $('src-f-tags').value.split(',').map((v) => v.trim()).filter(Boolean),
+    tags: Tags.value($('src-f-tags')),
     guardrails: srcGuardDraft,
     ...(id ? {} : { defaultGuardrails: false }),
   };

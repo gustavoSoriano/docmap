@@ -73,9 +73,6 @@ const trilhaAgo = (iso) => {
   return `há ${Math.floor(mins / 1440)}d`;
 };
 
-const trilhaCsv = (value) =>
-  String(value || '').split(',').map((item) => item.trim()).filter(Boolean);
-
 const renderTrilhaTags = (tags) =>
   (tags || []).map((t) => `<span class="chip">${escHtml(t)}</span>`).join('');
 
@@ -291,31 +288,14 @@ const openTrilhaModal = (id) => {
   $('trilha-modal-objective').value = trilha?.objective || '';
   $('trilha-modal-description').value = trilha?.description || '';
   $('trilha-modal-status').value = trilha?.status || 'draft';
-  $('trilha-modal-tags').value = (trilha?.tags || []).join(', ');
-  renderTrilhaTagSuggest();
+  Tags.set($('trilha-modal-tags'), trilha?.tags || []);
   $('trilha-modal-title-label').textContent = trilha ? 'Editar trilha' : 'Nova trilha';
   $('trilha-modal-submit-label').textContent = trilha ? 'Salvar' : 'Criar trilha';
   $('trilha-modal-overlay').classList.add('visible');
   setTimeout(() => $('trilha-modal-title')?.focus(), 60);
 };
 
-// Tags já usadas em outras trilhas: um clique adiciona (mantém o vocabulário).
-const renderTrilhaTagSuggest = () => {
-  const used = new Set(trilhaCsv($('trilha-modal-tags').value));
-  const counts = new Map();
-  allTrilhas.forEach((t) => (t.tags || []).forEach((tag) => counts.set(tag, (counts.get(tag) || 0) + 1)));
-  const top = [...counts].sort((a, b) => b[1] - a[1]).map(([tag]) => tag)
-    .filter((tag) => !used.has(tag)).slice(0, 8);
-  $('trilha-tag-suggest').innerHTML = top.map((tag) =>
-    `<button type="button" class="chip tr-tag-pick" onclick="addTrilhaModalTag('${escHtml(tag)}')">${escHtml(tag)}</button>`
-  ).join('');
-};
-
-const addTrilhaModalTag = (tag) => {
-  const input = $('trilha-modal-tags');
-  input.value = [...trilhaCsv(input.value), tag].join(', ');
-  renderTrilhaTagSuggest();
-};
+// Sugestões de tag: a seleção vem do vocabulário no modal do componente Tags.
 
 const closeTrilhaModal = (e) => {
   if (e && e.target !== $('trilha-modal-overlay')) return;
@@ -330,7 +310,7 @@ const saveTrilhaFromModal = async (e) => {
     objective: $('trilha-modal-objective').value.trim(),
     description: $('trilha-modal-description').value,
     status: $('trilha-modal-status').value,
-    tags: trilhaCsv($('trilha-modal-tags').value),
+    tags: Tags.value($('trilha-modal-tags')),
   };
   try {
     const res = await fetch(id ? `/trilhas/${id}` : '/trilhas', {

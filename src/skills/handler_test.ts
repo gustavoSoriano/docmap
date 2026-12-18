@@ -1,4 +1,5 @@
 import { skillsApiHandler } from './handler.ts';
+import { ensureTags } from '../tags/store.ts';
 
 const assert: (
   condition: unknown,
@@ -50,6 +51,9 @@ Deno.test('skills api permits POST and PUT for headless clients', async () => {
     assert(collectionRes.status === 201, 'collection deveria ser criada');
     const collection = await jsonBody(collectionRes);
     const collectionId = String(collection.id);
+
+    // O vocabulário de tags é gerenciado: registra antes de criar.
+    await ensureTags(kv, ['Code Review', 'Review'], 'human');
 
     const createdRes = await request(kv, 'POST', '/skills', {
       name: 'analisar-pr',

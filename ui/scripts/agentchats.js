@@ -89,7 +89,7 @@ const openAgentChatModal = (id) => {
   $('ac-modal-edit-id').value = chat?.id || '';
   $('ac-modal-title').value = chat?.title || '';
   $('ac-modal-objective').value = chat?.objective || '';
-  $('ac-modal-tags').value = (chat?.tags || []).join(', ');
+  Tags.set($('ac-modal-tags'), chat?.tags || []);
   $('ac-modal-title-label').textContent = chat ? 'Editar chat' : 'Novo chat';
   $('ac-modal-submit-label').textContent = chat ? 'Salvar' : 'Criar chat';
   $('ac-modal-overlay').classList.add('visible');
@@ -109,7 +109,7 @@ const saveAgentChatFromModal = async (event) => {
   const editId = $('ac-modal-edit-id').value.trim();
   const title = $('ac-modal-title').value.trim();
   const objective = $('ac-modal-objective').value.trim();
-  const tags = $('ac-modal-tags').value.split(',').map((t) => t.trim()).filter(Boolean);
+  const tags = Tags.value($('ac-modal-tags'));
   try {
     const res = editId
       ? await fetch(`/agentchats/${editId}`, {

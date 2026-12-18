@@ -1,4 +1,5 @@
 import { agentChatsHandler } from './handler.ts';
+import { ensureTags } from '../tags/store.ts';
 
 const assert: (condition: unknown, message: string) => asserts condition = (
   condition,
@@ -17,6 +18,8 @@ const withHandler = async (
   const dir = await Deno.makeTempDir({ prefix: 'docmap-agentchats-' });
   const kv = await Deno.openKv(`${dir}/test.sqlite3`);
   try {
+    // O vocabulário de tags é gerenciado: registra antes de criar salas.
+    await ensureTags(kv, ['API', 'backend'], 'human');
     await fn(kv);
   } finally {
     kv.close();

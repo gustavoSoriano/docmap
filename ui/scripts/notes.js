@@ -133,7 +133,7 @@ const newNote = () => {
   currentNote = null;
   $('note-title-input').value = '';
   noteEditorSetMarkdown('');
-  $('note-tags-input').value = '';
+  Tags.set($('note-tags-input'), []);
   $('note-cat-input').value = '';
   updateCatDot();
   $('note-id-badge').style.display = 'none';
@@ -239,7 +239,7 @@ const fillEditor = (note, { keepBody = false } = {}) => {
   $('note-title-input').value = note.title;
   if (keepBody) noteEditorMarkSaved(note.content ?? '');
   else noteEditorSetMarkdown(note.content);
-  $('note-tags-input').value = (note.tags || []).join(', ');
+  Tags.set($('note-tags-input'), note.tags || []);
   $('note-cat-input').value = catDisplayName(note.category) || '';
   updateCatDot();
   const badge = $('note-id-badge');
@@ -256,7 +256,7 @@ const fillEditor = (note, { keepBody = false } = {}) => {
 const saveCurrentNote = async () => {
   const title = $('note-title-input').value.trim();
   const content = noteEditorGetMarkdown().trim();
-  const tags = $('note-tags-input').value.split(',').map((t) => t.trim()).filter(Boolean);
+  const tags = Tags.value($('note-tags-input'));
   const category = $('note-cat-input').value.trim();
   if (!title) { $('note-title-input').focus(); toast('Dê um título à nota'); return null; }
 
@@ -268,6 +268,11 @@ const saveCurrentNote = async () => {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ title, content, tags, category }),
     });
+    if (!res.ok) {
+      toast('Erro ao salvar — confira as tags (Ajustes › Tags)');
+      console.error('salvar nota:', await res.text());
+      return null;
+    }
     currentNote = await res.json();
     fillEditor(currentNote, { keepBody: true });
     const [listRes, catsRes] = await Promise.all([fetch('/notes'), fetch('/categories')]);

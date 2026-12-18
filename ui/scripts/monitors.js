@@ -128,6 +128,7 @@ const renderMonitorDetail = (m) => {
   $('mon-title').textContent = m.title || 'Sem título';
   renderMonitorStatusSelect(m);
   $('mon-objective').textContent = m.objective || '(sem objetivo)';
+  renderMonitorTags(m);
 
   const review = $('mon-review');
   if (m.status === 'review') {
@@ -165,6 +166,15 @@ const renderMonitorDetail = (m) => {
 
 // Estados que o humano escolhe; `halted`/`review` só aparecem quando são o atual.
 const MON_MANUAL_STATUS = ['active', 'paused', 'done'];
+
+// Tags no detalhe (antes eram gravadas e nunca exibidas).
+const renderMonitorTags = (m) => {
+  const box = $('mon-detail-tags');
+  if (!box) return;
+  const tags = m.tags || [];
+  box.innerHTML = tags.map((t) => `<span class="chip">${ICON('tag')}${escHtml(t)}</span>`).join('');
+  box.hidden = !tags.length;
+};
 
 const renderMonitorStatusSelect = (m) => {
   const select = $('mon-status');
@@ -388,7 +398,7 @@ const openMonitorModal = (id) => {
     ? new Date(m.limits.expiresAt).toISOString().slice(0, 10)
     : '';
   setMonitorApproval(m ? m.requireDoneApproval === true : false);
-  $('mon-f-tags').value = (m?.tags || []).join(', ');
+  Tags.set($('mon-f-tags'), m?.tags || []);
   $('mon-modal-overlay').classList.add('visible');
 };
 
@@ -490,8 +500,7 @@ const saveMonitorFromModal = async (e) => {
     guardrails: monGuardrailDraft,
     doneCriteria: monCriteriaDraft,
     requireDoneApproval: $('mon-f-approval').getAttribute('aria-checked') === 'true',
-    tags: String($('mon-f-tags').value || '')
-      .split(',').map((v) => v.trim()).filter(Boolean),
+    tags: Tags.value($('mon-f-tags')),
     limits: {
       maxRunsPerDay: Number($('mon-f-runs-day').value),
       maxTokensPerDay: Number($('mon-f-tokens-day').value),

@@ -7,6 +7,7 @@ import {
   updateFavorite,
 } from './store.ts';
 import { badRequest, json, notFound } from '../server/response.ts';
+import { checkRecordTags } from '../tags/handler.ts';
 import type { CreateFavoriteInput, UpdateFavoriteInput } from './types.ts';
 
 export const favoritesHandler =
@@ -37,6 +38,8 @@ export const favoritesHandler =
       if (!input.title || !input.url || !input.type || !input.category) {
         return badRequest('title, url, type and category are required');
       }
+      const tagCheck = await checkRecordTags(kv, input.tags);
+      if (tagCheck) return tagCheck;
       return json(await createFavorite(kv, input), 201);
     }
 
@@ -53,6 +56,9 @@ export const favoritesHandler =
       } catch {
         return badRequest('Invalid JSON');
       }
+      const input = body as UpdateFavoriteInput;
+      const tagCheck = await checkRecordTags(kv, input.tags);
+      if (tagCheck) return tagCheck;
       const updated = await updateFavorite(kv, id, body as UpdateFavoriteInput);
       if (!updated) return notFound();
       return json(updated);

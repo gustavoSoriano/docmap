@@ -15,6 +15,7 @@ import {
 } from './store.ts';
 import { clearAllDbs, clearCollectionDb } from './executor.ts';
 import { badRequest, conflict, json, notFound } from '../server/response.ts';
+import { checkRecordTags } from '../tags/handler.ts';
 import { HTTP_METHODS } from './types.ts';
 import type {
   CreateCollectionInput,
@@ -58,6 +59,8 @@ export const mocksHandler =
         }
         const { name, tags } = body as CreateCollectionInput;
         if (!name?.trim()) return badRequest('name required');
+        const tagCheck = await checkRecordTags(kv, tags);
+        if (tagCheck) return tagCheck;
         return json(
           await createCollection(kv, { name: name.trim(), tags }),
           201,
@@ -73,6 +76,8 @@ export const mocksHandler =
         }
         const { name, tags } = body as CreateCollectionInput;
         if (!name?.trim()) return badRequest('name required');
+        const tagCheck = await checkRecordTags(kv, tags);
+        if (tagCheck) return tagCheck;
         const updated = await updateCollection(kv, colId, {
           name: name.trim(),
           tags,
@@ -146,6 +151,8 @@ export const mocksHandler =
           `Duplicate endpoint: ${input.method} ${trimmedPath} already exists in collection`,
         );
       }
+      const tagCheck = await checkRecordTags(kv, input.tags);
+      if (tagCheck) return tagCheck;
       return json(
         await createMock(kv, {
           ...input,
@@ -170,6 +177,8 @@ export const mocksHandler =
       ) {
         return badRequest(`method must be one of: ${HTTP_METHODS.join(', ')}`);
       }
+      const tagCheck = await checkRecordTags(kv, input.tags);
+      if (tagCheck) return tagCheck;
 
       const existing = await getMock(kv, id);
       if (!existing) return notFound();

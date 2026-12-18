@@ -1,6 +1,7 @@
 // Rotas de monitors — compartilhadas pela UI (:3333) e pela AI API (:3334).
 
 import { badRequest, conflict, json, notFound } from '../server/response.ts';
+import { checkRecordTags } from '../tags/handler.ts';
 import { parseStatusChange, reasonFor } from './status-change.ts';
 import type {
   CreateMonitorInput,
@@ -187,6 +188,11 @@ export const monitorsHandler =
         ) {
           return badRequest('title e objective são obrigatórios');
         }
+        const tagCheck = await checkRecordTags(
+          kv,
+          (body as { tags?: unknown }).tags,
+        );
+        if (tagCheck) return tagCheck;
         const created = await createMonitor(
           kv,
           body as unknown as CreateMonitorInput,
@@ -207,6 +213,11 @@ export const monitorsHandler =
 
     if (!second && req.method === 'PUT') {
       const body = await bodyOf(req);
+      const tagCheck = await checkRecordTags(
+        kv,
+        (body as { tags?: unknown }).tags,
+      );
+      if (tagCheck) return tagCheck;
       const updated = await updateMonitor(
         kv,
         first,

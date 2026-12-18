@@ -31,6 +31,7 @@ import { badRequest, html, json, notFound } from '../server/response.ts';
 import { checkDeps } from './health.ts';
 import { type GeneratePodcastInput, type UpdatePodcastInput } from './types.ts';
 import { normalizeTags } from '../tags/normalize.ts';
+import { checkRecordTags } from '../tags/handler.ts';
 
 const MAX_TITLE = 120;
 
@@ -185,6 +186,8 @@ export const podcastsHandler =
       if (title.length > MAX_TITLE) {
         return badRequest(`title: máx ${MAX_TITLE} chars`);
       }
+      const tagCheck = await checkRecordTags(kv, input.tags);
+      if (tagCheck) return tagCheck;
 
       const hasContent = input.content != null &&
         input.content.trim().length > 0;
@@ -316,6 +319,11 @@ export const podcastsHandler =
       } catch {
         return badRequest('JSON inválido');
       }
+      const tagCheck = await checkRecordTags(
+        kv,
+        (body as UpdatePodcastInput).tags,
+      );
+      if (tagCheck) return tagCheck;
       const updated = await updatePodcast(kv, id, body as UpdatePodcastInput);
       if (!updated) return notFound();
       const payload = withLink(

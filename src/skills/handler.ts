@@ -13,6 +13,7 @@ import {
 } from './store.ts';
 import { badRequest, conflict, json, notFound } from '../server/response.ts';
 import { toSlug } from './store.ts';
+import { checkRecordTags } from '../tags/handler.ts';
 import type {
   CreateSkillCollectionInput,
   CreateSkillInput,
@@ -189,6 +190,8 @@ const postSkill = async (kv: Deno.Kv, req: Request): Promise<Response> => {
   }
   const invalidCollection = await validateCollection(kv, input.collectionId);
   if (invalidCollection) return invalidCollection;
+  const tagCheck = await checkRecordTags(kv, input.tags);
+  if (tagCheck) return tagCheck;
   return json(await createSkill(kv, input), 201);
 };
 
@@ -211,6 +214,8 @@ const putSkill = async (
   }
   const invalidCollection = await validateCollection(kv, input.collectionId);
   if (invalidCollection) return invalidCollection;
+  const tagCheck = await checkRecordTags(kv, input.tags);
+  if (tagCheck) return tagCheck;
   const existing = await resolveSkill(kv, id);
   if (!existing) return notFound();
   const updated = await updateSkill(kv, existing.id, input);

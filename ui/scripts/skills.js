@@ -303,7 +303,7 @@ const newSkill = () => {
   $('skill-title-input').value   = '';
   $('skill-name-input').value    = '';
   $('skill-desc-input').value    = '';
-  $('skill-tags-input').value    = '';
+  Tags.set($('skill-tags-input'), []);
   $('skill-content-textarea').value = '';
   $('skill-name-badge').textContent = '';
   populateSkillCollectionSelect(activeSkillCollectionId);
@@ -318,7 +318,7 @@ const fillSkillEditor = (s) => {
   $('skill-title-input').value      = s.title;
   $('skill-name-input').value       = s.name;
   $('skill-desc-input').value       = s.description || '';
-  $('skill-tags-input').value       = (s.tags||[]).join(', ');
+  Tags.set($('skill-tags-input'), s.tags || []);
   $('skill-content-textarea').value = s.content;
   $('skill-name-badge').textContent = '@' + s.name;
   populateSkillCollectionSelect(s.collectionId);
@@ -357,7 +357,7 @@ const saveCurrentSkill = async () => {
   const name    = $('skill-name-input').value.trim();
   const desc    = $('skill-desc-input').value.trim();
   const content = $('skill-content-textarea').value.trim();
-  const tags    = $('skill-tags-input').value.split(',').map((t) => t.trim()).filter(Boolean);
+  const tags    = Tags.value($('skill-tags-input'));
 
   if (!title)   { $('skill-title-input').focus(); return toast('Dê um título à skill'); }
   if (!content) { $('skill-content-textarea').focus(); return toast('Conteúdo vazio'); }

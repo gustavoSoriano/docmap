@@ -284,8 +284,15 @@
   animation: pod-pulse 1.6s ease-in-out infinite;
 }
 @keyframes pod-pulse {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: .35; transform: scale(.7); }
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: .35;
+    transform: scale(.7);
+  }
 }
 
 /* ════════ Ilha do player ════════ */
@@ -302,8 +309,10 @@
 
 /* barra superior: pasta e tags discretas + ações (58px, alinha com a sidebar) */
 #pod-head {
-  height: var(--head-h);
-  padding: 0 18px 0 var(--pod-pad);
+  /* altura mínima padrão (58px); cresce se o campo de tags quebrar em 2+ linhas */
+  min-height: var(--head-h);
+  height: auto;
+  padding: 6px 18px 6px var(--pod-pad);
   display: flex;
   align-items: center;
   gap: 8px;

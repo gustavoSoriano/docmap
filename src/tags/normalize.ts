@@ -7,7 +7,9 @@
 // Regras: minúsculo · sem acentos · [^a-z0-9] vira hífen · sem hífen nas pontas
 // · sem vazios · sem duplicatas (preserva ordem de 1ª aparição).
 
-const slugTag = (raw: string): string =>
+// slugTag fica público: o cadastro do vocabulário (src/tags/store.ts) usa a
+// MESMA função para derivar o id da tag a partir do nome — nunca duas regras.
+export const slugTag = (raw: string): string =>
   raw
     .normalize('NFD') // separa letra-base do diacrítico (ã → a + ˜)
     .replace(/[̀-ͯ]/g, '') // remove os diacríticos combinantes

@@ -19,6 +19,7 @@ Você é SOMENTE agente de chat. Nunca invente IDs nem ignore a inbox.
 - título: ${chat.title}
 - objetivo do usuário: ${chat.objective || '(defina com o usuário no chat)'}
 - tags: ${(chat.tags ?? []).join(', ') || '(sem tags)'}
+- vocabulário de tags: ${API}/tags — use SÓ tags existentes; tag nova exige consentimento do usuário (regras em GET ${API}/headless/manual?feature=tags)
 - UI humana: ${UI}/#chat/${chat.id}
 
 ## Entrar na sala

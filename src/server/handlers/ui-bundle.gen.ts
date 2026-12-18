@@ -32120,8 +32120,15 @@ body.embed #stage {
   animation: pod-pulse 1.6s ease-in-out infinite;
 }
 @keyframes pod-pulse {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: .35; transform: scale(.7); }
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: .35;
+    transform: scale(.7);
+  }
 }
 
 /* ════════ Ilha do player ════════ */
@@ -32138,8 +32145,10 @@ body.embed #stage {
 
 /* barra superior: pasta e tags discretas + ações (58px, alinha com a sidebar) */
 #pod-head {
-  height: var(--head-h);
-  padding: 0 18px 0 var(--pod-pad);
+  /* altura mínima padrão (58px); cresce se o campo de tags quebrar em 2+ linhas */
+  min-height: var(--head-h);
+  height: auto;
+  padding: 6px 18px 6px var(--pod-pad);
   display: flex;
   align-items: center;
   gap: 8px;
@@ -33906,6 +33915,11 @@ svg#kg-svg.kg-has-sel .kg-node:not(.kg-dim) .kg-label {
   font-stretch: var(--stretch-display);
   letter-spacing: -.015em;
   line-height: 1.15;
+}
+.mon-detail-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
 }
 #mon-toolbar-actions {
   display: flex;
@@ -36339,6 +36353,278 @@ body.vfab-dragging { user-select: none; }
 .voice-health-note { margin: 4px 0 0; color: var(--text-3); font-size: var(--fs-xs); }
 
 </style>
+    <style>
+/* ════════ Campo de tags — seleção no vocabulário ════════ */
+/* O input original fica oculto; o campo visível é um trigger em forma de
+   caixa (borda/raio/altura dos campos do app) que mostra os chips e abre o
+   modal "Selecionar tags". Sem digitação, sem dropdown posicionado. */
+
+.tags-input-hidden {
+  display: none !important;
+}
+
+.tags-trigger {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 38px;
+  padding: 5px 8px;
+  border: 1px solid var(--border-mid);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  cursor: pointer;
+  transition: border-color var(--dur), box-shadow var(--dur);
+}
+
+/* Em linhas flex (toolbars), o trigger ocupa o espaço restante como o input
+   fazia. NÃO usar flex-basis global: em pai flex-coluna vira altura. */
+#skill-toolbar > .tags-trigger,
+#macro-desc-row > .tags-trigger {
+  flex: 1 1 160px;
+  width: auto;
+  min-width: 140px;
+}
+
+.tags-trigger:hover {
+  border-color: var(--border-hi);
+}
+
+.tags-trigger:focus-visible {
+  outline: none;
+  border-color: var(--info-line);
+  box-shadow: 0 0 0 3px var(--info-dim);
+}
+
+.tags-trigger-placeholder {
+  padding: 0 4px;
+  color: var(--text-3);
+  font-size: var(--fs-sm);
+}
+
+.tag-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 26px;
+  max-width: 220px;
+  padding: 0 4px 0 9px;
+  border-radius: var(--r-xs);
+  background: var(--surface-4);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  font-weight: 560;
+}
+
+/* rótulo do chip: uma linha só — slug longo termina em "…" (tooltip mostra
+   o nome inteiro). Sem isto, um slug comprido quebra e vaza do chip. */
+.tag-chip-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Nos campos inline (Notas/Podcasts) o espaço é menor: chip mais curto para
+   caberem 2 + "+N" numa linha. */
+#note-tags-field .tag-chip,
+#pod-tags-field .tag-chip {
+  max-width: 150px;
+}
+
+.tag-chip-more {
+  padding: 0 9px;
+  color: var(--text-3);
+}
+
+.tag-chip-x {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--text-3);
+  cursor: pointer;
+  transition: background var(--dur), color var(--dur);
+}
+
+.tag-chip-x:hover {
+  background: var(--danger-dim);
+  color: var(--danger);
+}
+
+.tag-chip-x .ico,
+.tag-chip-x svg {
+  width: 12px;
+  height: 12px;
+}
+
+/* Notas e Podcasts: o próprio label (ícone + borda) é o campo — o trigger
+   vive dentro dele sem caixa própria e o label cresce com os chips. */
+#note-tags-field .tags-trigger,
+#pod-tags-field .tags-trigger {
+  flex: 1;
+  width: auto;
+  min-height: 22px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  gap: 5px;
+}
+
+#note-tags-field.tags-inline-host,
+#pod-tags-field.tags-inline-host {
+  height: auto;
+  min-height: 32px;
+  padding-top: 3px;
+  padding-bottom: 3px;
+}
+
+#pod-tags-field.tags-inline-host {
+  min-height: 34px;
+}
+
+/* ════════ Modal Selecionar tags ════════ */
+
+.tags-picker-overlay {
+  z-index: 240;
+}
+
+#tags-picker-modal {
+  width: min(460px, 100%);
+}
+
+#tags-picker-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: min(360px, 46vh);
+  overflow-y: auto;
+  margin: 0 -4px;
+  padding: 0 4px;
+}
+
+.tag-pick-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--dur), background var(--dur);
+}
+
+.tag-pick-row:hover {
+  border-color: var(--border-hi);
+}
+
+.tag-pick-row.selected {
+  border-color: var(--info-line);
+  background: var(--surface-3);
+}
+
+.tag-pick-check {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  border: 1px solid var(--border-hi);
+  border-radius: 4px;
+  color: var(--info);
+}
+
+.tag-pick-row.selected .tag-pick-check {
+  border-color: var(--info-line);
+  background: var(--info-dim);
+}
+
+.tag-pick-check .ico,
+.tag-pick-check svg {
+  width: 12px;
+  height: 12px;
+}
+
+.tag-pick-row strong {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.tag-pick-id {
+  color: var(--text-4);
+  font-size: var(--fs-xs);
+}
+
+.tag-pick-uses {
+  margin-left: auto;
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+  white-space: nowrap;
+}
+
+/* ════════ Gestão de tags — gêmeo do modal de Categorias ════════ */
+
+#tags-modal {
+  width: min(580px, 100%);
+}
+
+#tags-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: min(340px, 38vh);
+  overflow-y: auto;
+  margin: 0 -8px;
+  padding: 0 8px;
+}
+
+#tags-new {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.tag-row-origin {
+  height: 20px;
+  padding: 0 7px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--r-xs);
+  background: var(--warn-dim);
+  color: var(--warn);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.tag-row-protected {
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+  white-space: nowrap;
+}
+
+</style>
   </head>
   <body>
     <div id="body-main">
@@ -36620,6 +36906,75 @@ body.vfab-dragging { user-select: none; }
                 onclick="closeCatsModal()">Fechar</button>
               <button type="button" class="app-primary-btn"
                 onclick="createCatFromModal()">
+                <span data-icon="plus"></span>
+                <span>Criar</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Selecionar tags — marcar/desmarcar do vocabulário ( clicar no campo ) -->
+        <div class="app-modal-overlay tags-picker-overlay" id="tags-picker-overlay"
+          onclick="Tags.closePicker(event)">
+          <div class="app-modal" id="tags-picker-modal" role="dialog"
+            aria-label="Selecionar tags">
+            <div class="app-modal-head">
+              <span>Selecionar tags</span>
+              <button type="button" onclick="Tags.closePicker()"
+                title="Fechar" aria-label="Fechar" data-icon="x"></button>
+            </div>
+            <div class="app-modal-body">
+              <input id="tags-picker-search" type="text"
+                placeholder="Buscar tags" aria-label="Buscar tags"
+                autocomplete="off" spellcheck="false"
+                oninput="Tags.pickerSearch(this.value)" />
+              <div id="tags-picker-list"></div>
+            </div>
+            <div class="app-modal-actions">
+              <button type="button" class="ghost-btn"
+                onclick="Tags.clearPicker()">Limpar seleção</button>
+              <button type="button" class="app-primary-btn"
+                onclick="Tags.closePicker()">Concluir</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tags: vocabulário gerenciado ( gêmeo do cadastro de categorias ) -->
+        <div class="app-modal-overlay" id="tags-modal-overlay"
+          onclick="closeTagsAdmin(event)">
+          <div class="app-modal" id="tags-modal" role="dialog"
+            aria-label="Gerenciar tags">
+            <div class="app-modal-head">
+              <span>Tags</span>
+              <button type="button" onclick="closeTagsAdmin()"
+                title="Fechar" aria-label="Fechar" data-icon="x"></button>
+            </div>
+            <div class="app-modal-body">
+              <input id="tags-search" type="text"
+                placeholder="Buscar tags" aria-label="Buscar tags"
+                autocomplete="off" spellcheck="false"
+                oninput="filterTagsDebounced(this.value)" />
+              <div id="tags-list"></div>
+              <div id="tags-new">
+                <div class="cat-section-label">Nova tag</div>
+                <div class="app-form-grid">
+                  <label>
+                    <span>Nome</span>
+                    <input id="tags-new-name" placeholder="Ex.: Produto" />
+                  </label>
+                  <label>
+                    <span>Descrição para a IA</span>
+                    <input id="tags-new-desc"
+                      placeholder="Ex.: temas de produto e roadmap" />
+                  </label>
+                </div>
+              </div>
+            </div>
+            <div class="app-modal-actions">
+              <button type="button" class="app-secondary-btn"
+                onclick="closeTagsAdmin()">Fechar</button>
+              <button type="button" class="app-primary-btn"
+                onclick="createTagFromModal()">
                 <span data-icon="plus"></span>
                 <span>Criar</span>
               </button>
@@ -37254,12 +37609,10 @@ body.vfab-dragging { user-select: none; }
                 </label>
                 <label>
                   <span>Tags</span>
-                  <input id="trilha-modal-tags"
-                    placeholder="api, backend, produto">
+                  <input id="trilha-modal-tags" placeholder="Selecionar tags…">
                   <span class="tr-field-hint">A tag liga a trilha ao acervo:
                     notas, skills e macros com a mesma tag entram no
-                    Arsenal.</span>
-                  <span id="trilha-tag-suggest"></span>
+                    Arsenal. Novas tags nascem em Ajustes › Tags.</span>
                 </label>
               </div>
             </div>
@@ -37689,6 +38042,7 @@ body.vfab-dragging { user-select: none; }
                 <div id="mon-toolbar-top">
                   <div id="mon-title-wrap">
                     <div id="mon-title" class="display"></div>
+                    <div id="mon-detail-tags" class="mon-detail-tags" hidden></div>
                     <select id="mon-status" class="sel mon-status-sel"
                       onchange="changeMonitorStatus(this.value)"
                       title="Alterar status do monitor"
@@ -38056,7 +38410,7 @@ body.vfab-dragging { user-select: none; }
                 </button>
               </div>
               </div>
-              <label><span class="app-field-label">Tags (separadas por vírgula)</span>
+              <label><span class="app-field-label">Tags</span>
                 <input id="mon-f-tags" type="text" placeholder="infra, alertas">
               </label>
             </div>
@@ -38106,7 +38460,7 @@ body.vfab-dragging { user-select: none; }
                 <textarea id="src-f-desc" rows="3" maxlength="2000"
                   placeholder="O que este tema acompanha e por quê."></textarea>
               </label>
-              <label><span class="app-field-label">Tags (separadas por vírgula)</span>
+              <label><span class="app-field-label">Tags</span>
                 <input id="src-f-tags" type="text" placeholder="cupons, contrato">
               </label>
               <div class="src-list-field">
@@ -38264,7 +38618,6 @@ body.vfab-dragging { user-select: none; }
               <label>
                 <span>Tags</span>
                 <input id="ac-modal-tags" placeholder="api, backend, produto">
-                <small class="ac-field-hint">Separe por vírgula.</small>
               </label>
             </div>
             <div class="app-modal-actions">
@@ -38529,10 +38882,8 @@ body.vfab-dragging { user-select: none; }
               <div class="fav-cat-sel" id="fav-cat-sel"></div>
             </div>
             <div class="fav-field">
-              <div class="app-field-label">Tags <span class="fav-field-hint">Enter ou vírgula para adicionar</span></div>
-              <div class="fav-tags-wrap" id="fav-modal-tags-wrap">
-                <input class="fav-tags-input" id="fav-modal-tags-input" placeholder="api, design">
-              </div>
+              <div class="app-field-label">Tags</div>
+              <input class="fav-tags-input" id="fav-modal-tags-input" placeholder="Selecionar tags…">
             </div>
             <label>
               <span>Nota <span class="fav-field-hint">Opcional</span></span>
@@ -38720,6 +39071,13 @@ body.vfab-dragging { user-select: none; }
                 <span class="settings-row-hint">Alterna entre escuro e claro</span>
               </span>
               <span class="settings-row-value" id="settings-theme-label"></span>
+            </div>
+            <div class="settings-row" onclick="openTagsAdmin()">
+              <span class="settings-row-main">
+                <span class="settings-row-label">Tags</span>
+                <span class="settings-row-hint">Vocabulário: criar, renomear, fundir, descrever</span>
+              </span>
+              <span data-icon="tag"></span>
             </div>
             <div class="settings-row" onclick="copyHeadlessBootstrap()">
               <span class="settings-row-main">
@@ -39063,6 +39421,260 @@ const promptDialog = (message, opts = {}) =>
     document.addEventListener('keydown', onKey, true);
     setTimeout(() => input.focus(), 0);
   });
+
+</script>
+    <script>
+// ════ Campo de tags — componente compartilhado das telas ════
+// Campo de SELEÇÃO: um botão em forma de campo mostra os chips das tags
+// escolhidas; clicar abre o modal "Selecionar tags" com a lista do
+// vocabulário para marcar/desmarcar (como o modal de Categorias). Não se
+// digita tag: está fora do vocabulário não existe — tags novas nascem em
+// Ajustes › Tags (ou pela IA, com consentimento).
+//
+// Uso nas telas:
+//   Tags.value(input)      → string[] (slugs escolhidos)
+//   Tags.set(input, tags)  → preenche os chips
+//   Tags.init(input)       → aplicado no boot para os ids conhecidos
+'use strict';
+
+const Tags = (() => {
+  const TTL = 15000;
+  const cache = { list: [], at: 0 };
+  let picker = null; // { input }
+
+  const api = async (method, path, body) => {
+    // Relativo: a UI pode rodar em qualquer porta (isolação de teste).
+    const res = await fetch(path, {
+      method,
+      ...(body !== undefined
+        ? { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }
+        : {}),
+    });
+    if (!res.ok) throw new Error(\`tags: HTTP \${res.status}\`);
+    return res.json();
+  };
+
+  const vocab = async (force = false) => {
+    if (!force && cache.list.length && Date.now() - cache.at < TTL) {
+      return cache.list;
+    }
+    const list = await api('GET', '/tags');
+    cache.list = list || [];
+    cache.at = Date.now();
+    return cache.list;
+  };
+
+  const refresh = () => { cache.at = 0; };
+
+  const norm = (t) => String(t || '').trim().toLowerCase();
+
+  // Aceita id (slug) ou rótulo — usado pela gestão (renomear/fundir).
+  const matchExact = (text) => {
+    const q = norm(text);
+    if (!q) return null;
+    return cache.list.find((t) => t.id === q || t.name.toLowerCase() === q) ||
+      null;
+  };
+
+  // ── trigger (o campo em si) ──
+  const stateOf = (input) => input._tagsState || null;
+
+  const triggerHtml = (chips, max) => {
+    if (!chips.length) {
+      return '<span class="tags-trigger-placeholder">Selecionar tags…</span>';
+    }
+    // Resumo compacto (padrão das listas do app): mostra parte dos chips e
+    // "+N" — todas ficam visíveis/gerenciáveis no modal de seleção.
+    const shown = chips.slice(0, max);
+    const rest = chips.length - shown.length;
+    return shown.map((slug) => \`
+      <span class="tag-chip" title="#\${escHtml(slug)}"><span class="tag-chip-label">#\${escHtml(slug)}</span><button type="button"
+        class="tag-chip-x" data-rm="\${escHtml(slug)}"
+        aria-label="Remover tag \${escHtml(slug)}">\${ICON('x')}</button></span>\`).join('') +
+      (rest > 0 ? \`<span class="tag-chip tag-chip-more">+\${rest}</span>\` : '');
+  };
+
+  const renderTrigger = (input) => {
+    const st = stateOf(input);
+    if (!st) return;
+    st.trigger.innerHTML = triggerHtml(st.chips, st.max);
+  };
+
+  const INLINE_IDS = ['note-tags-input', 'pod-tags-input'];
+
+  const init = (input) => {
+    if (!input || input._tagsState) return;
+    const trigger = document.createElement('div');
+    trigger.className = 'tags-trigger';
+    trigger.setAttribute('role', 'button');
+    trigger.setAttribute('tabindex', '0');
+    trigger.setAttribute('aria-haspopup', 'dialog');
+    trigger.setAttribute('aria-label', 'Selecionar tags');
+    input.parentNode.insertBefore(trigger, input);
+    input.classList.add('tags-input-hidden');
+    // Notas e Podcasts: o label (ícone + borda) é o próprio campo — a classe
+    // solta a altura fixa dele para os chips poderem quebrar linha.
+    input.parentNode.classList.add('tags-inline-host');
+    input._tagsState = { chips: [], trigger, max: INLINE_IDS.includes(input.id) ? 2 : 4 };
+    renderTrigger(input);
+
+    trigger.addEventListener('click', (ev) => {
+      const rm = ev.target.closest('.tag-chip-x');
+      if (rm) {
+        ev.stopPropagation();
+        const st = stateOf(input);
+        st.chips = st.chips.filter((s) => s !== rm.dataset.rm);
+        renderTrigger(input);
+        return;
+      }
+      openPicker(input);
+    });
+    trigger.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Enter' || ev.key === ' ') {
+        ev.preventDefault();
+        openPicker(input);
+      }
+    });
+  };
+
+  // ── modal de seleção ──
+  const renderPicker = (q) => {
+    if (!picker) return;
+    const listEl = document.getElementById('tags-picker-list');
+    if (!listEl) return;
+    if (!cache.list.length) {
+      listEl.innerHTML =
+        '<div class="cats-empty">Nenhuma tag no vocabulário ainda.<br>' +
+        '<button type="button" class="ghost-btn" onclick="Tags.openAdminFromPicker()">' +
+        \`\${ICON('settings')} Abrir gestão de tags</button></div>\`;
+      return;
+    }
+    const query = norm(q);
+    const rows = cache.list.filter((t) =>
+      !query || t.id.includes(query) || t.name.toLowerCase().includes(query) ||
+      (t.description || '').toLowerCase().includes(query)
+    );
+    if (!rows.length) {
+      listEl.innerHTML =
+        \`<div class="cats-empty">Nada encontrado para “\${escHtml(q)}”.</div>\`;
+      return;
+    }
+    const st = stateOf(picker.input);
+    listEl.innerHTML = rows.map((t) => {
+      const sel = st.chips.includes(t.id);
+      const uses = t.uses?.total ?? 0;
+      return \`<button type="button" class="tag-pick-row\${sel ? ' selected' : ''}"
+        data-id="\${escHtml(t.id)}" aria-pressed="\${sel ? 'true' : 'false'}">
+        <span class="tag-pick-check">\${sel ? ICON('check') : ''}</span>
+        <strong>\${escHtml(t.name)}</strong>
+        \${t.name !== t.id ? \`<span class="tag-pick-id">#\${escHtml(t.id)}</span>\` : ''}
+        \${uses ? \`<span class="tag-pick-uses">\${uses} \${uses === 1 ? 'uso' : 'usos'}</span>\` : ''}
+      </button>\`;
+    }).join('');
+  };
+
+  const pickerSearch = (q) => renderPicker(q);
+
+  const toggleChip = (slug) => {
+    if (!picker) return;
+    const st = stateOf(picker.input);
+    st.chips = st.chips.includes(slug)
+      ? st.chips.filter((s) => s !== slug)
+      : [...st.chips, slug];
+    renderTrigger(picker.input);
+    renderPicker(document.getElementById('tags-picker-search')?.value || '');
+  };
+
+  const openPicker = async (input) => {
+    picker = { input };
+    const overlay = document.getElementById('tags-picker-overlay');
+    const search = document.getElementById('tags-picker-search');
+    if (!overlay) return;
+    if (search) search.value = '';
+    overlay.classList.add('visible');
+    try {
+      await vocab();
+    } catch { /* lista vazia mostra a dica */ }
+    renderPicker('');
+    setTimeout(() => search?.focus(), 40);
+  };
+
+  const closePicker = (e) => {
+    if (e && e.target !== e.currentTarget && e.type === 'click') return;
+    document.getElementById('tags-picker-overlay')?.classList.remove('visible');
+    picker = null;
+  };
+
+  const clearPicker = () => {
+    if (!picker) return;
+    stateOf(picker.input).chips = [];
+    renderTrigger(picker.input);
+    renderPicker(document.getElementById('tags-picker-search')?.value || '');
+  };
+
+  const openAdminFromPicker = () => {
+    closePicker();
+    if (typeof openTagsAdmin === 'function') openTagsAdmin();
+  };
+
+  const value = (input) => {
+    const st = stateOf(input);
+    return st ? [...st.chips] : [];
+  };
+
+  const set = (input, tags) => {
+    const st = stateOf(input);
+    if (!st) return;
+    st.chips = [...new Set(tags || [])];
+    renderTrigger(input);
+  };
+
+  const BOOT_IDS = [
+    'note-tags-input',
+    'skill-tags-input',
+    'macro-tags-input',
+    'mock-tags-input',
+    'task-tags-input',
+    'pod-tags-input',
+    'trilha-modal-tags',
+    'ac-modal-tags',
+    'mon-f-tags',
+    'src-f-tags',
+    'fav-modal-tags-input',
+  ];
+
+  const boot = () => {
+    BOOT_IDS.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) init(el);
+    });
+    // Lista da seleção: um clique alterna a tag.
+    document.getElementById('tags-picker-list')?.addEventListener('click', (ev) => {
+      const row = ev.target.closest('.tag-pick-row');
+      if (row) toggleChip(row.dataset.id);
+    });
+    vocab().catch(() => {});
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+
+  return {
+    vocab,
+    refresh,
+    matchExact,
+    value,
+    set,
+    init,
+    pickerSearch,
+    closePicker,
+    clearPicker,
+    openAdminFromPicker,
+  };
+})();
 
 </script>
     <script>
@@ -40068,7 +40680,7 @@ const newNote = () => {
   currentNote = null;
   $('note-title-input').value = '';
   noteEditorSetMarkdown('');
-  $('note-tags-input').value = '';
+  Tags.set($('note-tags-input'), []);
   $('note-cat-input').value = '';
   updateCatDot();
   $('note-id-badge').style.display = 'none';
@@ -40174,7 +40786,7 @@ const fillEditor = (note, { keepBody = false } = {}) => {
   $('note-title-input').value = note.title;
   if (keepBody) noteEditorMarkSaved(note.content ?? '');
   else noteEditorSetMarkdown(note.content);
-  $('note-tags-input').value = (note.tags || []).join(', ');
+  Tags.set($('note-tags-input'), note.tags || []);
   $('note-cat-input').value = catDisplayName(note.category) || '';
   updateCatDot();
   const badge = $('note-id-badge');
@@ -40191,7 +40803,7 @@ const fillEditor = (note, { keepBody = false } = {}) => {
 const saveCurrentNote = async () => {
   const title = $('note-title-input').value.trim();
   const content = noteEditorGetMarkdown().trim();
-  const tags = $('note-tags-input').value.split(',').map((t) => t.trim()).filter(Boolean);
+  const tags = Tags.value($('note-tags-input'));
   const category = $('note-cat-input').value.trim();
   if (!title) { $('note-title-input').focus(); toast('Dê um título à nota'); return null; }
 
@@ -40203,6 +40815,11 @@ const saveCurrentNote = async () => {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ title, content, tags, category }),
     });
+    if (!res.ok) {
+      toast('Erro ao salvar — confira as tags (Ajustes › Tags)');
+      console.error('salvar nota:', await res.text());
+      return null;
+    }
     currentNote = await res.json();
     fillEditor(currentNote, { keepBody: true });
     const [listRes, catsRes] = await Promise.all([fetch('/notes'), fetch('/categories')]);
@@ -40953,7 +41570,7 @@ const newMacro = () => {
   $('macro-title-input').value = '';
   $('macro-desc-input').value  = '';
   $('macro-input-label').value = '';
-  $('macro-tags-input').value  = '';
+  Tags.set($('macro-tags-input'), []);
   $('macro-slug-value').textContent = '';
   $('macro-slug-copy-btn').style.display = 'none';
   populateMacroCollectionSelect(activeMacroCollectionId);
@@ -40971,7 +41588,7 @@ const fillMacroEditor = (m) => {
   $('macro-title-input').value       = m.title;
   $('macro-desc-input').value        = m.description || '';
   $('macro-input-label').value       = m.inputLabel || '';
-  $('macro-tags-input').value        = (m.tags || []).join(', ');
+  Tags.set($('macro-tags-input'), m.tags || []);
   populateMacroCollectionSelect(m.collectionId);
   macroSet(m.script);
   $('macro-interp-badge').textContent = m.interpreter;
@@ -41015,7 +41632,7 @@ const saveCurrentMacro = async () => {
   if (!title)  { $('macro-title-input').focus(); toast('Dê um nome à macro'); return false; }
   if (!script) { macroFocus();                   toast('Script vazio'); return false; }
 
-  const tags   = $('macro-tags-input').value.split(',').map((t) => t.trim()).filter(Boolean);
+  const tags   = Tags.value($('macro-tags-input'));
   const collectionId = $('macro-collection-select').value || null;
   const url    = currentMacro ? '/macros/' + currentMacro.id : '/macros';
   const method = currentMacro ? 'PUT' : 'POST';
@@ -41497,7 +42114,7 @@ const newSkill = () => {
   $('skill-title-input').value   = '';
   $('skill-name-input').value    = '';
   $('skill-desc-input').value    = '';
-  $('skill-tags-input').value    = '';
+  Tags.set($('skill-tags-input'), []);
   $('skill-content-textarea').value = '';
   $('skill-name-badge').textContent = '';
   populateSkillCollectionSelect(activeSkillCollectionId);
@@ -41512,7 +42129,7 @@ const fillSkillEditor = (s) => {
   $('skill-title-input').value      = s.title;
   $('skill-name-input').value       = s.name;
   $('skill-desc-input').value       = s.description || '';
-  $('skill-tags-input').value       = (s.tags||[]).join(', ');
+  Tags.set($('skill-tags-input'), s.tags || []);
   $('skill-content-textarea').value = s.content;
   $('skill-name-badge').textContent = '@' + s.name;
   populateSkillCollectionSelect(s.collectionId);
@@ -41551,7 +42168,7 @@ const saveCurrentSkill = async () => {
   const name    = $('skill-name-input').value.trim();
   const desc    = $('skill-desc-input').value.trim();
   const content = $('skill-content-textarea').value.trim();
-  const tags    = $('skill-tags-input').value.split(',').map((t) => t.trim()).filter(Boolean);
+  const tags    = Tags.value($('skill-tags-input'));
 
   if (!title)   { $('skill-title-input').focus(); return toast('Dê um título à skill'); }
   if (!content) { $('skill-content-textarea').focus(); return toast('Conteúdo vazio'); }
@@ -42027,7 +42644,7 @@ const openNewTask = async (status) => {
   $('task-status-select').value = status;
   $('task-desc-textarea').value = '';
   $('task-due-input').value     = '';
-  $('task-tags-input').value    = '';
+  Tags.set($('task-tags-input'), []);
   // Herda projeto selecionado na toolbar do kanban
   $('task-project-select').value = $('kanban-project-select')?.value ?? '';
   $('task-delete-btn').style.display = 'none';
@@ -42053,7 +42670,7 @@ const openTaskModal = async (id) => {
   $('task-status-select').value = task.status;
   $('task-desc-textarea').value = task.description ?? '';
   $('task-due-input').value     = task.dueDate ?? '';
-  $('task-tags-input').value    = (task.tags || []).join(', ');
+  Tags.set($('task-tags-input'), task.tags || []);
   $('task-project-select').value = task.projectId ?? '';
   $('task-delete-btn').style.display = 'inline-flex';
 
@@ -42114,7 +42731,7 @@ const captureTaskSnapshot = () => JSON.stringify({
   description: $('task-desc-textarea').value,
   status:      $('task-status-select').value,
   dueDate:     $('task-due-input').value,
-  tags:        $('task-tags-input').value,
+  tags:        Tags.value($('task-tags-input')).join(','),
   noteId:      $('task-note-id').value,
   projectId:   $('task-project-select').value,
   checklist:   draftChecklist,
@@ -42272,7 +42889,7 @@ const saveCurrentTask = async () => {
     dueDate:     $('task-due-input').value || null,
     noteId:      $('task-note-id').value   || null,
     projectId:   $('task-project-select').value || null,
-    tags:        $('task-tags-input').value.split(',').map((t) => t.trim()).filter(Boolean),
+    tags:        Tags.value($('task-tags-input')),
     checklist:   draftChecklist.map((i) => ({ id: i.id, text: i.text, done: i.done })),
   };
 
@@ -42503,9 +43120,6 @@ const trilhaAgo = (iso) => {
   return \`há \${Math.floor(mins / 1440)}d\`;
 };
 
-const trilhaCsv = (value) =>
-  String(value || '').split(',').map((item) => item.trim()).filter(Boolean);
-
 const renderTrilhaTags = (tags) =>
   (tags || []).map((t) => \`<span class="chip">\${escHtml(t)}</span>\`).join('');
 
@@ -42721,31 +43335,14 @@ const openTrilhaModal = (id) => {
   $('trilha-modal-objective').value = trilha?.objective || '';
   $('trilha-modal-description').value = trilha?.description || '';
   $('trilha-modal-status').value = trilha?.status || 'draft';
-  $('trilha-modal-tags').value = (trilha?.tags || []).join(', ');
-  renderTrilhaTagSuggest();
+  Tags.set($('trilha-modal-tags'), trilha?.tags || []);
   $('trilha-modal-title-label').textContent = trilha ? 'Editar trilha' : 'Nova trilha';
   $('trilha-modal-submit-label').textContent = trilha ? 'Salvar' : 'Criar trilha';
   $('trilha-modal-overlay').classList.add('visible');
   setTimeout(() => $('trilha-modal-title')?.focus(), 60);
 };
 
-// Tags já usadas em outras trilhas: um clique adiciona (mantém o vocabulário).
-const renderTrilhaTagSuggest = () => {
-  const used = new Set(trilhaCsv($('trilha-modal-tags').value));
-  const counts = new Map();
-  allTrilhas.forEach((t) => (t.tags || []).forEach((tag) => counts.set(tag, (counts.get(tag) || 0) + 1)));
-  const top = [...counts].sort((a, b) => b[1] - a[1]).map(([tag]) => tag)
-    .filter((tag) => !used.has(tag)).slice(0, 8);
-  $('trilha-tag-suggest').innerHTML = top.map((tag) =>
-    \`<button type="button" class="chip tr-tag-pick" onclick="addTrilhaModalTag('\${escHtml(tag)}')">\${escHtml(tag)}</button>\`
-  ).join('');
-};
-
-const addTrilhaModalTag = (tag) => {
-  const input = $('trilha-modal-tags');
-  input.value = [...trilhaCsv(input.value), tag].join(', ');
-  renderTrilhaTagSuggest();
-};
+// Sugestões de tag: a seleção vem do vocabulário no modal do componente Tags.
 
 const closeTrilhaModal = (e) => {
   if (e && e.target !== $('trilha-modal-overlay')) return;
@@ -42760,7 +43357,7 @@ const saveTrilhaFromModal = async (e) => {
     objective: $('trilha-modal-objective').value.trim(),
     description: $('trilha-modal-description').value,
     status: $('trilha-modal-status').value,
-    tags: trilhaCsv($('trilha-modal-tags').value),
+    tags: Tags.value($('trilha-modal-tags')),
   };
   try {
     const res = await fetch(id ? \`/trilhas/\${id}\` : '/trilhas', {
@@ -45221,7 +45818,7 @@ const openAgentChatModal = (id) => {
   $('ac-modal-edit-id').value = chat?.id || '';
   $('ac-modal-title').value = chat?.title || '';
   $('ac-modal-objective').value = chat?.objective || '';
-  $('ac-modal-tags').value = (chat?.tags || []).join(', ');
+  Tags.set($('ac-modal-tags'), chat?.tags || []);
   $('ac-modal-title-label').textContent = chat ? 'Editar chat' : 'Novo chat';
   $('ac-modal-submit-label').textContent = chat ? 'Salvar' : 'Criar chat';
   $('ac-modal-overlay').classList.add('visible');
@@ -45241,7 +45838,7 @@ const saveAgentChatFromModal = async (event) => {
   const editId = $('ac-modal-edit-id').value.trim();
   const title = $('ac-modal-title').value.trim();
   const objective = $('ac-modal-objective').value.trim();
-  const tags = $('ac-modal-tags').value.split(',').map((t) => t.trim()).filter(Boolean);
+  const tags = Tags.value($('ac-modal-tags'));
   try {
     const res = editId
       ? await fetch(\`/agentchats/\${editId}\`, {
@@ -45747,6 +46344,7 @@ const renderMonitorDetail = (m) => {
   $('mon-title').textContent = m.title || 'Sem título';
   renderMonitorStatusSelect(m);
   $('mon-objective').textContent = m.objective || '(sem objetivo)';
+  renderMonitorTags(m);
 
   const review = $('mon-review');
   if (m.status === 'review') {
@@ -45784,6 +46382,15 @@ const renderMonitorDetail = (m) => {
 
 // Estados que o humano escolhe; \`halted\`/\`review\` só aparecem quando são o atual.
 const MON_MANUAL_STATUS = ['active', 'paused', 'done'];
+
+// Tags no detalhe (antes eram gravadas e nunca exibidas).
+const renderMonitorTags = (m) => {
+  const box = $('mon-detail-tags');
+  if (!box) return;
+  const tags = m.tags || [];
+  box.innerHTML = tags.map((t) => \`<span class="chip">\${ICON('tag')}\${escHtml(t)}</span>\`).join('');
+  box.hidden = !tags.length;
+};
 
 const renderMonitorStatusSelect = (m) => {
   const select = $('mon-status');
@@ -46007,7 +46614,7 @@ const openMonitorModal = (id) => {
     ? new Date(m.limits.expiresAt).toISOString().slice(0, 10)
     : '';
   setMonitorApproval(m ? m.requireDoneApproval === true : false);
-  $('mon-f-tags').value = (m?.tags || []).join(', ');
+  Tags.set($('mon-f-tags'), m?.tags || []);
   $('mon-modal-overlay').classList.add('visible');
 };
 
@@ -46109,8 +46716,7 @@ const saveMonitorFromModal = async (e) => {
     guardrails: monGuardrailDraft,
     doneCriteria: monCriteriaDraft,
     requireDoneApproval: $('mon-f-approval').getAttribute('aria-checked') === 'true',
-    tags: String($('mon-f-tags').value || '')
-      .split(',').map((v) => v.trim()).filter(Boolean),
+    tags: Tags.value($('mon-f-tags')),
     limits: {
       maxRunsPerDay: Number($('mon-f-runs-day').value),
       maxTokensPerDay: Number($('mon-f-tokens-day').value),
@@ -46940,7 +47546,7 @@ const openSourceTopicModal = async (id) => {
   $('src-f-topic-id').value = t?.id || '';
   $('src-f-title').value = t?.title || '';
   $('src-f-desc').value = t?.description || '';
-  $('src-f-tags').value = (t?.tags || []).join(', ');
+  Tags.set($('src-f-tags'), t?.tags || []);
   $('src-f-guard-input').value = '';
   $('src-f-guard-role').value = 'both';
   srcModalError('src-topic-error', '');
@@ -46975,7 +47581,7 @@ const saveSourceTopicFromModal = async (e) => {
   const body = {
     title: $('src-f-title').value,
     description: $('src-f-desc').value,
-    tags: $('src-f-tags').value.split(',').map((v) => v.trim()).filter(Boolean),
+    tags: Tags.value($('src-f-tags')),
     guardrails: srcGuardDraft,
     ...(id ? {} : { defaultGuardrails: false }),
   };
@@ -48492,7 +49098,7 @@ const showEditorForm = (mock) => {
   $('mock-path-input').value    = mock.path   ?? '';
   $('mock-name-input').value    = mock.name   ?? '';
   $('mock-group-input').value   = mock.group  ?? '';
-  $('mock-tags-input').value    = (mock.tags || []).join(', ');
+  Tags.set($('mock-tags-input'), mock.tags || []);
 
   initScriptEditor();
   editorSet(mock.script ?? DEFAULT_SCRIPT);
@@ -48540,7 +49146,7 @@ const saveMock = async () => {
   if (!path)          { $('mock-path-input').focus();      return; }
   if (!script.trim()) { editorFocus();                     return; }
 
-  const tags = $('mock-tags-input').value.split(',').map((t) => t.trim()).filter(Boolean);
+  const tags = Tags.value($('mock-tags-input'));
   const body = { collectionId: colId, method, path, name, group, script, tags };
 
   try {
@@ -49302,22 +49908,11 @@ const selectFavModalType = (type) => {
   if (modal) modal.dataset.detected = type;
 };
 
+// O campo de tags dos Favoritos agora é o componente compartilhado (Tags):
+// abrir o modal seleciona a partir do vocabulário; o estado vive no input.
 const renderFavModalTags = () => {
-  const wrap  = document.getElementById('fav-modal-tags-wrap');
   const input = document.getElementById('fav-modal-tags-input');
-  if (!wrap || !input) return;
-
-  wrap.querySelectorAll('.fav-tag-chip').forEach(c => c.remove());
-  favModalTags.forEach((tag, i) => {
-    const chip = document.createElement('span');
-    chip.className = 'fav-tag-chip';
-    chip.innerHTML = \`#\${escHtml(tag)}<span class="fav-tag-chip-rm" data-i="\${i}" role="button" aria-label="Remover tag">\${ICON('x')}</span>\`;
-    chip.querySelector('.fav-tag-chip-rm').addEventListener('click', () => {
-      favModalTags.splice(i, 1);
-      renderFavModalTags();
-    });
-    wrap.insertBefore(chip, input);
-  });
+  if (input) Tags.set(input, favModalTags);
 };
 
 const renderFavModalCats = () => {
@@ -49416,7 +50011,7 @@ const saveFavorite = async () => {
     title,
     url,
     category: favModalCat || 'Produto',
-    tags:     [...favModalTags],
+    tags:     Tags.value(document.getElementById('fav-modal-tags-input')),
     note:     document.getElementById('fav-modal-note')?.value.trim() ?? '',
   };
 
@@ -49480,22 +50075,8 @@ const initFavorites = () => {
     e.target.dataset.auto = '0';
   });
 
-  // Tags input
-  document.getElementById('fav-modal-tags-input')?.addEventListener('keydown', (e) => {
-    const val = e.target.value.trim().replace(/^#/, '');
-    if ((e.key === 'Enter' || e.key === ',') && val) {
-      e.preventDefault();
-      if (!favModalTags.includes(val)) { favModalTags.push(val); renderFavModalTags(); }
-      e.target.value = '';
-    } else if (e.key === 'Backspace' && !e.target.value && favModalTags.length) {
-      favModalTags.pop();
-      renderFavModalTags();
-    }
-  });
-
-  document.getElementById('fav-modal-tags-wrap')?.addEventListener('click', () => {
-    document.getElementById('fav-modal-tags-input')?.focus();
-  });
+  // (Tags: o campo de favoritos é o componente compartilhado — Tags,
+  //  abre o modal "Selecionar tags" no clique; não há digitação livre.)
 
   // Type buttons
   document.querySelectorAll('.fav-type-btn').forEach(btn => {
@@ -49555,7 +50136,8 @@ const initFavorites = () => {
     if (e.key === 'Escape' && modalOpen) closeFavModal();
 
     if (e.key === 'Enter' && modalOpen) {
-      const inTags = document.activeElement?.closest('#fav-modal-tags-wrap');
+      const inTags = document.activeElement?.classList?.contains('tags-trigger') ||
+        !!document.activeElement?.closest('.tags-trigger');
       if (!inTags) { e.preventDefault(); saveFavorite(); }
     }
 
@@ -49735,7 +50317,7 @@ const fillPodcastPlayer = (p) => {
   const tagsInput  = $('pod-tags-input');
   titleInput.title = p.title;
   if (document.activeElement !== titleInput) titleInput.value = p.title;
-  if (document.activeElement !== tagsInput) tagsInput.value = (p.tags || []).join(', ');
+  if (document.activeElement !== tagsInput) Tags.set(tagsInput, p.tags || []);
   if (document.activeElement !== folderInput) folderInput.value = p.folder;
 
   $('pod-id-badge').textContent = p.id.slice(0, 8);
@@ -49810,7 +50392,7 @@ const savePodcastMeta = async () => {
   if (!currentPodcast) return;
   const title = $('pod-title-input').value.trim();
   const folder = $('pod-folder-input').value.trim() || 'geral';
-  const tags  = $('pod-tags-input').value.split(',').map((t) => t.trim()).filter(Boolean);
+  const tags  = Tags.value($('pod-tags-input'));
   if (!title) { $('pod-title-input').focus(); return toast('Título obrigatório'); }
   try {
     const res = await fetch('/podcasts/' + currentPodcast.id, {
@@ -49826,7 +50408,7 @@ const savePodcastMeta = async () => {
       // Restaura valores anteriores no DOM
       $('pod-title-input').value = currentPodcast.title;
       $('pod-folder-input').value = currentPodcast.folder;
-      $('pod-tags-input').value = (currentPodcast.tags || []).join(', ');
+      Tags.set($('pod-tags-input'), currentPodcast.tags || []);
       toast('Erro ao atualizar');
     }
   } catch { toast('Erro ao atualizar'); }
@@ -50621,6 +51203,276 @@ const triggerRestore = async () => {
 };
 
 document.addEventListener('DOMContentLoaded', initSystem);
+
+</script>
+    <script>
+// ════ Gestão do vocabulário de tags (Ajustes › Tags) ════
+// Gêmeo do cadastro de categorias (notas.js): busca, lista com descrição
+// inline, seção "Nova tag" e botão Criar. Renomear/fundir usam promptDialog
+// + confirmDialog (diálogos nativos do app); apagar só fora de uso.
+// Órfãs (em uso fora do vocabulário, ex.: backup restaurado) registram em
+// um clique. Escrita é exclusiva do humano — o servidor devolve 403 na IA.
+'use strict';
+
+const TAG_KIND_LABELS = {
+  note: ['nota', 'notas'],
+  task: ['tarefa', 'tarefas'],
+  macro: ['macro', 'macros'],
+  podcast: ['podcast', 'podcasts'],
+  favorite: ['favorito', 'favoritos'],
+  skill: ['skill', 'skills'],
+  trilha: ['trilha', 'trilhas'],
+  monitor: ['monitor', 'monitores'],
+  agentchat: ['chat', 'chats'],
+  mock: ['mock', 'mocks'],
+  mock_collection: ['collection', 'collections'],
+  source_topic: ['tema', 'temas'],
+};
+
+const PROTECTED_TAG = 'i-guardrail';
+
+let tagsItems = [];
+let tagsUsage = {};
+let tagsQuery = '';
+
+const tagUsesLabel = (uses) => {
+  const parts = Object.entries(uses?.byKind || {}).map(([kind, n]) => {
+    const [one, many] = TAG_KIND_LABELS[kind] || [kind, kind];
+    return \`\${n} \${n === 1 ? one : many}\`;
+  });
+  return parts.join(' · ');
+};
+
+const openTagsAdmin = async () => {
+  tagsQuery = '';
+  const search = $('tags-search');
+  if (search) search.value = '';
+  $('tags-modal-overlay').classList.add('visible');
+  await loadTagsAdmin();
+};
+
+const closeTagsAdmin = (e) => {
+  if (e && e.target !== e.currentTarget && e.type === 'click') return;
+  $('tags-modal-overlay').classList.remove('visible');
+};
+
+const loadTagsAdmin = async () => {
+  try {
+    const [listRes, usageRes] = await Promise.all([
+      fetch('/tags'),
+      fetch('/tags/usage'),
+    ]);
+    tagsItems = await listRes.json();
+    tagsUsage = await usageRes.json();
+  } catch (err) {
+    console.error('Erro ao carregar tags:', err);
+  }
+  renderTagsList();
+};
+
+const filterTags = (q) => {
+  tagsQuery = q || '';
+  renderTagsList();
+};
+const filterTagsDebounced = debounce((q) => filterTags(q), 160);
+
+const tagRowHtml = (t) => {
+  const isProtected = t.id === PROTECTED_TAG;
+  const usesLabel = tagUsesLabel(t.uses);
+  const origin = t.origin === 'ia'
+    ? '<span class="tag-row-origin">criada pela IA</span>'
+    : '';
+  const actions = isProtected
+    ? '<span class="tag-row-protected">protegida — o Arsenal das trilhas usa</span>'
+    : \`
+      <button class="ghost-btn" onclick="renameTagItem('\${escHtml(t.id)}')">\${ICON('pencil')} Renomear</button>
+      <button class="ghost-btn" onclick="mergeTagItem('\${escHtml(t.id)}')">\${ICON('swap')} Fundir</button>
+      <button class="icon-btn danger" title="Excluir tag" aria-label="Excluir tag" onclick="deleteTagItem('\${escHtml(t.id)}')">\${ICON('trash')}</button>\`;
+  return \`
+    <div class="cat-row" data-tag="\${escHtml(t.id)}">
+      <div class="cat-row-head">
+        <strong>\${escHtml(t.name)}</strong>
+        \${origin}
+        <span class="cat-row-count">\${usesLabel}</span>
+        <span class="cat-row-actions">\${actions}</span>
+      </div>
+      \${t.name !== t.id ? \`<div class="cat-row-id">#\${escHtml(t.id)}</div>\` : ''}
+      <input class="cat-desc-input" data-id="\${escHtml(t.id)}"
+        placeholder="Descrição para a IA entender o uso"
+        value="\${escHtml(t.description || '')}"
+        onchange="saveTagDescription('\${escHtml(t.id)}', this.value)" />
+    </div>\`;
+};
+
+const orphanRowHtml = (slug, uses) => \`
+  <div class="cat-row" data-orphan="\${escHtml(slug)}">
+    <div class="cat-row-head">
+      <strong>#\${escHtml(slug)}</strong>
+      <span class="cat-row-count">\${tagUsesLabel(uses)}</span>
+      <span class="cat-row-actions">
+        <button class="ghost-btn" onclick="registerOrphanTag('\${escHtml(slug)}')">\${ICON('plus')} Registrar</button>
+      </span>
+    </div>
+  </div>\`;
+
+const renderTagsList = () => {
+  const list = $('tags-list');
+  const q = tagsQuery.trim().toLowerCase();
+  const known = new Set(tagsItems.map((t) => t.id));
+  const items = tagsItems.filter((t) =>
+    !q || t.name.toLowerCase().includes(q) || t.id.includes(q) ||
+    (t.description || '').toLowerCase().includes(q)
+  );
+  let html = '';
+  if (items.length) {
+    html += \`<div class="cat-section-label">\${
+      q ? \`Resultados (\${items.length})\` : \`Vocabulário (\${items.length})\`
+    }</div>\` + items.map(tagRowHtml).join('');
+  } else if (q) {
+    html += \`<div class="cats-empty">Nada encontrado para “\${escHtml(q)}”.</div>\`;
+  } else {
+    html += '<div class="cats-empty">Nenhuma tag ainda. Crie a primeira abaixo.</div>';
+  }
+  const orphans = Object.entries(tagsUsage)
+    .filter(([slug]) => !known.has(slug));
+  if (orphans.length) {
+    html += '<div class="cat-section-label">Órfãs — em uso, fora do vocabulário</div>' +
+      orphans.map(([slug, uses]) => orphanRowHtml(slug, uses)).join('');
+  }
+  list.innerHTML = html;
+};
+
+const tagsAdminApi = async (method, path, body) => {
+  const res = await fetch(path, {
+    method,
+    ...(body !== undefined
+      ? { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }
+      : {}),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.problem || data.error || \`HTTP \${res.status}\`);
+  return data;
+};
+
+const afterTagChange = async () => {
+  Tags.refresh();
+  await loadTagsAdmin();
+};
+
+const saveTagDescription = async (id, description) => {
+  try {
+    await tagsAdminApi('PUT', '/tags/' + encodeURIComponent(id), { description });
+    toast('Descrição salva');
+  } catch (err) {
+    console.error('Erro ao salvar descrição da tag:', err);
+    toast('Erro ao salvar');
+  }
+};
+
+const createTagFromModal = async () => {
+  const name = $('tags-new-name').value.trim();
+  const description = $('tags-new-desc').value.trim();
+  if (!name) { $('tags-new-name').focus(); return toast('Dê um nome à tag'); }
+  try {
+    await tagsAdminApi('POST', '/tags', { name, description });
+    $('tags-new-name').value = '';
+    $('tags-new-desc').value = '';
+    toast(\`Tag “\${name}” criada\`);
+    await afterTagChange();
+  } catch (err) {
+    toast(err.message.includes('409') || /exists/i.test(err.message) ? 'Tag já existe' : 'Erro ao criar tag');
+  }
+};
+
+const renameTagItem = async (id) => {
+  const item = tagsItems.find((t) => t.id === id);
+  if (!item) return;
+  const total = item.uses?.total ?? 0;
+  const newName = await promptDialog(
+    \`Renomear #\${id}\${total ? \` — \${total} registro(s) serão reescritos\` : ''}\`,
+    { value: item.name, okLabel: 'Renomear' },
+  );
+  if (newName === null) return;
+  const name = newName.trim();
+  if (!name || name === item.name) return;
+  try {
+    const target = Tags.matchExact(name);
+    if (target && target.id !== id) {
+      const ok = await confirmDialog(
+        \`A tag #\${target.id} já existe. Fundir #\${id} nela? \${total} registro(s) serão reescritos e #\${id} sai do vocabulário.\`,
+        { okLabel: 'Fundir' },
+      );
+      if (!ok) return;
+    }
+    const res = await tagsAdminApi('PUT', '/tags/' + encodeURIComponent(id), { name });
+    if (res.merged) {
+      toast(\`Fundida em #\${res.id} — \${res.records} registro(s) reescritos\`);
+    } else if (res.records > 0) {
+      toast(\`Renomeada — \${res.records} registro(s) reescritos\`);
+    } else {
+      toast('Tag atualizada');
+    }
+    await afterTagChange();
+  } catch (err) {
+    toast(err.message || 'Não consegui renomear');
+  }
+};
+
+const mergeTagItem = async (id) => {
+  const item = tagsItems.find((t) => t.id === id);
+  if (!item) return;
+  const total = item.uses?.total ?? 0;
+  const answer = await promptDialog(
+    \`Fundir #\${id} em qual tag existente?\`,
+    { placeholder: 'nome de uma tag do vocabulário', okLabel: 'Fundir' },
+  );
+  if (answer === null) return;
+  const target = Tags.matchExact(answer);
+  if (!target) return toast('Tag alvo não existe — use um nome cadastrado');
+  if (target.id === id) return toast('Escolha uma tag diferente');
+  const ok = await confirmDialog(
+    \`Fundir #\${id} em #\${target.id}? \${total} registro(s) serão reescritos e #\${id} sai do vocabulário.\`,
+    { okLabel: 'Fundir' },
+  );
+  if (!ok) return;
+  try {
+    const res = await tagsAdminApi('PUT', '/tags/' + encodeURIComponent(id), {
+      name: target.name,
+    });
+    toast(\`Fundida em #\${res.id} — \${res.records} registro(s) reescritos\`);
+    await afterTagChange();
+  } catch (err) {
+    toast(err.message || 'Não consegui fundir');
+  }
+};
+
+const deleteTagItem = async (id) => {
+  const item = tagsItems.find((t) => t.id === id);
+  const total = item?.uses?.total ?? 0;
+  if (total > 0) return toast(\`Em uso em \${total} registro(s) — funda em outra antes\`);
+  const ok = await confirmDialog(\`Excluir a tag #\${id}?\`, {
+    danger: true,
+    okLabel: 'Excluir',
+  });
+  if (!ok) return;
+  try {
+    await tagsAdminApi('DELETE', '/tags/' + encodeURIComponent(id));
+    toast('Tag excluída');
+    await afterTagChange();
+  } catch (err) {
+    toast(err.message || 'Não consegui excluir');
+  }
+};
+
+const registerOrphanTag = async (slug) => {
+  try {
+    await tagsAdminApi('POST', '/tags', { name: slug });
+    toast(\`#\${slug} registrada\`);
+    await afterTagChange();
+  } catch (err) {
+    toast(err.message || 'Não consegui registrar');
+  }
+};
 
 </script>
     <script>

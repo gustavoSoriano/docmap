@@ -12,6 +12,7 @@ import {
   saveAttachment,
 } from '../../notes/attachments.ts';
 import { exportNotesToMarkdown } from '../../notes/export.ts';
+import { checkRecordTags } from '../../tags/handler.ts';
 import { badRequest, json, notFound } from '../response.ts';
 import type { HandlerDeps } from '../types.ts';
 import type {
@@ -122,6 +123,8 @@ async (
     if (!input.title || !input.content) {
       return badRequest('title and content required');
     }
+    const tagCheck = await checkRecordTags(kv, input.tags);
+    if (tagCheck) return tagCheck;
     try {
       return json(await createNote(kv, input), 201);
     } catch (err) {
@@ -139,6 +142,11 @@ async (
       return badRequest('Invalid JSON');
     }
     try {
+      const tagCheck = await checkRecordTags(
+        kv,
+        (body as UpdateNoteInput).tags,
+      );
+      if (tagCheck) return tagCheck;
       const updated = await updateNote(kv, noteId, body as UpdateNoteInput);
       return updated ? json(updated) : notFound();
     } catch (err) {

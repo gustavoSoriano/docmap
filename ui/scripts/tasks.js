@@ -389,7 +389,7 @@ const openNewTask = async (status) => {
   $('task-status-select').value = status;
   $('task-desc-textarea').value = '';
   $('task-due-input').value     = '';
-  $('task-tags-input').value    = '';
+  Tags.set($('task-tags-input'), []);
   // Herda projeto selecionado na toolbar do kanban
   $('task-project-select').value = $('kanban-project-select')?.value ?? '';
   $('task-delete-btn').style.display = 'none';
@@ -415,7 +415,7 @@ const openTaskModal = async (id) => {
   $('task-status-select').value = task.status;
   $('task-desc-textarea').value = task.description ?? '';
   $('task-due-input').value     = task.dueDate ?? '';
-  $('task-tags-input').value    = (task.tags || []).join(', ');
+  Tags.set($('task-tags-input'), task.tags || []);
   $('task-project-select').value = task.projectId ?? '';
   $('task-delete-btn').style.display = 'inline-flex';
 
@@ -476,7 +476,7 @@ const captureTaskSnapshot = () => JSON.stringify({
   description: $('task-desc-textarea').value,
   status:      $('task-status-select').value,
   dueDate:     $('task-due-input').value,
-  tags:        $('task-tags-input').value,
+  tags:        Tags.value($('task-tags-input')).join(','),
   noteId:      $('task-note-id').value,
   projectId:   $('task-project-select').value,
   checklist:   draftChecklist,
@@ -634,7 +634,7 @@ const saveCurrentTask = async () => {
     dueDate:     $('task-due-input').value || null,
     noteId:      $('task-note-id').value   || null,
     projectId:   $('task-project-select').value || null,
-    tags:        $('task-tags-input').value.split(',').map((t) => t.trim()).filter(Boolean),
+    tags:        Tags.value($('task-tags-input')),
     checklist:   draftChecklist.map((i) => ({ id: i.id, text: i.text, done: i.done })),
   };
 

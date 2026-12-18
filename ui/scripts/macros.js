@@ -352,7 +352,7 @@ const newMacro = () => {
   $('macro-title-input').value = '';
   $('macro-desc-input').value  = '';
   $('macro-input-label').value = '';
-  $('macro-tags-input').value  = '';
+  Tags.set($('macro-tags-input'), []);
   $('macro-slug-value').textContent = '';
   $('macro-slug-copy-btn').style.display = 'none';
   populateMacroCollectionSelect(activeMacroCollectionId);
@@ -370,7 +370,7 @@ const fillMacroEditor = (m) => {
   $('macro-title-input').value       = m.title;
   $('macro-desc-input').value        = m.description || '';
   $('macro-input-label').value       = m.inputLabel || '';
-  $('macro-tags-input').value        = (m.tags || []).join(', ');
+  Tags.set($('macro-tags-input'), m.tags || []);
   populateMacroCollectionSelect(m.collectionId);
   macroSet(m.script);
   $('macro-interp-badge').textContent = m.interpreter;
@@ -414,7 +414,7 @@ const saveCurrentMacro = async () => {
   if (!title)  { $('macro-title-input').focus(); toast('Dê um nome à macro'); return false; }
   if (!script) { macroFocus();                   toast('Script vazio'); return false; }
 
-  const tags   = $('macro-tags-input').value.split(',').map((t) => t.trim()).filter(Boolean);
+  const tags   = Tags.value($('macro-tags-input'));
   const collectionId = $('macro-collection-select').value || null;
   const url    = currentMacro ? '/macros/' + currentMacro.id : '/macros';
   const method = currentMacro ? 'PUT' : 'POST';

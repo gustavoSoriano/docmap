@@ -164,6 +164,11 @@
   letter-spacing: -.015em;
   line-height: 1.15;
 }
+.mon-detail-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
 #mon-toolbar-actions {
   display: flex;
   align-items: center;

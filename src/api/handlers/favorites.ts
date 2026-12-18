@@ -13,6 +13,7 @@ import type {
   FavoriteSortBy,
   UpdateFavoriteInput,
 } from '../../favorites/types.ts';
+import { checkRecordTags } from '../../tags/handler.ts';
 
 const VALID_SORT_BY: readonly FavoriteSortBy[] = [
   'accessCount',
@@ -79,6 +80,8 @@ async (
     if (!input.title || !input.url || !input.type || !input.category) {
       return badRequest('title, url, type and category are required');
     }
+    const tagCheck = await checkRecordTags(kv, input.tags);
+    if (tagCheck) return tagCheck;
     return json(await createFavorite(kv, input), 201);
   }
 
@@ -89,6 +92,9 @@ async (
     } catch {
       return badRequest('Invalid JSON');
     }
+    const input = body as UpdateFavoriteInput;
+    const tagCheck = await checkRecordTags(kv, input.tags);
+    if (tagCheck) return tagCheck;
     const updated = await updateFavorite(kv, id, body as UpdateFavoriteInput);
     return updated ? json(updated) : notFound();
   }

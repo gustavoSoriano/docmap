@@ -1,6 +1,7 @@
 // /sources/topics e /sources/topics/:id — CRUD do tema. Só orquestra.
 
 import { json } from '../server/response.ts';
+import { checkRecordTags } from '../tags/handler.ts';
 import { withDefaultGuardrails } from './defaults.ts';
 import { methodNotAllowed, readBody, unprocessable } from './http.ts';
 import { LIMITS } from './limits.ts';
@@ -40,6 +41,8 @@ const createRoute = async (ctx: Ctx, req: Request): Promise<Response> => {
   if (!body.ok) return body.res;
   const parsed = parseTopicInput(body.value);
   if (!parsed.ok) return unprocessable(parsed.problems);
+  const tagCheck = await checkRecordTags(ctx.kv, parsed.value.tags);
+  if (tagCheck) return tagCheck;
   const guardrails = wantsDefaults(body.value)
     ? withDefaultGuardrails(parsed.value.guardrails)
     : parsed.value.guardrails;
@@ -85,6 +88,8 @@ export const topicRoute = async (
     if (!body.ok) return body.res;
     const parsed = parseTopicPatch(body.value);
     if (!parsed.ok) return unprocessable(parsed.problems);
+    const tagCheck = await checkRecordTags(ctx.kv, parsed.value.tags);
+    if (tagCheck) return tagCheck;
     const updated = await updateTopic(ctx.kv, topic, parsed.value, ctx.now());
     notifySources(topic.id);
     const sources = await listSources(ctx.kv, topic.id);

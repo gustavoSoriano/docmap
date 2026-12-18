@@ -1,6 +1,7 @@
 import { createTrilha } from './store.ts';
 import { createNode, listNodes } from './nodes.ts';
 import { createEdge, listEdges } from './edges.ts';
+import { ensureTags } from '../tags/store.ts';
 import { buildAttention, buildHealth } from './attention.ts';
 import { autoLayout, LAYOUT } from './layout.ts';
 import { trilhasHandler } from './handler.ts';
@@ -23,6 +24,8 @@ const withApi = async (
   const dir = await Deno.makeTempDir({ prefix: 'docmap-harness-' });
   const kv = await Deno.openKv(`${dir}/test.sqlite3`);
   try {
+    // O vocabulário de tags é gerenciado: registra antes dos POSTs.
+    await ensureTags(kv, ['focal', 'i-guardrail'], 'human');
     const handler = trilhasHandler(kv);
     const call: Call = async (method, path, body) => {
       const url = new URL(`http://127.0.0.1:3333${path}`);

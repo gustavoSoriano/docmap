@@ -463,22 +463,11 @@ const selectFavModalType = (type) => {
   if (modal) modal.dataset.detected = type;
 };
 
+// O campo de tags dos Favoritos agora é o componente compartilhado (Tags):
+// abrir o modal seleciona a partir do vocabulário; o estado vive no input.
 const renderFavModalTags = () => {
-  const wrap  = document.getElementById('fav-modal-tags-wrap');
   const input = document.getElementById('fav-modal-tags-input');
-  if (!wrap || !input) return;
-
-  wrap.querySelectorAll('.fav-tag-chip').forEach(c => c.remove());
-  favModalTags.forEach((tag, i) => {
-    const chip = document.createElement('span');
-    chip.className = 'fav-tag-chip';
-    chip.innerHTML = `#${escHtml(tag)}<span class="fav-tag-chip-rm" data-i="${i}" role="button" aria-label="Remover tag">${ICON('x')}</span>`;
-    chip.querySelector('.fav-tag-chip-rm').addEventListener('click', () => {
-      favModalTags.splice(i, 1);
-      renderFavModalTags();
-    });
-    wrap.insertBefore(chip, input);
-  });
+  if (input) Tags.set(input, favModalTags);
 };
 
 const renderFavModalCats = () => {
@@ -577,7 +566,7 @@ const saveFavorite = async () => {
     title,
     url,
     category: favModalCat || 'Produto',
-    tags:     [...favModalTags],
+    tags:     Tags.value(document.getElementById('fav-modal-tags-input')),
     note:     document.getElementById('fav-modal-note')?.value.trim() ?? '',
   };
 
@@ -641,22 +630,8 @@ const initFavorites = () => {
     e.target.dataset.auto = '0';
   });
 
-  // Tags input
-  document.getElementById('fav-modal-tags-input')?.addEventListener('keydown', (e) => {
-    const val = e.target.value.trim().replace(/^#/, '');
-    if ((e.key === 'Enter' || e.key === ',') && val) {
-      e.preventDefault();
-      if (!favModalTags.includes(val)) { favModalTags.push(val); renderFavModalTags(); }
-      e.target.value = '';
-    } else if (e.key === 'Backspace' && !e.target.value && favModalTags.length) {
-      favModalTags.pop();
-      renderFavModalTags();
-    }
-  });
-
-  document.getElementById('fav-modal-tags-wrap')?.addEventListener('click', () => {
-    document.getElementById('fav-modal-tags-input')?.focus();
-  });
+  // (Tags: o campo de favoritos é o componente compartilhado — Tags,
+  //  abre o modal "Selecionar tags" no clique; não há digitação livre.)
 
   // Type buttons
   document.querySelectorAll('.fav-type-btn').forEach(btn => {
@@ -716,7 +691,8 @@ const initFavorites = () => {
     if (e.key === 'Escape' && modalOpen) closeFavModal();
 
     if (e.key === 'Enter' && modalOpen) {
-      const inTags = document.activeElement?.closest('#fav-modal-tags-wrap');
+      const inTags = document.activeElement?.classList?.contains('tags-trigger') ||
+        !!document.activeElement?.closest('.tags-trigger');
       if (!inTags) { e.preventDefault(); saveFavorite(); }
     }
 

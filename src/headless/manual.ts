@@ -1,7 +1,7 @@
 // ════ Headless API — manual para agentes externos ════
 // Fonte canônica das instruções que Claude Code, Codex, opencode e outros
 // agentes usam para operar o docmap pela API local sem depender da UI.
-export const HEADLESS_MANUAL_VERSION = '13.7.0';
+export const HEADLESS_MANUAL_VERSION = '13.8.0';
 
 export type HeadlessManualRole = 'orchestrator' | 'executor' | 'reviewer';
 
@@ -26,6 +26,14 @@ export type HeadlessManualOptions = {
 };
 
 export const HEADLESS_FEATURES: readonly HeadlessManualFeature[] = [
+  {
+    id: 'tags',
+    title: 'Vocabulário de tags',
+    heading: 'Vocabulário de tags',
+    summary:
+      'Cadastro central de tags: listar, criar (com consentimento humano) e regras de uso.',
+    tags: ['tags', 'vocabulary', 'graph'],
+  },
   {
     id: 'graph',
     title: 'Grafo de conhecimento',
@@ -152,11 +160,10 @@ focadas e \`GET /headless/manual?feature=notes\` para
 protocolos especificos.
 
 
-> **Tags = tema.** Notas, tarefas, macros, podcasts e favoritos
-> aceitam \`tags?: string[]\` (opcional) — o ASSUNTO da entidade, eixo pelo qual
-> o docmap conecta itens do mesmo tema. São normalizadas ao salvar: minúsculas,
-> sem acento, slug ("Machine Learning" → \`machine-learning\`; "Programação" →
-> \`programacao\`). Reaproveite tags existentes em vez de criar variações.
+> **Tags = tema (vocabulário gerenciado).** Só vale tag que JÁ existe no
+> cadastro — consulte \`GET /tags\` antes de gravar; tag inexistente vira
+> \`422 unknown_tags\`. Tag nova exige consentimento do humano + \`POST /tags\`.
+> Detalhes: \`GET /headless/manual?feature=tags\`.
 
 > **Instrução especial — podcasts com slides:** quando o usuário pedir para
 > gerar um podcast "com slides", "com apresentação visual", "com slides
@@ -164,6 +171,36 @@ protocolos especificos.
 > no body do \`POST /podcasts\`. Sem esse campo, o docmap gera apenas o áudio.
 
 ---
+
+## Vocabulário de tags
+
+As tags são o eixo semântico do docmap (o grafo liga entidades do mesmo tema).
+Elas viraram cadastro gerenciado: a UI só oferece tags existentes e a IA só
+pode usar tags do vocabulário.
+
+| Método | Endpoint | Descrição |
+|--------|----------|-----------|
+| GET | \`/tags\` | Vocabulário completo: \`{ id, name, description, origin, createdAt, updatedAt, uses: { total, byKind } }\`. \`?q=texto\` filtra por rótulo/id/descrição |
+| GET | \`/tags/:id\` | Uma tag (id = slug) com contagem de uso |
+| POST | \`/tags\` | Cria \`{ name, description? }\` → 201. \`409\` se o slug já existe |
+
+Regras (valem para notes, tasks, skills, macros, podcasts, favorites, trilhas,
+monitors, agentchats, mocks e sources/topics):
+
+- \`tags?: string[]\` (opcional). Normalização: minúsculas, sem acento, slug
+  ("Machine Learning" → \`machine-learning\`). Máx 20 tags por registro,
+  60 caracteres por tag — estourar devolve \`422 invalid_tags\`.
+- Gravar registro com tag fora do vocabulário devolve
+  \`422 { error: "unknown_tags", problems, suggestions, hint }\` — \`suggestions\`
+  traz tags parecidas. Confira \`GET /tags\` antes de gravar; não faça retry
+  em loop.
+- **Tag nova só com consentimento do humano.** Se nenhuma tag existente serve,
+  explique e pergunte ("posso criar a tag X?"). Com o sim:
+  \`POST /tags { "name": "X", "description": "para que serve" }\` e então use
+  a tag no registro. Sem o sim, use a tag existente mais próxima ou fique sem
+  tags (tags são opcionais).
+- Tags criadas pela AI API ficam com \`origin: "ia"\` e aparecem marcadas na
+  gestão humana.
 
 ## Grafo de conhecimento
 

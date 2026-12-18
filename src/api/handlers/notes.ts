@@ -8,6 +8,7 @@ import {
 import { badRequest, json, notFound } from '../../server/response.ts';
 import type { HandlerDeps } from '../../server/types.ts';
 import type { CreateNoteInput, UpdateNoteInput } from '../../notes/types.ts';
+import { checkRecordTags } from '../../tags/handler.ts';
 
 export const createApiNotesHandler = ({ kv }: HandlerDeps) =>
 async (
@@ -39,6 +40,8 @@ async (
     if (!input.title || !input.content) {
       return badRequest('title and content required');
     }
+    const tagCheck = await checkRecordTags(kv, input.tags);
+    if (tagCheck) return tagCheck;
     try {
       return json(await createNote(kv, input), 201);
     } catch (err) {
@@ -56,6 +59,11 @@ async (
       return badRequest('Invalid JSON');
     }
     try {
+      const tagCheck = await checkRecordTags(
+        kv,
+        (body as UpdateNoteInput).tags,
+      );
+      if (tagCheck) return tagCheck;
       const updated = await updateNote(kv, noteId, body as UpdateNoteInput);
       return updated ? json(updated) : notFound();
     } catch (err) {

@@ -15,6 +15,7 @@ import {
 } from './store.ts';
 import { invokeMacro, runMacro } from './runner.ts';
 import { badRequest, conflict, json, notFound } from '../server/response.ts';
+import { checkRecordTags } from '../tags/handler.ts';
 import type {
   CreateMacroCollectionInput,
   CreateMacroInput,
@@ -246,6 +247,8 @@ const postMacro = async (kv: Deno.Kv, req: Request): Promise<Response> => {
   if (await macroNameExists(kv, requestedName)) {
     return conflict('macro name already exists');
   }
+  const tagCheck = await checkRecordTags(kv, input.tags);
+  if (tagCheck) return tagCheck;
   return json(await createMacro(kv, input), 201);
 };
 
@@ -275,6 +278,8 @@ const putMacro = async (
       return conflict('macro name already exists');
     }
   }
+  const tagCheck = await checkRecordTags(kv, input.tags);
+  if (tagCheck) return tagCheck;
   const updated = await updateMacro(kv, id, input);
   return updated ? json(updated) : notFound();
 };

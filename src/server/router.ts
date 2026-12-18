@@ -18,6 +18,7 @@ import { studyHandler } from '../study/handler.ts';
 import { sourcesHandler } from '../sources/handler.ts';
 import { voiceHandler } from '../voice/handler.ts';
 import { headlessHandler } from '../headless/handler.ts';
+import { tagsHandler } from '../tags/handler.ts';
 import { serveIndex } from './handlers/ui.ts';
 import { notFound } from './response.ts';
 import { isLoopbackHost } from './security.ts';
@@ -43,6 +44,7 @@ export const createRouter = (deps: HandlerDeps) => {
   const voice = voiceHandler('ui');
   const agentChats = agentChatsHandler(deps.kv);
   const debug = createDebugHandler();
+  const tags = tagsHandler(deps.kv, 'ui');
   return (req: Request): Response | Promise<Response> => {
     const url = new URL(req.url);
     const { pathname } = url;
@@ -58,6 +60,9 @@ export const createRouter = (deps: HandlerDeps) => {
     }
     if (pathname.startsWith('/headless')) return headlessHandler(req, url);
     if (pathname === '/graph') return graph(req, url);
+    if (pathname === '/tags' || pathname.startsWith('/tags/')) {
+      return tags(req, url);
+    }
     if (pathname.startsWith('/notes')) return notes(req, url);
     if (pathname.startsWith('/categories')) return categories(req, url);
     if (pathname.startsWith('/system')) return system(req, url);
