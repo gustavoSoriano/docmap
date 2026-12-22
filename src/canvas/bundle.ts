@@ -5,18 +5,42 @@
 
 import type { Macro } from '../macros/types.ts';
 import type { Note } from '../notes/types.ts';
-import { detectImageMime, validFileName } from '../notes/attachments.ts';
-import { validateSnapshot } from './hub.ts';
 import type { BoardRecord, BoardSnapshot } from './types.ts';
 
 export const BUNDLE_KIND = 'docmap-blueprint';
-const LEGACY_BUNDLE_KIND = 'docmap-canvas';
+export const LEGACY_BUNDLE_KIND = 'docmap-canvas';
 
+/** v1: uma aba. `tab` é aditivo (o app antigo ignora campos extras). */
 export interface CanvasBundle {
   readonly kind: typeof BUNDLE_KIND;
   readonly version: 1;
   readonly exportedAt: string;
+  readonly tab?: { readonly title: string };
   readonly snapshot: BoardSnapshot;
+  readonly macros: readonly Macro[];
+  readonly notes: readonly BundledNote[];
+}
+
+/** v2: todas as abas num arquivo só (macros e notas sem repetição). */
+export interface CanvasBundleV2 {
+  readonly kind: typeof BUNDLE_KIND;
+  readonly version: 2;
+  readonly exportedAt: string;
+  readonly tabs: readonly BundledTab[];
+  readonly macros: readonly Macro[];
+  readonly notes: readonly BundledNote[];
+}
+
+export interface BundledTab {
+  readonly title: string | null;
+  readonly snapshot: BoardSnapshot;
+}
+
+/** Forma única que o import consome (v1, v2 ou board.json cru). */
+export interface ImportBundle {
+  readonly version: 1 | 2;
+  readonly exportedAt: string;
+  readonly tabs: readonly BundledTab[];
   readonly macros: readonly Macro[];
   readonly notes: readonly BundledNote[];
 }
@@ -29,10 +53,6 @@ export interface BundledNote {
     readonly data: string;
   }[];
 }
-
-export type ParsedBundle =
-  | { readonly bundle: CanvasBundle }
-  | { readonly error: string };
 
 /** Ids de macro referenciados pelas formas (sem repetição). */
 export const linkedMacroIds = (snapshot: BoardSnapshot): string[] => {
@@ -56,93 +76,30 @@ export const buildBundle = (
   macros: readonly Macro[],
   exportedAt: string,
   notes: readonly BundledNote[] = [],
+  title?: string,
 ): CanvasBundle => ({
   kind: BUNDLE_KIND,
   version: 1,
   exportedAt,
+  ...(title ? { tab: { title } } : {}),
   snapshot,
   macros,
   notes,
 });
 
-const isObject = (v: unknown): v is Record<string, unknown> =>
-  v !== null && typeof v === 'object' && !Array.isArray(v);
-
-const isMacroLike = (v: unknown): v is Macro =>
-  isObject(v) && typeof v.id === 'string' && !!v.id &&
-  typeof v.name === 'string' && typeof v.title === 'string' &&
-  typeof v.script === 'string';
-
-const isBundledNote = (v: unknown): v is BundledNote => {
-  if (!isObject(v) || !isObject(v.note) || !Array.isArray(v.attachments)) {
-    return false;
-  }
-  const n = v.note;
-  if (
-    typeof n.id !== 'string' || !/^[a-f0-9-]{36}$/i.test(n.id) ||
-    typeof n.title !== 'string' || typeof n.content !== 'string' ||
-    typeof n.category !== 'string' || !Array.isArray(n.tags) ||
-    !n.tags.every((tag) => typeof tag === 'string') ||
-    typeof n.createdAt !== 'string' || typeof n.updatedAt !== 'string' ||
-    (n.supersededBy !== undefined &&
-      (typeof n.supersededBy !== 'string' || n.supersededBy === n.id)) ||
-    (n.obsoleteReason !== undefined && typeof n.obsoleteReason !== 'string') ||
-    (n.supersededAt !== undefined && typeof n.supersededAt !== 'string')
-  ) return false;
-  const seen = new Set<string>();
-  return v.attachments.every((a) => {
-    if (
-      !isObject(a) || typeof a.filename !== 'string' ||
-      !validFileName(a.filename) ||
-      seen.has(a.filename) || typeof a.contentType !== 'string' ||
-      typeof a.data !== 'string' || a.data.length > 7_000_000
-    ) return false;
-    seen.add(a.filename);
-    try {
-      const bytes = Uint8Array.fromBase64(a.data);
-      return bytes.length > 0 && bytes.length <= 5 * 1024 * 1024 &&
-        detectImageMime(bytes) === a.contentType;
-    } catch {
-      return false;
-    }
-  });
-};
-
-/**
- * Valida o arquivo importado. Aceita o pacote completo ou só um documento
- * com `snapshot` (ex.: o board.json do disco) — nesse caso sem macros.
- */
-export const parseBundle = (v: unknown): ParsedBundle => {
-  if (!isObject(v)) return { error: 'arquivo deve ser um objeto JSON' };
-  if (
-    v.kind !== undefined && v.kind !== BUNDLE_KIND &&
-    v.kind !== LEGACY_BUNDLE_KIND
-  ) {
-    return { error: 'arquivo não é um blueprint do docmap' };
-  }
-  if (v.version !== 1) return { error: 'versão do arquivo não suportada' };
-  const snapErr = validateSnapshot(v.snapshot);
-  if (snapErr) return { error: snapErr };
-  const macros = v.macros ?? [];
-  if (!Array.isArray(macros) || !macros.every(isMacroLike)) {
-    return { error: 'lista de macros inválida' };
-  }
-  const notes = v.notes ?? [];
-  if (
-    !Array.isArray(notes) || !notes.every(isBundledNote) ||
-    new Set(notes.map((item) => item.note.id)).size !== notes.length
-  ) {
-    return { error: 'lista de notas inválida' };
-  }
-  return {
-    bundle: buildBundle(
-      v.snapshot as BoardSnapshot,
-      macros,
-      typeof v.exportedAt === 'string' ? v.exportedAt : '',
-      notes,
-    ),
-  };
-};
+export const buildBundleV2 = (
+  tabs: readonly BundledTab[],
+  macros: readonly Macro[],
+  exportedAt: string,
+  notes: readonly BundledNote[],
+): CanvasBundleV2 => ({
+  kind: BUNDLE_KIND,
+  version: 2,
+  exportedAt,
+  tabs,
+  macros,
+  notes,
+});
 
 export const remapNoteIds = (
   snapshot: BoardSnapshot,

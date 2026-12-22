@@ -61,7 +61,25 @@ const setMode = (mode) => {
 
   // Avisa quem depende da tela atual (ex.: o FAB de voz lembra um canto por tela).
   document.dispatchEvent(new CustomEvent('docmap:mode', { detail: mode }));
+  postCanvasMode();
 };
+
+// ── Blueprint: modo do app ↔ aba aberta no iframe ──
+// O iframe do canvas fica sempre carregado; ele só conta como "vendo a lousa"
+// (foco da IA) quando o app está no modo canvas. Em troca, ele avisa qual aba
+// está aberta, e a ligação de voz carimba cada fala com ela (X-Voice-Screen).
+let CANVAS_SCREEN_TAB = null;
+
+const postCanvasMode = () => {
+  const frame = document.getElementById('canvas-iframe');
+  if (!frame || !frame.contentWindow || !frame.getAttribute('src')) return;
+  frame.contentWindow.postMessage({ type: 'docmap-mode', mode: currentMode }, location.origin);
+};
+
+window.addEventListener('message', (e) => {
+  if (e.origin !== location.origin || !e.data || e.data.type !== 'docmap-canvas-tab') return;
+  CANVAS_SCREEN_TAB = { id: String(e.data.tabId), title: String(e.data.title || '').slice(0, 60) };
+});
 
 document.addEventListener('DOMContentLoaded', () => {
   // Em embed o blueprint não carrega: só o artefato pedido.
@@ -100,6 +118,7 @@ document.addEventListener('keydown', (e) => {
 const loadCanvas = () => {
   const iframe = document.getElementById('canvas-iframe');
   if (iframe && !iframe.getAttribute('src')) {
+    iframe.addEventListener('load', postCanvasMode);
     iframe.setAttribute('src', '/canvas');
   }
 };

@@ -1,12 +1,13 @@
-// Canvas único persistido — snapshot do board num arquivo JSON.
+// Documento de uma aba no disco — snapshot do board num arquivo JSON.
 // O board pode passar de 64 KiB (imagens embutidas), então vai pro
 // filesystem como os podcasts fazem com MP3; o KV não guarda nada do canvas.
 //
-// Toda mutação do hub agenda um save com debounce curto (coalesce traços
-// rápidos do pincel); o boot restaura o arquivo via `readBoardDocument`.
-// Propositalmente sem importar `hub.ts` (o hub importa daqui — sem ciclo).
+// A leitura devolve um resultado discriminado: arquivo ausente é normal
+// (aba nova), mas arquivo ilegível NUNCA vira lousa vazia — quem chama marca
+// a aba como quebrada e não sobrescreve o arquivo.
 
-import { canvasFile } from '../config.ts';
+import { dirOf } from './tab-path.ts';
+import { MAX_TAB_BYTES } from './board-validate.ts';
 import type { BoardSnapshot } from './types.ts';
 
 export interface CanvasDocument {
@@ -15,16 +16,10 @@ export interface CanvasDocument {
   readonly updatedAt: string;
 }
 
-/** Teto do documento JSON no disco (mesmo teto dos snapshots validáveis). */
-const MAX_DOC_BYTES = 20 * 1024 * 1024;
-
-/** Debounce do auto-save — mutações em rajada viram uma escrita só. */
-const SAVE_DEBOUNCE_MS = 400;
-
-const dirOf = (path: string): string => {
-  const i = Math.max(path.lastIndexOf('/'), path.lastIndexOf('\\'));
-  return i > 0 ? path.slice(0, i) : '.';
-};
+export type BoardRead =
+  | { readonly kind: 'ok'; readonly doc: CanvasDocument }
+  | { readonly kind: 'missing' }
+  | { readonly kind: 'error'; readonly reason: string };
 
 /** Checagem estrutural leve (o hub revalida de verdade no restore). */
 const isSnapshotLike = (v: unknown): v is BoardSnapshot => {
@@ -48,33 +43,43 @@ const isSnapshotLike = (v: unknown): v is BoardSnapshot => {
   return true;
 };
 
-/** Lê o documento persistido. Null se inexistente ou inválido. */
-export const readBoardDocument = async (): Promise<CanvasDocument | null> => {
-  const path = canvasFile();
+const parseDocument = (raw: string): CanvasDocument | string => {
+  let doc: Partial<CanvasDocument>;
+  try {
+    doc = JSON.parse(raw) as Partial<CanvasDocument>;
+  } catch (err) {
+    return `JSON inválido: ${err instanceof Error ? err.message : err}`;
+  }
+  if (doc.version !== 1) return 'versão do documento não suportada';
+  if (!isSnapshotLike(doc.snapshot)) return 'snapshot inválido';
+  if (typeof doc.updatedAt !== 'string' || !doc.updatedAt) {
+    return 'updatedAt ausente';
+  }
+  return { version: 1, snapshot: doc.snapshot, updatedAt: doc.updatedAt };
+};
+
+/** Lê o documento de uma aba. Erros de I/O que não são "ausente" propagam. */
+export const readBoardDocument = async (path: string): Promise<BoardRead> => {
   let stat: Deno.FileInfo;
   try {
     stat = await Deno.stat(path);
-  } catch {
-    return null;
+  } catch (err) {
+    if (err instanceof Deno.errors.NotFound) return { kind: 'missing' };
+    throw err;
   }
-  if (!stat.isFile || stat.size > MAX_DOC_BYTES) return null;
-  try {
-    const raw = await Deno.readTextFile(path);
-    const doc = JSON.parse(raw) as Partial<CanvasDocument>;
-    if (doc.version !== 1 || !isSnapshotLike(doc.snapshot)) return null;
-    if (typeof doc.updatedAt !== 'string' || !doc.updatedAt) return null;
-    return {
-      version: 1,
-      snapshot: doc.snapshot,
-      updatedAt: doc.updatedAt,
-    };
-  } catch {
-    return null;
+  if (!stat.isFile) return { kind: 'error', reason: 'não é um arquivo' };
+  if (stat.size > MAX_TAB_BYTES) {
+    return { kind: 'error', reason: `arquivo passa de 20MB (${stat.size})` };
   }
+  const parsed = parseDocument(await Deno.readTextFile(path));
+  return typeof parsed === 'string'
+    ? { kind: 'error', reason: parsed }
+    : { kind: 'ok', doc: parsed };
 };
 
-/** Grava o snapshot atual. Retorna o updatedAt gravado. */
+/** Grava o snapshot de forma atômica (tmp + rename). Retorna o updatedAt. */
 export const writeBoardDocument = async (
+  path: string,
   snapshot: BoardSnapshot,
 ): Promise<string> => {
   if (!isSnapshotLike(snapshot)) throw new Error('snapshot inválido');
@@ -82,8 +87,7 @@ export const writeBoardDocument = async (
   const body = JSON.stringify(
     { version: 1, snapshot, updatedAt } satisfies CanvasDocument,
   );
-  if (body.length > MAX_DOC_BYTES) throw new Error('board excede 20MB');
-  const path = canvasFile();
+  if (body.length > MAX_TAB_BYTES) throw new Error('aba excede 20MB');
   await Deno.mkdir(dirOf(path), { recursive: true });
   const tmp = `${path}.tmp`;
   await Deno.writeTextFile(tmp, body);
@@ -91,53 +95,11 @@ export const writeBoardDocument = async (
   return updatedAt;
 };
 
-/** Apaga o arquivo persistido (board volta vazio no próximo boot). */
-export const clearBoardDocument = async (): Promise<void> => {
-  await Deno.remove(canvasFile()).catch(() => {});
-};
-
-// ── Auto-save com debounce ─────────────────────────────────────────────────
-
-let pending: BoardSnapshot | null = null;
-let timer: ReturnType<typeof setTimeout> | 0 = 0;
-
-const flushSoon = (): void => {
-  timer = setTimeout(async () => {
-    timer = 0;
-    const next = pending;
-    pending = null;
-    if (!next) return;
-    try {
-      await writeBoardDocument(next);
-    } catch (err) {
-      console.error('canvas: falha ao persistir board', err);
-    }
-  }, SAVE_DEBOUNCE_MS);
-};
-
-/** Agenda a persistência do snapshot atual (coalesce rajadas de diffs). */
-export const scheduleBoardPersist = (snapshot: BoardSnapshot): void => {
-  pending = snapshot;
-  if (timer) return;
-  flushSoon();
-};
-
-/** Uso em testes/boot — grava agora o que estiver pendente. */
-export const flushBoardPersist = async (): Promise<void> => {
-  if (timer) {
-    clearTimeout(timer);
-    timer = 0;
+/** Apaga o arquivo da aba. Ausente já é o resultado esperado; o resto propaga. */
+export const clearBoardDocument = async (path: string): Promise<void> => {
+  try {
+    await Deno.remove(path);
+  } catch (err) {
+    if (!(err instanceof Deno.errors.NotFound)) throw err;
   }
-  const next = pending;
-  pending = null;
-  if (next) await writeBoardDocument(next);
-};
-
-/** Uso em testes — descarta pendência sem gravar. */
-export const resetBoardPersistForTests = (): void => {
-  if (timer) {
-    clearTimeout(timer);
-    timer = 0;
-  }
-  pending = null;
 };

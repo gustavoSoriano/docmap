@@ -29,6 +29,7 @@ src/
   sources/             ← fontes por tema: IA registra fatos com link, sessões leem o contexto
   server/              ← servidor :3333 (handlers da UI)
   api/                 ← servidor :3334 (handlers da AI API)
+  canvas/              ← blueprint com abas (hub por aba, WS, foco, export)
   window/              ← webview e folder picker
 ui/
   styles/              ← CSS por camada (tokens → layout → componentes)
@@ -111,6 +112,7 @@ linhas, é sinal de que precisa ser dividido.
 ["source_review_ids", reviewId]                  → ReviewRef (índice por id)
 ["source_reviews_by_entry", topicId, entryId, at, reviewId] → ReviewRef (índice)
 ["source_reviews_by_topic", topicId, at, reviewId] → ReviewRef (índice p/ since)
+["canvas",         "imported-note", sourceNoteId] → noteId local (dedupe do import do canvas)
 ["mock_collections", id]                         → MockCollection
 ["mocks_data",     collectionId, mockId]         → Mock
 ```
@@ -274,18 +276,40 @@ Deps: `brew install whisper-cpp` + modelo ggml em `~/whisper-models` (ou
 `DOCMAP_VOICE_RATE`. Ao fechar a janela, `main.ts` pede `shutdown` ao worker,
 que derruba whisper e edge-tts antes do `terminate`.
 
-**Canvas (lousa única):** `src/canvas/` não usa o KV — o board persiste em
-`<dataDir>/canvas/board.json` (`src/canvas/board-file.ts`, teto 20MB).
-Toda mutação do hub (`src/canvas/hub.ts`) agenda save com debounce curto;
-o boot (`src/worker.ts`) restaura o arquivo. Sem collections, sem desenhos
-salvos, sem propostas — a IA desenha direto via `POST /canvas/shapes`.
-Exportar/importar (`bundle.ts` puro, `transfer.ts` I/O, `transfer-routes.ts`):
-pacote JSON com o snapshot + as macros vinculadas (com script); importar
-substitui a lousa para todos e reaproveita/cria macros, remapeando `macroId`.
+**Canvas (blueprint com abas):** `src/canvas/` não guarda lousa no KV. Cada aba é
+um board próprio com um hub próprio (`hub.ts`, objeto + closures) e um
+arquivo próprio em `<dataDir>/canvas/`: `board.json` = aba `main` (o arquivo
+de antes das abas, sem migração), `tabs/<tabId>.json` = demais, `tabs.json` =
+índice (ordem, títulos, `lastFocusedTabId`), `trash/<id>-<data>.json` = aba
+excluída. `tabId` = `^(main|t-[a-f0-9]{8})$`, validado antes de virar
+caminho (`tab-path.ts`). Limite 30 abas, 20MB por aba (checado ANTES de
+aceitar diff/shapes: 413 `tab_too_large`). Boot (`tabs-boot.ts`, chamado em
+`src/worker.ts`) carrega todas; arquivo ilegível vira aba `broken` (somente
+leitura, 409 `tab_broken`, arquivo preservado), `tabs.json` corrompido é
+copiado para `tabs.json.corrupt-*` e reconstruído, arquivo fora do índice volta
+como "Recuperada <id>". Debounce de save por aba (`board-persist.ts`).
+Registro em `tab-registry.ts` (mudanças no índice em fila; criar grava o
+arquivo da aba antes do índice). WS (`ws.ts`): cada tela assina UMA aba
+(`subscribe{tabId}`, `?tab=` no open) e só recebe diffs dela; `presence.ts`
+guarda aba/visibilidade/último input por socket e `focus.ts` (puro) deriva o
+foco (tela visível com input mais recente; senão `lastFocusedTabId`;
+`ambiguous` com duas telas em abas diferentes). A moldura avisa o modo do app
+ao iframe (`docmap-mode`) e o iframe avisa a aba aberta (`docmap-canvas-tab`).
+Rotas montadas na UI e na AI API (`createCanvasHandler(deps, side)`): sem
+`?tab=`/`"tab"`, leitura e shapes usam o foco e ecoam `tab{id,title}`,
+`resolvedBy`, `focusTabId` (`tab-resolve.ts` puro, `tab-target.ts`);
+`clear` exige `tab`; excluir aba, página, WS, frame e diálogo são só da UI
+(403 na AI API). Frame PNG por aba em memória (`frames.ts`, `stale`). A IA
+desenha via `POST /canvas/shapes`. Exportar/importar (`bundle.ts`,
+`bundle-parse.ts` puros; `transfer*.ts` I/O): v1 = uma aba (+`tab.title`),
+v2 = todas; import `mode=new` (padrão, aba nova por item) ou
+`mode=replace&tab=`; macros/notas resolvidas uma vez e remapeadas. UI em
+`page.ts` + `tabs-ui.ts` (faixa, criar/renomear/excluir, selo de atividade) +
+`ws-client-ui.ts` (conexão, troca, presença, câmera por aba em localStorage).
 
 **Backup/restore:** `src/kv/backup.ts` — exporta/importa todo o KV em JSON.
-Endpoints `/system/backup` e `/system/restore`. (O board do canvas fica fora
-do backup — é arquivo em `<dataDir>/canvas/board.json`; idem os relatórios
+Endpoints `/system/backup` e `/system/restore`. (As abas do canvas ficam fora
+do backup — são arquivos em `<dataDir>/canvas/` (use `GET /canvas/export?all=1`); idem os relatórios
 dos monitores e os podcasts. O `raw` das Fontes ENTRA: seção opcional
 `files` com caminho relativo `sources/<topicId>/<entryId>.txt`, validada
 contra path traversal antes de gravar (`src/sources/backup-files.ts`);

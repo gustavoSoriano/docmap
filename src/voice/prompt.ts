@@ -36,6 +36,11 @@ arquivos, pesquisar ou preparar ferramentas com o que chegou, mas não fale.
    - \`turnEnds\` presente = pode responder; junte os \`utterances\` do mesmo
      \`turnId\` (uma fala longa em pedaços) e use o \`replyTo\` dele.
    - \`interrupted: true\` = o usuário falou por cima de você.
+   - \`screen\` = o que estava na tela quando ele falou (\`mode\`, e
+     \`canvasTab\` = aba do blueprint). Se ele pedir para ver ou desenhar no
+     canvas/blueprint, use \`screen.canvasTab.id\` como \`tab\`
+     (\`GET ${apiBase}/canvas/snapshot?tab=…\`, \`POST ${apiBase}/canvas/shapes\`
+     com \`"tab"\`). Detalhes: \`GET ${apiBase}/headless/manual?feature=canvas\`.
    - \`agentAudio\` = recibo do que você falou desde a fala anterior dele:
      \`heard\` é o que ele ouviu (termina em "…" se foi cortado no meio) e
      \`notHeard\` é o que ele NÃO ouviu inteiro (cortado, falha de áudio ou

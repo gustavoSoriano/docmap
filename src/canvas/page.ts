@@ -21,6 +21,8 @@ import {
 import { CLIPBOARD_JS } from './clipboard.ts';
 import { TRANSFER_HUD, TRANSFER_JS } from './transfer-ui.ts';
 import { CONFIRM_CSS, CONFIRM_HTML, CONFIRM_JS } from './confirm-ui.ts';
+import { TABS_CSS, TABS_HTML, TABS_HUD, TABS_JS } from './tabs-ui.ts';
+import { WS_CLIENT_JS } from './ws-client-ui.ts';
 import {
   NOTE_CARDS_CSS,
   NOTE_CARDS_HTML,
@@ -28,9 +30,10 @@ import {
   NOTE_CARDS_JS,
 } from './note-cards.ts';
 
-// Lousa única: sem collections, sem desenhos salvos, sem propostas. Tudo que
-// a IA (POST /canvas/shapes) ou qualquer cliente (WS diffs) desenha cai no
-// mesmo board, e o servidor persiste automaticamente no disco a cada mudança.
+// Lousa com abas: cada aba é um board próprio. Tudo que a IA (POST
+// /canvas/shapes) ou qualquer tela (WS diffs) desenha cai na aba escolhida, e
+// o servidor persiste automaticamente no disco a cada mudança (um arquivo por
+// aba). Cada tela assina uma aba por vez (ws-client-ui.ts / tabs-ui.ts).
 //
 // A página é standalone (iframe): não herda o CSS do app. Fonte, tokens e
 // componentes vêm de ui-shared.gen.ts (gerado por scripts/bundle-ui.ts).
@@ -140,6 +143,7 @@ ${MACRO_LINKS_CSS}
 ${NOTE_CARDS_CSS}
 ${URL_LINKS_CSS}
 ${CONFIRM_CSS}
+${TABS_CSS}
 #link-btn[hidden],#mpick-unlink[hidden],.mlink-run[hidden]{display:none}
 `;
 
@@ -162,10 +166,11 @@ const PAGE_BODY = `
   <div class="hud-group" id="hud-left">
     <h1 class="hud-title">${ICON_CANVAS}<span>Blueprint</span></h1>
     <span class="hud-sep"></span>
-    <span id="canvas-status" class="chip" title="Lousa única: tudo é salvo automaticamente no servidor"></span>
+    <span id="canvas-status" class="chip" title="Cada aba é salva automaticamente no servidor"></span>
     <span id="peers" class="chip" hidden title="Pessoas na lousa">${ICON_USERS}<span id="conn-count"></span></span>
     <span id="status" class="status warn"><span id="status-text">Conectando</span></span>
   </div>
+${TABS_HUD}
   <div class="hud-group" id="hud-right">
     <div class="hud-actions">
     ${NOTE_CARDS_HUD}
@@ -190,6 +195,7 @@ ${MACRO_LINKS_HTML}
 ${NOTE_CARDS_HTML}
 ${URL_LINKS_HTML}
 ${CONFIRM_HTML}
+${TABS_HTML}
 <div id="toast"></div>
 `;
 
@@ -374,8 +380,8 @@ function setConn(kind, text){
 // abaixo não re-emitem (filtro do listen) — sem loop de eco. O servidor
 // persiste cada mudança no disco automaticamente.
 store.listen(function(diff){
-  if (ws && ws.readyState === WebSocket.OPEN) {
-    ws.send(JSON.stringify({ type: 'diff', diff: diff }));
+  if (currentTab && ws && ws.readyState === WebSocket.OPEN) {
+    ws.send(JSON.stringify({ type: 'diff', tabId: currentTab, diff: diff }));
   }
   // Sem fila offline: diffs desenhados desconectado são descartados para
   // não ressuscitar records que outros apagaram nesse meio-tempo.
@@ -404,18 +410,24 @@ function downscale(blob, maxSide, done){
 
 function uploadFrame(){
   if (uploading) { scheduleFrameUpload(); return; }
-  if (store.size === 0) return;
+  if (store.size === 0 || !currentTab) return;
+  var frameTab = currentTab;
   uploading = true;
   board.editor.exportImage({ background: true, scale: 1, margin: 48 }).then(function(blob){
     if (!blob) { uploading = false; return; }
     downscale(blob, 1568, function(final){
-      fetch('/canvas/frame', {
+      // A aba é a do momento da captura: trocar no meio não troca o frame.
+      fetch('/canvas/frame?tab=' + encodeURIComponent(frameTab), {
         method: 'POST',
         headers: { 'Content-Type': 'image/png' },
         body: final,
-      }).catch(function(){}).finally(function(){ uploading = false; });
+      }).then(function(r){
+        if (!r.ok) console.warn('[canvas] frame recusado', r.status);
+      }).catch(function(err){
+        console.warn('[canvas] falha ao enviar o frame', err);
+      }).finally(function(){ uploading = false; });
     });
-  }).catch(function(){ uploading = false; });
+  }).catch(function(err){ console.warn('[canvas] falha ao exportar o frame', err); uploading = false; });
 }
 
 function scheduleFrameUpload(){
@@ -460,68 +472,9 @@ function applySnapshot(snapshot){
   scheduleFrameUpload();
 }
 
-// Eco do próprio Limpar (o POST /canvas/clear difunde p/ todos, inclusive
-// quem pediu). Ignora o backup duplicado nesse caso.
+// Eco do próprio Limpar (o POST /canvas/clear difunde p/ quem vê a aba,
+// inclusive quem pediu). Ignora o backup duplicado nesse caso.
 var expectingClearEcho = false;
-
-function connect(){
-  if (reconnectAttempts >= MAX_RECONNECT) {
-    setConn('danger', 'Falha na conexão');
-    return;
-  }
-  var proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
-  ws = new WebSocket(proto + '//' + location.host + '/canvas/ws');
-
-  ws.onopen = function(){
-    reconnectAttempts = 0;
-    setConn('ok', 'Conectado');
-  };
-
-  ws.onmessage = function(e){
-    try {
-      var msg = JSON.parse(e.data);
-      if (msg.type === 'diff' && msg.diff) {
-        store.applyDiff(msg.diff, 'remote');
-        try { detectAiDiff(msg.diff); } catch(errAi){}
-      }
-      else if (msg.type === 'snapshot' && msg.snapshot && msg.reason === 'import') {
-        onImportSnapshot(msg.snapshot);
-      }
-      else if (msg.type === 'snapshot' && msg.snapshot) {
-        // Snapshot remoto: limpeza (própria ou de outro usuário).
-        // Guarda backup para Desfazer antes de aplicar.
-        var hadWork = false;
-        try { hadWork = store.size > 0; } catch(err0){}
-        var mine = expectingClearEcho;
-        expectingClearEcho = false;
-        if (hadWork && !mine) takeBackup('limpeza remota');
-        applySnapshot(msg.snapshot);
-        // Eco próprio: doClearBoard já mostrou o toast com Desfazer.
-        if (mine) return;
-        try {
-          if (hadWork) showUndoToast('Lousa limpa por outra pessoa');
-          else showToast('Lousa limpa para todos');
-        } catch(err1){}
-      }
-      else if (msg.type === 'peers') setPeers(msg.count);
-    } catch (err) {
-      console.warn('canvas WS: invalid message', err);
-    }
-  };
-
-  ws.onclose = function(){
-    reconnectAttempts++;
-    ws = null;
-    setConn('warn', 'Reconectando');
-    var delay = Math.min(2000 * Math.pow(1.5, reconnectAttempts - 1), 30000);
-    delay += Math.random() * 1000;
-    setTimeout(connect, delay);
-  };
-
-  ws.onerror = function(){
-    setConn('danger', 'Erro');
-  };
-}
 
 // ── Backup p/ Desfazer (limpeza) ──
 var lastBackup = null;
@@ -589,13 +542,18 @@ function undoAiShapes(ids){
 function doClearBoard(){
   takeBackup('limpeza');
   expectingClearEcho = true;
-  fetch('/canvas/clear', { method: 'POST' }).then(function(){
-    showUndoToast('Lousa limpa para todos');
-  }).catch(function(){ expectingClearEcho = false; showToast('Erro ao limpar'); });
+  fetch('/canvas/clear?tab=' + encodeURIComponent(currentTab), { method: 'POST' }).then(function(r){
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    showUndoToast('Aba limpa para todos');
+  }).catch(function(err){
+    console.error('[canvas] limpar aba', err);
+    expectingClearEcho = false;
+    showToast('Erro ao limpar');
+  });
 }
 function guardedClearBoard(){
   if (store.size === 0) { showToast('A lousa já está vazia'); return; }
-  askConfirm('Apaga o desenho para todos. Logo depois dá para desfazer.', 'Limpar', true)
+  askConfirm('Apaga o desenho desta aba para todos. Logo depois dá para desfazer.', 'Limpar', true)
     .then(function(ok){ if (ok) doClearBoard(); });
 }
 window.clearBoard = guardedClearBoard;
@@ -606,6 +564,8 @@ ${NOTE_CARDS_JS}
 ${URL_LINKS_JS}
 ${CLIPBOARD_JS}
 ${TRANSFER_JS}
+${WS_CLIENT_JS}
+${TABS_JS}
 updateSaveLabel();
 connect();
 `;

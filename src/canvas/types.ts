@@ -24,29 +24,77 @@ export interface BoardSnapshot {
 
 // ── Cliente → servidor ──
 
-export type ClientMessage = {
-  readonly type: 'diff';
-  readonly diff: BoardDiff;
-};
+export type ClientMessage =
+  | { readonly type: 'subscribe'; readonly tabId: string }
+  | {
+    readonly type: 'diff';
+    readonly tabId: string;
+    readonly diff: BoardDiff;
+  }
+  | {
+    readonly type: 'presence';
+    readonly shown: boolean;
+    readonly input?: boolean;
+  };
 
 // ── Servidor → cliente ──
+
+/** Por que o snapshot chegou: assinatura/ressincronia, limpeza ou import. */
+export type SnapshotReason = 'sync' | 'clear' | 'import';
+
+export interface TabSummary {
+  readonly id: string;
+  readonly title: string;
+  readonly shapes: number;
+  readonly updatedAt: string | null;
+  readonly viewers: number;
+  readonly broken: boolean;
+}
+
+export type CanvasErrorCode =
+  | 'tab_not_found'
+  | 'tab_mismatch'
+  | 'tab_broken'
+  | 'tab_too_large'
+  | 'invalid_message'
+  | 'invalid_diff';
 
 export type ServerMessage =
   | {
     readonly type: 'snapshot';
+    readonly tabId: string;
     readonly snapshot: BoardSnapshot;
-    /** 'import' quando o board foi trocado por um arquivo importado. */
-    readonly reason?: 'import';
+    readonly reason: SnapshotReason;
   }
-  | { readonly type: 'diff'; readonly diff: BoardDiff }
-  | { readonly type: 'peers'; readonly count: number };
+  | {
+    readonly type: 'diff';
+    readonly tabId: string;
+    readonly diff: BoardDiff;
+  }
+  | { readonly type: 'peers'; readonly tabId: string; readonly count: number }
+  | {
+    readonly type: 'tabs';
+    readonly tabs: readonly TabSummary[];
+    readonly focusTabId: string;
+  }
+  | {
+    readonly type: 'tab-removed';
+    readonly tabId: string;
+    readonly fallbackTabId: string;
+  }
+  | { readonly type: 'show'; readonly tabId: string; readonly title: string }
+  | {
+    readonly type: 'error';
+    readonly code: CanvasErrorCode;
+    readonly message: string;
+    readonly tabId?: string;
+  };
 
-export interface CanvasInfoResponse {
-  readonly vendor: string;
-  readonly peers: number;
-  readonly shapes: number;
-  readonly updatedAt: string | null;
-  readonly hasFrame: boolean;
+/** Eco da aba usada — vai em toda resposta JSON das rotas por aba. */
+export interface TabEcho {
+  readonly tab: { readonly id: string; readonly title: string };
+  readonly resolvedBy: 'param' | 'focus';
+  readonly focusTabId: string;
 }
 
 export interface SnapshotText {

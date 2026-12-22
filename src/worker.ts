@@ -8,8 +8,7 @@ import { API_PORT, startApiServer } from './api/server.ts';
 import { MOCK_PORT, startMockServer } from './mocks/server.ts';
 import { openAppKv } from './kv/path.ts';
 import { runMigrations } from './kv/migrate.ts';
-import { boardHub } from './canvas/hub.ts';
-import { readBoardDocument } from './canvas/board-file.ts';
+import { bootCanvasTabs } from './canvas/tabs-boot.ts';
 import { checkForUpdate } from './update/github.ts';
 import { freePort } from './net/free-port.ts';
 import type { HandlerDeps } from './server/types.ts';
@@ -61,13 +60,15 @@ const boot = async (): Promise<void> => {
   const kv = await openAppKv();
   await runMigrations(kv);
 
-  // Lousa única: restaura o snapshot persistido (se houver) antes de
-  // aceitar conexões — late joiners já recebem o board completo.
+  // Abas do canvas: restaura todas antes de aceitar conexões. Aba ilegível
+  // fica somente leitura (arquivo preservado) e o motivo vai para o log.
+  // Falha de I/O no boot deixa o canvas indisponível (503 nas rotas, com
+  // log), nunca uma lousa vazia que sobrescreveria os arquivos.
   try {
-    const doc = await readBoardDocument();
-    if (doc) boardHub.restore(doc.snapshot, doc.updatedAt);
+    const canvasProblems = await bootCanvasTabs();
+    for (const problem of canvasProblems) console.error(`canvas: ${problem}`);
   } catch (err) {
-    console.error('canvas: falha ao restaurar board persistido', err);
+    console.error('canvas: falha ao carregar as abas; canvas indisponível', err);
   }
 
   await startWithRetry({ kv });

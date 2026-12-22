@@ -1,225 +1,98 @@
-// Exportar/importar o canvas com as macros vinculadas (I/O: KV + hub).
-// Importar SUBSTITUI a lousa única para todos; cada macro do pacote é
-// resolvida antes: mesmo id → reaproveita; mesmo nome e mesmo script →
-// reaproveita (inclui `nome-importada[-N]`); senão cria uma nova (nome
-// livre) e remapeia o `macroId`.
+// Exportar/importar abas do canvas com as macros e notas vinculadas.
+//   exportTab  → pacote v1 (uma aba, com `tab.title`)
+//   exportAll  → pacote v2 (todas as abas)
+//   importBundle mode=new     → uma aba NOVA por item do pacote (padrão)
+//   importBundle mode=replace → substitui UMA aba existente para quem a vê
 
-import {
-  createMacro,
-  getMacroById,
-  getMacroByName,
-  getMacroCollection,
-  listMacros,
-} from '../macros/store.ts';
-import type { Macro } from '../macros/types.ts';
-import {
-  createNote,
-  deleteNote,
-  getNoteById,
-  updateNote,
-} from '../notes/store.ts';
-import {
-  attachmentUrl,
-  readAttachment,
-  saveAttachment,
-} from '../notes/attachments.ts';
-import {
-  buildBundle,
-  importedNames,
-  linkedMacroIds,
-  linkedNoteIds,
-  remapMacroIds,
-  remapNoteIds,
-  uniqueName,
-} from './bundle.ts';
-import type { BundledNote, CanvasBundle } from './bundle.ts';
-import { boardHub } from './hub.ts';
+import { buildBundle, buildBundleV2 } from './bundle.ts';
+import type { CanvasBundle, CanvasBundleV2, ImportBundle } from './bundle.ts';
+import { createTab, getIndex, hubOf } from './tab-registry.ts';
+import { MAX_TABS, freeTitle } from './tabs-index.ts';
+import { collectRefs, remapRefs, resolveBundleRefs } from './transfer-refs.ts';
+import type { RefsResult } from './transfer-refs.ts';
+import type { BoardHub } from './hub.ts';
 
-export interface CanvasImportResult {
+export type ImportMode = 'new' | 'replace';
+
+export interface ImportedTab {
+  readonly id: string;
+  readonly title: string;
   readonly shapes: number;
-  readonly macrosCreated: number;
-  readonly macrosReused: number;
-  readonly notesCreated: number;
-  readonly notesReused: number;
 }
 
-const exportNote = async (
-  kv: Deno.Kv,
-  id: string,
-): Promise<BundledNote | null> => {
-  const note = await getNoteById(kv, id);
-  if (!note) return null;
-  const prefix = `/notes/${id}/attachments/`;
-  const filenames = new Set<string>();
-  for (
-    const match of note.content.matchAll(
-      /\/notes\/([a-f0-9-]{36})\/attachments\/([A-Za-z0-9._-]+)/gi,
-    )
-  ) {
-    if (match[1] === id) filenames.add(match[2]);
-  }
-  const attachments = [];
-  for (const filename of filenames) {
-    const file = await readAttachment(id, filename);
-    if (!file) throw new Error(`Anexo não encontrado: ${prefix}${filename}`);
-    attachments.push({
-      filename,
-      contentType: file.contentType,
-      data: file.bytes.toBase64(),
-    });
-  }
-  return { note, attachments };
+export type CanvasImportResult = Omit<RefsResult, 'macroIds' | 'noteIds'> & {
+  readonly mode: ImportMode;
+  readonly shapes: number;
+  readonly tabs: readonly ImportedTab[];
 };
 
-export const exportCanvas = async (kv: Deno.Kv): Promise<CanvasBundle> => {
-  const snapshot = boardHub.getSnapshot();
-  const found = await Promise.all(
-    linkedMacroIds(snapshot).map((id) => getMacroById(kv, id)),
-  );
-  const macros = found.filter((m): m is Macro => m !== null);
-  const foundNotes = await Promise.all(
-    linkedNoteIds(snapshot).map((id) => exportNote(kv, id)),
-  );
-  const notes = foundNotes.filter((n): n is BundledNote => n !== null);
-  return buildBundle(snapshot, macros, new Date().toISOString(), notes);
+export interface ImportFailure {
+  readonly status: number;
+  readonly error: string;
+  readonly message: string;
+}
+
+export const exportTab = async (kv: Deno.Kv, hub: BoardHub, title: string): Promise<CanvasBundle> => {
+  const snapshot = hub.getSnapshot();
+  const { macros, notes } = await collectRefs(kv, [snapshot]);
+  return buildBundle(snapshot, macros, new Date().toISOString(), notes, title);
 };
 
-const noteImportKey = (id: string) => ['canvas', 'imported-note', id] as const;
-
-const importNote = async (
-  kv: Deno.Kv,
-  bundled: BundledNote,
-): Promise<{ id: string; created: boolean }> => {
-  const source = bundled.note;
-  const same = await getNoteById(kv, source.id);
-  if (same) return { id: same.id, created: false };
-  const previous = await kv.get<string>(noteImportKey(source.id));
-  if (previous.value && await getNoteById(kv, previous.value)) {
-    return { id: previous.value, created: false };
-  }
-  const created = await createNote(kv, {
-    title: source.title,
-    content: source.content,
-    tags: [...source.tags],
-    category: source.category,
+export const exportAll = async (kv: Deno.Kv): Promise<CanvasBundleV2> => {
+  const tabs = getIndex().tabs.flatMap((t) => {
+    const hub = hubOf(t.id);
+    return hub ? [{ title: t.title, snapshot: hub.getSnapshot() }] : [];
   });
-  try {
-    let content = source.content;
-    for (const file of bundled.attachments) {
-      const saved = await saveAttachment(
-        created.id,
-        Uint8Array.fromBase64(file.data),
-        file.contentType,
-      );
-      if (!saved) {
-        throw new Error(`Não foi possível importar o anexo ${file.filename}`);
-      }
-      content = content.split(attachmentUrl(source.id, file.filename)).join(
-        saved.url,
-      );
-    }
-    if (content !== source.content) {
-      await updateNote(kv, created.id, { content });
-    }
-    await kv.set(noteImportKey(source.id), created.id);
-    return { id: created.id, created: true };
-  } catch (error) {
-    await deleteNote(kv, created.id);
-    throw error;
-  }
+  const { macros, notes } = await collectRefs(kv, tabs.map((t) => t.snapshot));
+  return buildBundleV2(tabs, macros, new Date().toISOString(), notes);
 };
 
-/**
- * Id local equivalente à macro do pacote, ou null se precisa criar.
- * Procura também `nome-importada[-N]`: reimportar o mesmo arquivo depois de
- * uma colisão de nome não cria outra cópia.
- */
-const findExisting = async (
-  kv: Deno.Kv,
-  m: Macro,
-  taken: ReadonlySet<string>,
-): Promise<string | null> => {
-  if (await getMacroById(kv, m.id)) return m.id;
-  for (const name of importedNames(m.name, taken)) {
-    const found = await getMacroByName(kv, name);
-    if (found && found.script === m.script) return found.id;
+const counts = (refs: RefsResult) => ({
+  macrosCreated: refs.macrosCreated,
+  macrosReused: refs.macrosReused,
+  notesCreated: refs.notesCreated,
+  notesReused: refs.notesReused,
+});
+
+const importAsNew = async (kv: Deno.Kv, bundle: ImportBundle) => {
+  const free = MAX_TABS - getIndex().tabs.length;
+  if (bundle.tabs.length > free) {
+    return { status: 409, error: 'tab_limit', message: `O pacote tem ${bundle.tabs.length} abas e só cabem mais ${free} (limite ${MAX_TABS}).` };
   }
-  return null;
+  const refs = await resolveBundleRefs(kv, bundle);
+  const fallback = `Importada ${new Date().toISOString().slice(0, 10)}`;
+  const tabs: ImportedTab[] = [];
+  for (const item of bundle.tabs) {
+    const created = await createTab(freeTitle(item.title ?? fallback, getIndex()));
+    if ('error' in created) return { status: 409, ...created };
+    const snapshot = remapRefs(item.snapshot, refs);
+    const hub = hubOf(created.tab.id)!;
+    const replaced = hub.replaceBoard(snapshot);
+    if ('error' in replaced) return { status: 413, error: replaced.error, message: `a aba "${created.tab.title}" passaria de 20MB` };
+    tabs.push({ ...created.tab, shapes: hub.shapeCount() });
+  }
+  return { ...counts(refs), mode: 'new' as const, shapes: tabs.reduce((n, t) => n + t.shapes, 0), tabs };
 };
 
-const createFrom = async (
-  kv: Deno.Kv,
-  m: Macro,
-  taken: Set<string>,
-): Promise<string> => {
-  const name = uniqueName(m.name, taken);
-  taken.add(name);
-  const keepCollection = m.collectionId &&
-    await getMacroCollection(kv, m.collectionId);
-  const created = await createMacro(kv, {
-    name,
-    title: m.title,
-    description: m.description,
-    script: m.script,
-    inputLabel: m.inputLabel ?? null,
-    tags: m.tags,
-    ...(keepCollection ? { collectionId: m.collectionId } : {}),
-  });
-  return created.id;
+const importReplace = async (kv: Deno.Kv, bundle: ImportBundle, hub: BoardHub) => {
+  if (bundle.tabs.length !== 1) {
+    return { status: 400, error: 'replace_needs_one_tab', message: 'replace só aceita pacote de uma aba; use mode=new para v2.' };
+  }
+  if (hub.broken) return { status: 409, error: 'tab_broken', message: `aba somente leitura: ${hub.broken}` };
+  const refs = await resolveBundleRefs(kv, bundle);
+  const replaced = hub.replaceBoard(remapRefs(bundle.tabs[0].snapshot, refs));
+  if ('error' in replaced) return { status: 413, error: replaced.error, message: 'a aba passaria de 20MB' };
+  const title = getIndex().tabs.find((t) => t.id === hub.tabId)?.title ?? hub.tabId;
+  const tabs = [{ id: hub.tabId, title, shapes: hub.shapeCount() }];
+  return { ...counts(refs), mode: 'replace' as const, shapes: hub.shapeCount(), tabs };
 };
 
-export const importCanvas = async (
+export const importBundle = (
   kv: Deno.Kv,
-  bundle: CanvasBundle,
-): Promise<CanvasImportResult> => {
-  // Importar é consentimento humano: as tags do pacote entram no vocabulário
-  // (se faltarem) — senão as notas/macros nasceriam com tags "órfãs".
-  const { ensureTags } = await import('../tags/store.ts');
-  await ensureTags(
-    kv,
-    [
-      ...bundle.notes.flatMap((n) => n.note.tags),
-      ...bundle.macros.flatMap((m) => m.tags),
-    ],
-    'human',
-  );
-  const taken = new Set((await listMacros(kv)).map((m) => m.name));
-  const idMap = new Map<string, string>();
-  let macrosCreated = 0;
-  for (const m of bundle.macros) {
-    const existing = await findExisting(kv, m, taken);
-    if (!existing) macrosCreated++;
-    idMap.set(m.id, existing ?? await createFrom(kv, m, taken));
-  }
-  const noteIdMap = new Map<string, string>();
-  const createdNotes = new Set<string>();
-  for (const bundled of bundle.notes) {
-    const result = await importNote(kv, bundled);
-    noteIdMap.set(bundled.note.id, result.id);
-    if (result.created) createdNotes.add(bundled.note.id);
-  }
-  // Restaura referências de obsolescência depois que todas as notas existem.
-  for (const { note } of bundle.notes) {
-    const target = note.supersededBy &&
-      (noteIdMap.get(note.supersededBy) ??
-        (await getNoteById(kv, note.supersededBy))?.id);
-    if (createdNotes.has(note.id) && target) {
-      await updateNote(kv, noteIdMap.get(note.id)!, {
-        supersededBy: target,
-        obsoleteReason: note.obsoleteReason,
-      });
-    }
-  }
-  const snapshot = remapNoteIds(
-    remapMacroIds(bundle.snapshot, idMap),
-    noteIdMap,
-  );
-  boardHub.replaceBoard(snapshot);
-  return {
-    shapes: Object.keys(snapshot.document.store).length,
-    macrosCreated,
-    macrosReused: bundle.macros.length - macrosCreated,
-    notesCreated: createdNotes.size,
-    notesReused: bundle.notes.length - createdNotes.size,
-  };
-};
+  bundle: ImportBundle,
+  target: { readonly mode: 'new' } | { readonly mode: 'replace'; readonly hub: BoardHub },
+): Promise<CanvasImportResult | ImportFailure> =>
+  target.mode === 'new' ? importAsNew(kv, bundle) : importReplace(kv, bundle, target.hub);
+
+export const isImportFailure = (v: CanvasImportResult | ImportFailure): v is ImportFailure =>
+  'status' in v;

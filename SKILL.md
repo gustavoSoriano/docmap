@@ -44,6 +44,9 @@ curl 'http://127.0.0.1:3334/headless/manual?feature=podcasts'
 curl 'http://127.0.0.1:3334/headless/manual?feature=canvas'
 ```
 
+O canvas (blueprint) tem abas: comece por `GET /canvas/tabs` (aba em foco)
+e mande `?tab=<id>` em toda chamada do canvas.
+
 Use `/skills` somente para skills salvas pelo usuário no docmap. As instruções
 do próprio docmap vivem em `/headless/manual`.
 

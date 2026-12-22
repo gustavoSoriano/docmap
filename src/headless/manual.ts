@@ -127,7 +127,8 @@ export const HEADLESS_FEATURES: readonly HeadlessManualFeature[] = [
     id: 'canvas',
     title: 'Canvas',
     heading: 'Canvas (Blueprint) — lousa realtime local',
-    summary: 'Lousa única realtime local: a IA desenha direto, tudo persiste.',
+    summary:
+      'Lousa realtime local com abas: descubra a aba em foco (GET /canvas/tabs), fixe ?tab= e desenhe; tudo persiste.',
     tags: ['canvas', 'blueprint', 'realtime', 'whiteboard'],
   },
   {
@@ -840,6 +841,40 @@ POST /favorites { type: "site", title: "DocMap docs", url: "...", category: "doc
 
 Apelido: blueprint = canvas. Quando o usuário disser blueprint, use o canvas abaixo.
 
+### Abas (leia antes de ler ou desenhar)
+
+O blueprint tem ABAS: cada aba é uma lousa própria (um tema).
+
+1. Descubra onde o usuário está: \`curl -s http://127.0.0.1:3334/canvas/tabs\`
+   → \`focus.tabId\` é a aba que ele está vendo (\`shown:false\` = nenhuma tela
+   aberta; é a última que ele viu). \`focus.ambiguous:true\` = duas telas em abas
+   diferentes: pergunte qual.
+2. FIXE a aba: guarde o \`tabId\` e mande \`?tab=<id>\` (leitura) ou \`"tab":"<id>"\`
+   (POST /canvas/shapes) em TODA chamada da tarefa. Sem \`tab\`, o servidor usa a
+   aba em foco NAQUELE instante: se o usuário trocar de aba no meio, você
+   desenha na outra.
+3. Confira o eco: toda resposta traz \`tab {id,title}\` e \`resolvedBy\`
+   (\`param\` = você fixou; \`focus\` = veio do foco) e \`focusTabId\`. Se \`tab.id\`
+   não for o que você fixou, pare e avise o usuário.
+4. Outra aba de propósito: use o id dela (lista em GET /canvas/tabs); aba
+   nova: \`POST /canvas/tabs {"title":"…"}\` e use o \`id\` devolvido.
+5. \`frame.png\` só existe para abas que alguma tela está mostrando (ou mostrou);
+   \`X-Canvas-Stale: 1\` = imagem mais velha que o conteúdo, prefira o
+   \`/canvas/snapshot?tab=\` (texts).
+6. Na ligação de voz, cada fala traz \`screen.canvasTab\`: a aba que estava na
+   tela quando o usuário falou. Use esse id como \`tab\`.
+
+Erros: 404 \`tab_not_found\` traz a lista de abas válidas; \`clear\` exige \`tab\`
+(400 \`tab_required\`); 409 \`tab_broken\` = arquivo da aba ilegível (somente
+leitura, preservado); 413 \`tab_too_large\` = a aba passaria de 20MB (crie outra).
+
+\`\`\`bash
+T=$(curl -s http://127.0.0.1:3334/canvas/tabs | jq -r .focus.tabId)
+curl -s "http://127.0.0.1:3334/canvas/snapshot?tab=$T" | jq '{tab, texts}'
+curl -s -X POST http://127.0.0.1:3334/canvas/shapes -H 'Content-Type: application/json' \\
+  -d "{\\"tab\\":\\"$T\\",\\"shapes\\":[{\\"kind\\":\\"note\\",\\"text\\":\\"próximo passo\\"}]}"
+\`\`\`
+
 O docmap tem uma lousa infinita no próprio computador (o blueprint): você e a IA
 desenham no mesmo board e as mudanças aparecem ao vivo via WebSocket.
 O docmap **não é exposto na rede** — só aceita conexões do próprio PC.
@@ -875,72 +910,87 @@ Excluir o cartão não exclui a nota. A prévia consulta a nota original a cada
 suas imagens anexadas. A prévia é uma camada da interface e não aparece na
 exportação PNG da lousa.
 
-### Endpoints (porta :3333)
+### Endpoints (AI API :3334; a UI :3333 também aceita)
+
+Sem \`tab\`, as rotas por aba usam a aba em foco e ecoam qual foi.
 
 | Metodo | Endpoint | Descricao |
 |--------|----------|-----------|
-| GET | \`/canvas\` | Pagina standalone da lousa |
-| GET | \`/canvas/ws\` | WebSocket do sync realtime |
-| GET | \`/canvas/info\` | \`{ vendor, peers, shapes, updatedAt, hasFrame }\` |
-| GET | \`/canvas/snapshot\` | Documento + textos extraídos (leitura precisa p/ IA) |
-| GET | \`/canvas/frame.png\` | PNG atual do board (visão p/ IA) |
-| POST | \`/canvas/frame\` | Viewers enviam o frame (body = PNG) |
-| POST | \`/canvas/shapes\` | IA desenha direto na lousa única |
-| POST | \`/canvas/clear\` | Apaga o board para todos |
-| GET | \`/canvas/export\` | Pacote JSON: desenho + macros vinculadas (links vão nas formas) |
-| POST | \`/canvas/export\` | Grava o pacote em \`~/Downloads/docmap-canvas-<data>.json\` |
-| POST | \`/canvas/import\` | Body = pacote JSON; substitui a lousa para todos |
-| POST | \`/canvas/import-pick\` | Mesmo, escolhendo o arquivo no diálogo nativo (macOS) |
+| GET | \`/canvas/tabs\` | \`{ focus, tabs:[{id,title,shapes,updatedAt,viewers,broken,focused}] }\` |
+| POST | \`/canvas/tabs\` | \`{title}\` → 201 \`{tab}\`; 409 \`title_taken\`/\`tab_limit\` (30); 422 \`invalid_title\` |
+| PUT | \`/canvas/tabs/:id\` | \`{title}\` → renomeia |
+| DELETE | \`/canvas/tabs/:id\` | Só a tela (403 na AI API); 409 \`last_tab\`; arquivo vai para a lixeira |
+| POST | \`/canvas/tabs/:id/show\` | Pede às telas para abrir a aba (a tela mostra "Abrir"; não troca sozinha) |
+| GET | \`/canvas/info?tab=\` | \`{ vendor, peers, shapes, updatedAt, hasFrame, stale, broken, tab, resolvedBy, focusTabId }\` |
+| GET | \`/canvas/snapshot?tab=\` | Documento + textos extraídos (leitura precisa p/ IA) |
+| GET | \`/canvas/frame.png?tab=\` | PNG atual da aba (visão p/ IA) |
+| POST | \`/canvas/shapes\` | \`{tab?, shapes}\` — IA desenha na aba |
+| POST | \`/canvas/clear?tab=\` | Apaga a aba para quem a vê (\`tab\` obrigatório) |
+| GET | \`/canvas/export?tab=\` ou \`?all=1\` | Pacote JSON v1 (uma aba) ou v2 (todas) |
+| POST | \`/canvas/export?tab=\` ou \`?all=1\` | Grava em \`~/Downloads/docmap-blueprint-<aba>-<data>.json\` (ou \`-todas-\`) |
+| POST | \`/canvas/import?mode=new\` | Body = pacote; cria aba(s) nova(s) (padrão) |
+| POST | \`/canvas/import?mode=replace&tab=\` | Substitui UMA aba (só pacote de uma aba) |
+| POST | \`/canvas/import-pick\` | Diálogo nativo de arquivo (só a tela) |
+| GET | \`/canvas\` · \`/canvas/ws\` | Página e WebSocket (só a UI :3333) |
+| POST | \`/canvas/frame?tab=\` | A tela envia o frame da aba (só a UI :3333) |
 
-### Protocolo WS \`/canvas/ws\`
+### Protocolo WS \`/canvas/ws[?tab=<id>]\` (UI :3333)
 
-**Servidor → cliente:**
-
-- \`{ "type": "snapshot", "snapshot": { "document": { "store": { "<id>": <record> } } } }\`
-  — estado completo; enviado ao conectar (late joiner) e ao limpar
-- \`{ "type": "diff", "diff": { "added": {...}, "removed": {...}, "updated": { "<id>": [antes, depois] } } }\`
-  — mudança incremental em tempo real
-- \`{ "type": "peers", "count": N }\` — pessoas no board
+Cada conexão (uma por tela) assina UMA aba; \`?tab=\` assina já no open (sem
+ele, vale o último foco). Trocar de aba usa o mesmo socket.
 
 **Cliente → servidor:**
 
-- \`{ "type": "diff", "diff": {...} }\` — apenas edicoes locais; o servidor
-  aplica no op-log e repassa aos demais (sem eco para o remetente)
+- \`{ "type": "subscribe", "tabId": "<id>" }\` — troca de aba
+- \`{ "type": "diff", "tabId": "<id>", "diff": {...} }\` — edições locais; se o
+  \`tabId\` não for o assinado, volta \`error tab_mismatch\` + snapshot novo
+- \`{ "type": "presence", "shown": bool, "input"?: bool }\` — lousa visível e input
 
-Regras: diffs remotos nao poluem o undo local (undo colaborativo comporta-se);
-conflito resolve por last-writer-wins por record (cada traço tem id unico);
-diffs sao validados (forma + ate 5MB, imagens embutem dataURL) e inválidos
-sao descartados. O board é **efemero** (memoria; restart limpa).
+**Servidor → cliente:**
 
-### IA vendo o board (visão + dados)
+- \`{ "type": "snapshot", "tabId", "snapshot", "reason": "sync|clear|import" }\`
+- \`{ "type": "diff", "tabId", "diff" }\` — só para quem assina a aba
+- \`{ "type": "peers", "tabId", "count" }\`
+- \`{ "type": "tabs", "tabs": [...], "focusTabId" }\` — todas as telas (selo de atividade)
+- \`{ "type": "tab-removed", "tabId", "fallbackTabId" }\` · \`{ "type": "show", "tabId", "title" }\`
+- \`{ "type": "error", "code", "message" }\` — mensagem recusada (nunca some calada)
 
-Dois endpoints complementares, sem precisar de WebSocket:
+Regras: diffs remotos nao poluem o undo local; conflito resolve por
+last-writer-wins por record; diffs sao validados (forma + ate 5MB) e o
+servidor recusa o que faria a aba passar de 20MB antes de aceitar.
 
-- \`GET /canvas/frame.png\` — **os olhos**: PNG atual do board, downscaled
-  p/ ~1568px no lado maior. Headers \`X-Canvas-Updated-At\` (ISO) e
-  \`X-Canvas-Shapes\`. Retorna \`404 { error: 'no_frame_yet' }\` se nenhum
-  viewer enviou frame ainda (ex.: board vazio). Use quando perguntarem
-  "o que tem desenhado aí?" — diagramas, sketches, layout.
-- \`GET /canvas/snapshot\` — **a precisão**: \`{ snapshot, texts, shapes,
-  updatedAt }\`, onde \`texts\` = \`[{ id, kind, text, x, y }]\` com
-  \`kind\` em \`text|note|label\` (extraído no servidor, sempre fresco).
-  Use para "quais textos há no board?" — exato onde a visão tropeça em
-  letra pequena.
+### Foco (qual aba o usuário está vendo)
 
-Como o frame é produzido: todo viewer conectado exporta o board (debounce
-~3s após mudanças) via \`POST /canvas/frame\` (body PNG, max 8MB, validação
-de magic bytes; 415 se não for PNG). Servidor guarda o último
-(last-write-wins); \`POST /canvas/clear\` invalida o frame. Viewers não
-enviam frame de board vazio.
+Derivado da presença, nunca gravado como verdade: entre as telas com a lousa
+visível vale a de input mais recente (foco, clique, tecla, troca de aba). Se
+nenhuma tela mostra o canvas, vale o último foco salvo (\`source:"last"\`,
+\`shown:false\`). \`screens\` lista as telas; \`ambiguous:true\` quando duas telas
+visíveis em abas diferentes tiveram input nos últimos 30 s. Cada janela fica
+na sua aba.
 
-  ### IA desenhando — \`POST /canvas/shapes\` (direto na lousa única)
+### IA vendo a aba (visão + dados)
 
-  Aplica na hora no board e difunde a todos (a página oferece
-  **Desfazer** ao detectar os shapes). Fluxo sugerido: consulte
-  \`GET /canvas/frame.png\` e/ou \`/canvas/snapshot\` para escolher
+- \`GET /canvas/frame.png?tab=\` — **os olhos**: PNG da aba, downscaled p/
+  ~1568px. Headers \`X-Canvas-Tab\`, \`X-Canvas-Tab-Title\` (URL-encoded),
+  \`X-Canvas-Stale: 0|1\`, \`X-Canvas-Updated-At\`, \`X-Canvas-Shapes\`. 404
+  \`no_frame_yet\` se nenhuma tela mostrou a aba ainda (ou ela está vazia).
+- \`GET /canvas/snapshot?tab=\` — **a precisão**: \`{ snapshot, texts, shapes,
+  updatedAt, tab, resolvedBy, focusTabId }\`, \`texts\` = \`[{ id, kind, text, x, y }]\`
+  com \`kind\` em \`text|note|label\`.
+
+As telas exportam a aba que estão vendo (debounce ~3s) via
+\`POST /canvas/frame?tab=\` (PNG, max 8MB). Limpar ou substituir a aba descarta
+o frame dela.
+
+  ### IA desenhando — \`POST /canvas/shapes\` (na aba)
+
+  Aplica na hora na aba e difunde a quem a vê (a página oferece
+  **Desfazer** ao detectar os shapes). Fluxo sugerido: fixe a aba, consulte
+  \`GET /canvas/frame.png?tab=\` e/ou \`/canvas/snapshot?tab=\` para escolher
   coordenadas livres, depois poste.
 
-  Body \`{ shapes: [...] }\` (max 50 por request). Kinds:
+  Body \`{ tab?, shapes: [...] }\` (max 50 por request; \`tab\` no body ou em
+  \`?tab=\`, não os dois diferentes). Kinds:
 
 | Kind | Campos | Efeito |
 |------|--------|--------|
@@ -955,20 +1005,21 @@ enviam frame de board vazio.
   reto). Use \`draw\` só quando quiser o ondulado hand-drawn de propósito.
 - \`x/y\` omitidos → empilha abaixo do conteúdo existente (cursor automático).
   Coordenadas em px do board; textos até 500 chars, labels até 200.
-- Resposta \`{ ok: true, ids, count }\` com os ids gerados (\`shape:ai-…\`).
+- Resposta \`{ ok: true, ids, count, tab, resolvedBy, focusTabId }\` com os ids
+  gerados (\`shape:ai-…\`).
 
 \`\`\`bash
 # Fluxograma mínimo: duas caixas + seta (posicionamento automático)
-curl -X POST http://127.0.0.1:3333/canvas/shapes \\
+curl -X POST http://127.0.0.1:3334/canvas/shapes \\
   -H "Content-Type: application/json" \\
-  -d '{"shapes":[
+  -d '{"tab":"main","shapes":[
     {"kind":"geo","geo":"rectangle","label":"coleta","color":"blue"},
     {"kind":"geo","geo":"ellipse","label":"pronto","color":"green"},
     {"kind":"text","text":"gerado pela IA","size":"s","color":"grey"}
   ]}'
 
 # Setas precisam de endpoints (veja o snapshot para coordenadas livres)
-curl -X POST http://127.0.0.1:3333/canvas/shapes \\
+curl -X POST "http://127.0.0.1:3334/canvas/shapes?tab=main" \\
   -H "Content-Type: application/json" \\
   -d '{"shapes":[{"kind":"arrow","x1":100,"y1":100,"x2":300,"y2":200,"color":"red"}]}'
 \`\`\`
@@ -1003,52 +1054,55 @@ põe o **texto** delas no clipboard do sistema (as formas inteiras, com estilo
 e vínculos, ficam num clipboard interno e voltam ao colar no canvas). Colar
 texto de fora cria uma forma de texto na posição do cursor.
 
-### Canvas único persistido
+### Abas persistidas (um arquivo por aba)
 
-Não há collections nem desenhos salvos: o canvas é UM board só e o
-servidor persiste automaticamente a cada mudança em
-\`<dataDir>/canvas/board.json\` (vai pro filesystem pois pode passar de
-64 KiB com imagens embutidas). Restart não apaga nada — o boot restaura
-o snapshot e late joiners recebem o board completo via WS.
+O servidor salva cada aba sozinho, com debounce curto, num arquivo próprio
+em \`<dataDir>/canvas/\` (filesystem: pode passar de 64 KiB com imagens):
 
-- Tudo que a IA desenha (\`POST /canvas/shapes\`) cai no canvas e é salvo.
-- Toda edição humana (diffs via WS) é salva com debounce curto.
-- \`POST /canvas/clear\` apaga para todos (a página pede confirmação e
-  oferece Desfazer; o servidor persiste o board vazio).
-- O canvas não entra no \`/graph\` (não é entidade tagueável).
+- \`board.json\` = aba \`main\` (o mesmo arquivo de antes das abas: nada migra);
+- \`tabs/<tabId>.json\` = demais abas (\`tabId\` = \`main\` ou \`t-<8 hex>\`);
+- \`tabs.json\` = índice (ordem, títulos, \`lastFocusedTabId\`);
+- \`trash/<tabId>-<data>.json\` = aba excluída (nada se apaga de vez).
+
+Restart restaura todas as abas. Arquivo de aba ilegível NUNCA vira lousa
+vazia: a aba fica somente leitura (409 \`tab_broken\`) e o arquivo é
+preservado. Arquivo em \`tabs/\` fora do índice volta como "Recuperada <id>".
+Limite: 30 abas; 20MB por aba. O canvas não entra no \`/graph\` nem no backup
+do sistema (use \`GET /canvas/export?all=1\` como cópia manual).
 
 ### Exportar e importar
 
-O pacote \`{ kind: 'docmap-blueprint', version: 1, exportedAt, snapshot, macros, notes }\`
-leva o desenho inteiro (imagens, links \`url\` e vínculos \`macroId\` vivem nos
-records), as macros referenciadas com script e as notas vinculadas com imagens.
-Importar **substitui** a lousa
-para todos. Cada macro: mesmo id já existe → reaproveita; mesmo nome e mesmo
-script → reaproveita; senão cria (nome livre, ex.: \`deploy-importada\`) e
-remapeia o \`macroId\` das formas. Notas existentes são reaproveitadas sem
-sobrescrever alterações locais; as demais são criadas e os vínculos e imagens
-remapeados. Reimportar o mesmo pacote reaproveita as notas importadas antes.
-Resposta: \`{ ok, shapes, macrosCreated, macrosReused, notesCreated,
-notesReused }\`. \`POST /canvas/import\` também aceita um \`board.json\` cru
-(\`{ version: 1, snapshot }\`), sem macros nem notas.
+- Uma aba: \`{ kind: 'docmap-blueprint', version: 1, exportedAt, tab: { title }, snapshot, macros, notes }\`.
+- Todas: \`{ kind: 'docmap-blueprint', version: 2, exportedAt, tabs: [{ title, snapshot }], macros, notes }\`
+  (macros e notas sem repetição; o app antigo recusa v2 com "versão não suportada").
+
+Import \`mode=new\` (padrão) cria uma aba nova por item (título do pacote, ou
+"Importada <data>"; título repetido ganha " 2"). \`mode=replace&tab=<id>\`
+substitui uma aba para quem a vê (só pacote de uma aba). Aceita também o
+legado \`docmap-canvas\` e um \`board.json\` cru (\`{ version: 1, snapshot }\`).
+Macros: mesmo id → reaproveita; mesmo nome e script → reaproveita; senão
+cria (\`deploy-importada\`) e remapeia o \`macroId\`. Notas existentes são
+reaproveitadas sem sobrescrever alterações locais; as demais são criadas com
+imagens remapeadas. Resposta: \`{ ok, mode, shapes, tabs:[{id,title,shapes}],
+macrosCreated, macrosReused, notesCreated, notesReused }\`.
 
 ### Quick start
 
 \`\`\`bash
-# Abrir a lousa
-open http://127.0.0.1:3333/canvas
+# Abas e foco
+curl -s http://127.0.0.1:3334/canvas/tabs
 
-# Ver quem está desenhando + tamanho do board
-curl http://127.0.0.1:3333/canvas/info
+# Aba nova para um tema
+curl -s -X POST http://127.0.0.1:3334/canvas/tabs -H 'Content-Type: application/json' -d '{"title":"Pagamentos"}'
 
-# Ver o board (visão): salva o PNG atual
-curl -o board.png http://127.0.0.1:3333/canvas/frame.png
+# Ver a aba (visão): salva o PNG
+curl -o board.png "http://127.0.0.1:3334/canvas/frame.png?tab=main"
 
-# Ler textos do board (dados)
-curl http://127.0.0.1:3333/canvas/snapshot | head -c 2000
+# Ler textos da aba (dados)
+curl -s "http://127.0.0.1:3334/canvas/snapshot?tab=main" | jq '{tab, texts}'
 
-# Apagar tudo
-curl -X POST http://127.0.0.1:3333/canvas/clear
+# Apagar uma aba inteira (exige tab)
+curl -X POST "http://127.0.0.1:3334/canvas/clear?tab=main"
 \`\`\`
 
 ### Rede
@@ -1057,6 +1111,15 @@ curl -X POST http://127.0.0.1:3333/canvas/clear
 - Sem override: não existe \`DOCMAP_HOST\`. Requisições com \`Host\` fora de
   loopback recebem 403.
 - A AI API (\`:3334\`) continua exclusiva em \`127.0.0.1\` (loopback).
+
+### Breaking change (v15)
+
+O canvas ganhou abas. \`POST /canvas/clear\` sem \`tab\` passa a dar 400
+\`tab_required\`; \`POST /canvas/import\` cria uma aba nova por padrão (o
+comportamento antigo de substituir é \`mode=replace&tab=<id>\`); o WS manda
+\`tabId\` em \`snapshot\`/\`diff\`/\`peers\` e espera \`tabId\` nos diffs; o canvas
+responde também na AI API (:3334). Sem \`tab\`, leitura e \`shapes\` continuam
+funcionando na aba em foco, com eco de qual foi usada.
 
 ### Breaking change (v13)
 
@@ -1554,6 +1617,9 @@ curl 'http://127.0.0.1:3334/headless/manual?feature=notes'
 curl 'http://127.0.0.1:3334/headless/manual?feature=podcasts'
 curl 'http://127.0.0.1:3334/headless/manual?feature=canvas'
 \`\`\`
+
+O canvas (blueprint) tem abas: comece por \`GET /canvas/tabs\` (aba em foco)
+e mande \`?tab=<id>\` em toda chamada do canvas.
 
 Use \`/skills\` somente para skills salvas pelo usuário no docmap. As instruções
 do próprio docmap vivem em \`/headless/manual\`.

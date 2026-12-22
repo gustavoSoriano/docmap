@@ -1,6 +1,8 @@
 // Tipos da ligação de voz. A sessão vive só na memória:
 // uma ligação por vez, sem KV, sem backup.
 
+import type { VoiceScreen } from './screen.ts';
+
 /** Fala do usuário já transcrita. `seq` é a ordem global da ligação. */
 export type Utterance = {
   readonly seq: number;
@@ -13,6 +15,8 @@ export type Utterance = {
   readonly turnId: string;
   /** O que a IA falou desde a fala anterior e o usuário NÃO ouviu inteiro. */
   readonly agentAudio: AgentAudio | null;
+  /** O que estava na tela quando ele falou (modo e aba do blueprint). */
+  readonly screen: VoiceScreen | null;
 };
 
 /**

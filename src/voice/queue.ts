@@ -7,6 +7,7 @@ import {
   type PlaybackReport,
   summarizeAgentAudio,
 } from './playback.ts';
+import type { VoiceScreen } from './screen.ts';
 import type {
   QueueError,
   QueueResult,
@@ -43,6 +44,8 @@ export const addUtterance = (
     readonly turnId?: string;
     /** Recibo da tela: o que tocou. Sem recibo, nada conta como ouvido. */
     readonly playback?: PlaybackReport;
+    /** Carimbo da tela no momento da fala (X-Voice-Screen). */
+    readonly screen?: VoiceScreen | null;
   },
   now: number,
 ): QueueResult => {
@@ -64,6 +67,7 @@ export const addUtterance = (
       lastUtteranceSeq(s),
       input.playback ?? EMPTY_REPORT,
     ),
+    screen: input.screen ?? null,
   };
   return {
     ok: true,

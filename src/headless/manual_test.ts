@@ -154,3 +154,37 @@ Deno.test('headless handler returns json when requested', async () => {
     'json deveria incluir markdown renderizado',
   );
 });
+
+Deno.test('canvas manual teaches tabs: focus, pinning, echo and errors', () => {
+  const manual = renderHeadlessManual({ features: ['canvas'] });
+  for (
+    const needle of [
+      '### Abas (leia antes de ler ou desenhar)',
+      'GET /canvas/tabs',
+      'focus.tabId',
+      'resolvedBy',
+      'tab_not_found',
+      'tab_required',
+      'tab_broken',
+      'tab_too_large',
+      'X-Canvas-Stale',
+      'screen.canvasTab',
+      'mode=replace',
+      '?all=1',
+      'Breaking change (v15)',
+      'http://127.0.0.1:3334/canvas/shapes',
+    ]
+  ) {
+    assert(manual.includes(needle), `manual de canvas deveria citar ${needle}`);
+  }
+  assert(!manual.includes('restart limpa'), 'canvas não é mais efêmero');
+  assert(
+    !manual.includes('docmap-canvas-<data>'),
+    'nome do arquivo exportado é docmap-blueprint-…',
+  );
+});
+
+Deno.test('bootstrap points agents to canvas tabs', async () => {
+  const body = await request('/headless/bootstrap').text();
+  assert(body.includes('GET /canvas/tabs'), 'bootstrap deveria citar as abas');
+});

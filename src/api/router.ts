@@ -16,6 +16,7 @@ import { monitorsHandler } from '../monitors/handler.ts';
 import { sourcesHandler } from '../sources/handler.ts';
 import { voiceHandler } from '../voice/handler.ts';
 import { headlessHandler } from '../headless/handler.ts';
+import { createCanvasHandler } from '../canvas/handler.ts';
 import { tagsHandler } from '../tags/handler.ts';
 import { notFound } from '../server/response.ts';
 import { isLoopbackOrigin } from '../server/security.ts';
@@ -61,6 +62,7 @@ export const createApiRouter = (deps: HandlerDeps) => {
   const monitors = monitorsHandler(deps.kv, 'api');
   const sources = sourcesHandler(deps.kv, 'api');
   const voice = voiceHandler('api');
+  const canvas = createCanvasHandler(deps, 'api');
   const agentChats = agentChatsHandler(deps.kv);
   const debug = createDebugApiHandler();
   const tags = tagsHandler(deps.kv, 'api');
@@ -110,6 +112,8 @@ export const createApiRouter = (deps: HandlerDeps) => {
       res = await sources(req, url);
     } else if (pathname === '/voice' || pathname.startsWith('/voice/')) {
       res = await voice(req, url);
+    } else if (pathname === '/canvas' || pathname.startsWith('/canvas/')) {
+      res = await canvas(req, url);
     } else res = notFound();
 
     return withCors(res, origin);

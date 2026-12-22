@@ -33,6 +33,8 @@ const listenBody = () => {
     turnId: u.turnId,
     // Só aparece quando algo que a IA falou não foi ouvido inteiro.
     ...(u.agentAudio ? { agentAudio: u.agentAudio } : {}),
+    // Tela no momento da fala: aba do blueprint para `?tab=`.
+    ...(u.screen ? { screen: u.screen } : {}),
   }));
   const turnEnds = pendingTurnEnds(s).map((t) => ({
     seq: t.seq,

@@ -11,6 +11,7 @@ import {
 } from './http.ts';
 import { cleanTranscript } from './model.ts';
 import { parsePlaybackReport, type PlaybackReport } from './playback.ts';
+import { parseVoiceScreen, type VoiceScreen } from './screen.ts';
 import {
   addUtterance,
   endSession,
@@ -65,6 +66,12 @@ const audio = async (req: Request, url: URL): Promise<Response> => {
       400,
     );
   }
+  let screen: VoiceScreen | null;
+  try {
+    screen = parseVoiceScreen(req.headers.get('x-voice-screen'));
+  } catch (err) {
+    return json({ error: 'X-Voice-Screen inválido', detail: String(err) }, 400);
+  }
   const wav = new Uint8Array(await req.arrayBuffer());
   if (wav.length === 0 || wav.length > MAX_WAV) {
     return json({ error: `áudio deve ter entre 1 e ${MAX_WAV} bytes` }, 413);
@@ -102,6 +109,7 @@ const audio = async (req: Request, url: URL): Promise<Response> => {
       interrupted,
       ...(turn ? { turnId: turn } : {}),
       playback,
+      screen,
     },
     Date.now(),
   );
