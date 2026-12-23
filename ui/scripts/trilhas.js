@@ -282,7 +282,7 @@ const copyTrilhaPrompt = () => {
     `3. Contexto do bloco: GET ${base}/context?node=<id>&by=<seu-nome>`,
     `4. Heartbeat a cada ~2min; entregue em 'result' e marque done.`,
     `5. Memória viva: leia GET ${base}/memory e revise com PUT ${base}/memory {"markdown":"…","by":"<seu-nome>"} ao concluir bloco ou tomar decisão relevante.`,
-    `6. Travou ou precisa de decisão? POST ${base}/signals {"kind":"blocker|warning|question|pending","text":"…","nodeId":"<id>","by":"<seu-nome>"}`,
+    `6. Travou ou precisa de decisão? Abra uma bandeira: POST ${base}/signals {"kind":"blocker|warning|question|pending","text":"…","nodeId":"<id>","by":"<seu-nome>"}`,
     ``,
     `Manual completo: GET ${TRILHA_API}/headless/manual?feature=trilhas`,
   ].join('\n'), 'Prompt da trilha copiado');
@@ -298,7 +298,7 @@ const copyTrilhaNodePackage = (nodeId) => {
     ``,
     `Leia tudo em: GET ${base}/context?node=${nodeId}&by=<seu-nome>`,
     `(guardrails obrigatórios, briefing, critérios, resultado das dependências, referências e como operar).`,
-    `Faça claim com seu nome, heartbeat a cada ~2min, relate em 'result' e conclua. Travou? POST ${base}/signals.`,
+    `Faça claim com seu nome, heartbeat a cada ~2min, relate em 'result' e conclua. Travou? Abra uma bandeira: POST ${base}/signals.`,
   ].join('\n'), 'Pacote do bloco copiado');
 };
 

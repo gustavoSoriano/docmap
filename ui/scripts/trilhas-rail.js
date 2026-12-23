@@ -3,6 +3,7 @@
 // olhar vem primeiro; o resto mora nas abas e na ficha completa (Editar).
 
 let trilhaRailTab = 'attention';
+let trResolvedOpen = false;
 
 const TR_ATT_LABEL = {
   blocker: 'Bloqueio',
@@ -33,9 +34,9 @@ const TR_EVENT_TEXT = {
   'sticky.created': (e) => `Sticker criado: ${(e.nodeTitle || '').slice(0, 60)}`,
   'sticky.updated': (e) => `Sticker editado: ${(e.nodeTitle || '').slice(0, 60)}`,
   'sticky.removed': (e) => `Sticker removido: ${(e.nodeTitle || '').slice(0, 60)}`,
-  'signal.created': (e) => `Sinal aberto${e.nodeTitle ? ` em ${e.nodeTitle}` : ''}: ${e.detail || ''}`,
-  'signal.resolved': (e) => `Sinal resolvido${e.nodeTitle ? ` em ${e.nodeTitle}` : ''}: ${e.detail || ''}`,
-  'signal.reopened': (e) => `Sinal reaberto${e.nodeTitle ? ` em ${e.nodeTitle}` : ''}`,
+  'signal.created': (e) => `Bandeira aberta${e.nodeTitle ? ` em ${e.nodeTitle}` : ''}: ${e.detail || ''}`,
+  'signal.resolved': (e) => `Bandeira resolvida${e.nodeTitle ? ` em ${e.nodeTitle}` : ''}: ${e.detail || ''}`,
+  'signal.reopened': (e) => `Bandeira reaberta${e.nodeTitle ? ` em ${e.nodeTitle}` : ''}`,
   'ref.added': (e) => `Anexado${e.nodeTitle ? `: ${e.nodeTitle}` : ''}${e.detail ? ` (${e.detail})` : ''}`,
   'ref.removed': (e) => `Desanexado${e.nodeTitle ? `: ${e.nodeTitle}` : ''}`,
   'macro.run': (e) => `Macro ${e.nodeTitle || ''}: ${e.detail || ''}`,
@@ -120,20 +121,61 @@ const trilhaAttentionItem = (item) => {
     item.by ? `<span>${escHtml(item.by)}</span>` : '',
     `<span>${trilhaAgo(item.at)}</span>`,
   ].filter(Boolean).join('<i></i>');
-  const resolve = item.signalId
-    ? `<button type="button" class="icon-btn tr-att-resolve" onclick="event.stopPropagation();resolveTrilhaSignal('${item.signalId}','${item.kind}')" title="Resolver sinal" aria-label="Resolver sinal">${ICON('check')}</button>`
+  const actions = item.signalId
+    ? `<div class="tr-att-actions">
+        <button type="button" class="icon-btn tr-att-act tr-att-resolve" onclick="event.stopPropagation();resolveTrilhaSignal('${item.signalId}','${item.kind}')" title="Resolver bandeira" aria-label="Resolver bandeira">${ICON('check')}</button>
+        <button type="button" class="icon-btn tr-att-act tr-att-del" onclick="event.stopPropagation();deleteTrilhaSignal('${item.signalId}')" title="Apagar bandeira" aria-label="Apagar bandeira">${ICON('trash')}</button>
+      </div>`
     : '';
   return `<div class="tr-att-item k-${item.kind}" ${item.nodeId ? `onclick="focusTrilhaNode('${item.nodeId}')"` : ''}>
     <span class="tr-att-ico">${ICON(TR_ATT_ICON[item.kind])}</span>
     <div class="tr-att-main">
       <div class="tr-att-text">${escHtml(item.text)}</div>
       <div class="tr-att-meta">${meta}</div>
-    </div>${resolve}
+    </div>${actions}
+  </div>`;
+};
+
+const toggleResolvedSignals = () => {
+  trResolvedOpen = !trResolvedOpen;
+  renderTrilhaRail();
+};
+
+const trilhaResolvedSignalItem = (s) => {
+  const node = s.nodeId ? trilhaNodeById(s.nodeId) : null;
+  const meta = [
+    `<span>${TR_SIGNAL_LABEL[s.kind] || s.kind}</span>`,
+    node ? `<span class="tr-att-node">${escHtml(node.title)}</span>` : '',
+    s.resolvedBy
+      ? `<span>por ${escHtml(s.resolvedBy)}</span>`
+      : (s.by ? `<span>${escHtml(s.by)}</span>` : ''),
+    `<span>${trilhaAgo(s.resolvedAt || s.createdAt)}</span>`,
+  ].filter(Boolean).join('<i></i>');
+  return `<div class="tr-att-item tr-sig-resolved-item k-${s.kind}">
+    <span class="tr-att-ico">${ICON(TR_ATT_ICON[s.kind] || 'check-circle')}</span>
+    <div class="tr-att-main">
+      <div class="tr-att-text">${escHtml(s.text)}</div>
+      ${
+    s.resolution?.trim()
+      ? `<div class="tr-sig-resolution">${ICON('reply')}<span>${escHtml(s.resolution)}</span></div>`
+      : ''
+  }
+      <div class="tr-att-meta">${meta}</div>
+    </div>
+    <div class="tr-att-actions">
+      <button type="button" class="icon-btn tr-att-act tr-att-reopen" onclick="reopenTrilhaSignal('${s.id}')" title="Reabrir bandeira" aria-label="Reabrir bandeira">${ICON('rotate-ccw')}</button>
+      <button type="button" class="icon-btn tr-att-act tr-att-del" onclick="deleteTrilhaSignal('${s.id}')" title="Apagar bandeira" aria-label="Apagar bandeira">${ICON('trash')}</button>
+    </div>
   </div>`;
 };
 
 const renderTrilhaAttention = (body) => {
   const items = currentTrilhaDetail.attention;
+  const resolved = (currentTrilhaDetail.signals || [])
+    .filter((s) => s.status === 'resolved')
+    .sort((a, b) =>
+      (b.resolvedAt || b.createdAt).localeCompare(a.resolvedAt || a.createdAt)
+    );
   body.innerHTML = `${trilhaSignalForm()}
     <section class="tr-rail-section">
       <div class="tr-rail-section-head">
@@ -147,7 +189,23 @@ const renderTrilhaAttention = (body) => {
             <div class="tr-att-empty-title">Tudo em ordem</div>
             <div class="tr-att-empty-hint">Nada pede sua atenção agora.</div>
           </div>`}
-    </section>`;
+    </section>
+    ${
+    resolved.length
+      ? `<section class="tr-rail-section">
+          <button type="button" class="tr-sig-resolved-toggle"
+            onclick="toggleResolvedSignals()"
+            aria-expanded="${trResolvedOpen ? 'true' : 'false'}">
+            <span>Resolvidas</span>
+            <span class="tr-rail-count">${resolved.length}</span>
+            <span class="tr-sig-chev">${ICON('chevron-down')}</span>
+          </button>
+          <div class="tr-att-list tr-sig-resolved${trResolvedOpen ? '' : ' closed'}">
+            ${resolved.map(trilhaResolvedSignalItem).join('')}
+          </div>
+        </section>`
+      : ''
+  }`;
 };
 
 // Seleciona o bloco, abre o painel dele e leva o mapa até lá.

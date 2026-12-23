@@ -212,11 +212,18 @@
   white-space: nowrap;
   line-height: 1.5;
 }
-.tr-att-resolve {
+.tr-att-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  align-self: flex-start;
+}
+.tr-att-act {
   width: 28px;
   height: 28px;
   flex-shrink: 0;
-  align-self: center;
   border: 1px solid var(--border);
   border-radius: 50%;
   background: var(--surface);
@@ -225,14 +232,77 @@
   place-items: center;
   transition: background var(--dur), border-color var(--dur), color var(--dur);
 }
-.tr-att-resolve:hover {
+.tr-att-act .ico {
+  width: 14px;
+  height: 14px;
+}
+.tr-att-resolve:hover,
+.tr-att-reopen:hover {
   border-color: var(--ok);
   background: var(--ok-dim);
   color: var(--ok);
 }
-.tr-att-resolve .ico {
+.tr-att-del:hover {
+  border-color: var(--danger-line);
+  background: var(--danger-dim);
+  color: var(--danger);
+}
+.tr-sig-resolved-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 0 2px;
+  border: 0;
+  background: none;
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  cursor: pointer;
+  transition: color var(--dur);
+}
+.tr-sig-resolved-toggle:hover {
+  color: var(--text);
+}
+.tr-sig-chev {
+  margin-left: auto;
+  display: inline-flex;
+  transition: transform var(--dur) var(--ease);
+}
+.tr-sig-chev .ico {
   width: 14px;
   height: 14px;
+}
+.tr-sig-resolved-toggle[aria-expanded='true'] .tr-sig-chev {
+  transform: rotate(180deg);
+}
+.tr-sig-resolved.closed {
+  display: none;
+}
+.tr-sig-resolved-item {
+  background: color-mix(in srgb, var(--surface-2) 60%, transparent);
+}
+.tr-sig-resolved-item:hover {
+  background: var(--surface-2);
+}
+.tr-sig-resolution {
+  display: flex;
+  gap: 6px;
+  padding: 7px 9px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: var(--text-2);
+  font-size: var(--fs-xs);
+  line-height: 1.45;
+  word-break: break-word;
+}
+.tr-sig-resolution .ico {
+  width: 13px;
+  height: 13px;
+  margin-top: 1px;
+  flex-shrink: 0;
+  color: var(--text-3);
 }
 .tr-att-empty,
 .tr-act-empty {
@@ -278,7 +348,7 @@
   color: var(--text-3);
 }
 
-/* ── Novo sinal (compositor) ── */
+/* ── Nova bandeira (compositor) ── */
 .tr-sig-form {
   display: flex;
   flex-direction: column;

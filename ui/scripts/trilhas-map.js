@@ -91,7 +91,7 @@ const trilhaSignalBadges = (signals) => {
   signals.forEach((s) => { counts[s.kind] = (counts[s.kind] || 0) + 1; });
   return ['blocker', 'question', 'pending', 'warning']
     .filter((k) => counts[k])
-    .map((k) => `<span class="tr-sig sig-${k}" title="${counts[k]} ${TR_SIGNAL_LABEL[k].toLowerCase()} aberto">${ICON(TR_SIGNAL_ICON[k])}${counts[k]}</span>`)
+    .map((k) => `<span class="tr-sig sig-${k}" title="${counts[k]} ${TR_SIGNAL_LABEL[k]} em aberto">${ICON(TR_SIGNAL_ICON[k])}${counts[k]}</span>`)
     .join('');
 };
 

@@ -30434,11 +30434,18 @@ select {
   white-space: nowrap;
   line-height: 1.5;
 }
-.tr-att-resolve {
+.tr-att-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  align-self: flex-start;
+}
+.tr-att-act {
   width: 28px;
   height: 28px;
   flex-shrink: 0;
-  align-self: center;
   border: 1px solid var(--border);
   border-radius: 50%;
   background: var(--surface);
@@ -30447,14 +30454,77 @@ select {
   place-items: center;
   transition: background var(--dur), border-color var(--dur), color var(--dur);
 }
-.tr-att-resolve:hover {
+.tr-att-act .ico {
+  width: 14px;
+  height: 14px;
+}
+.tr-att-resolve:hover,
+.tr-att-reopen:hover {
   border-color: var(--ok);
   background: var(--ok-dim);
   color: var(--ok);
 }
-.tr-att-resolve .ico {
+.tr-att-del:hover {
+  border-color: var(--danger-line);
+  background: var(--danger-dim);
+  color: var(--danger);
+}
+.tr-sig-resolved-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 0 2px;
+  border: 0;
+  background: none;
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  cursor: pointer;
+  transition: color var(--dur);
+}
+.tr-sig-resolved-toggle:hover {
+  color: var(--text);
+}
+.tr-sig-chev {
+  margin-left: auto;
+  display: inline-flex;
+  transition: transform var(--dur) var(--ease);
+}
+.tr-sig-chev .ico {
   width: 14px;
   height: 14px;
+}
+.tr-sig-resolved-toggle[aria-expanded='true'] .tr-sig-chev {
+  transform: rotate(180deg);
+}
+.tr-sig-resolved.closed {
+  display: none;
+}
+.tr-sig-resolved-item {
+  background: color-mix(in srgb, var(--surface-2) 60%, transparent);
+}
+.tr-sig-resolved-item:hover {
+  background: var(--surface-2);
+}
+.tr-sig-resolution {
+  display: flex;
+  gap: 6px;
+  padding: 7px 9px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: var(--text-2);
+  font-size: var(--fs-xs);
+  line-height: 1.45;
+  word-break: break-word;
+}
+.tr-sig-resolution .ico {
+  width: 13px;
+  height: 13px;
+  margin-top: 1px;
+  flex-shrink: 0;
+  color: var(--text-3);
 }
 .tr-att-empty,
 .tr-act-empty {
@@ -30500,7 +30570,7 @@ select {
   color: var(--text-3);
 }
 
-/* ── Novo sinal (compositor) ── */
+/* ── Nova bandeira (compositor) ── */
 .tr-sig-form {
   display: flex;
   flex-direction: column;
@@ -43575,7 +43645,7 @@ const copyTrilhaPrompt = () => {
     \`3. Contexto do bloco: GET \${base}/context?node=<id>&by=<seu-nome>\`,
     \`4. Heartbeat a cada ~2min; entregue em 'result' e marque done.\`,
     \`5. Memória viva: leia GET \${base}/memory e revise com PUT \${base}/memory {"markdown":"…","by":"<seu-nome>"} ao concluir bloco ou tomar decisão relevante.\`,
-    \`6. Travou ou precisa de decisão? POST \${base}/signals {"kind":"blocker|warning|question|pending","text":"…","nodeId":"<id>","by":"<seu-nome>"}\`,
+    \`6. Travou ou precisa de decisão? Abra uma bandeira: POST \${base}/signals {"kind":"blocker|warning|question|pending","text":"…","nodeId":"<id>","by":"<seu-nome>"}\`,
     \`\`,
     \`Manual completo: GET \${TRILHA_API}/headless/manual?feature=trilhas\`,
   ].join('\\n'), 'Prompt da trilha copiado');
@@ -43591,7 +43661,7 @@ const copyTrilhaNodePackage = (nodeId) => {
     \`\`,
     \`Leia tudo em: GET \${base}/context?node=\${nodeId}&by=<seu-nome>\`,
     \`(guardrails obrigatórios, briefing, critérios, resultado das dependências, referências e como operar).\`,
-    \`Faça claim com seu nome, heartbeat a cada ~2min, relate em 'result' e conclua. Travou? POST \${base}/signals.\`,
+    \`Faça claim com seu nome, heartbeat a cada ~2min, relate em 'result' e conclua. Travou? Abra uma bandeira: POST \${base}/signals.\`,
   ].join('\\n'), 'Pacote do bloco copiado');
 };
 
@@ -44029,7 +44099,7 @@ const trilhaSignalBadges = (signals) => {
   signals.forEach((s) => { counts[s.kind] = (counts[s.kind] || 0) + 1; });
   return ['blocker', 'question', 'pending', 'warning']
     .filter((k) => counts[k])
-    .map((k) => \`<span class="tr-sig sig-\${k}" title="\${counts[k]} \${TR_SIGNAL_LABEL[k].toLowerCase()} aberto">\${ICON(TR_SIGNAL_ICON[k])}\${counts[k]}</span>\`)
+    .map((k) => \`<span class="tr-sig sig-\${k}" title="\${counts[k]} \${TR_SIGNAL_LABEL[k]} em aberto">\${ICON(TR_SIGNAL_ICON[k])}\${counts[k]}</span>\`)
     .join('');
 };
 
@@ -45207,6 +45277,7 @@ const deleteSelectedTrilhaNode = async () => {
 // olhar vem primeiro; o resto mora nas abas e na ficha completa (Editar).
 
 let trilhaRailTab = 'attention';
+let trResolvedOpen = false;
 
 const TR_ATT_LABEL = {
   blocker: 'Bloqueio',
@@ -45237,9 +45308,9 @@ const TR_EVENT_TEXT = {
   'sticky.created': (e) => \`Sticker criado: \${(e.nodeTitle || '').slice(0, 60)}\`,
   'sticky.updated': (e) => \`Sticker editado: \${(e.nodeTitle || '').slice(0, 60)}\`,
   'sticky.removed': (e) => \`Sticker removido: \${(e.nodeTitle || '').slice(0, 60)}\`,
-  'signal.created': (e) => \`Sinal aberto\${e.nodeTitle ? \` em \${e.nodeTitle}\` : ''}: \${e.detail || ''}\`,
-  'signal.resolved': (e) => \`Sinal resolvido\${e.nodeTitle ? \` em \${e.nodeTitle}\` : ''}: \${e.detail || ''}\`,
-  'signal.reopened': (e) => \`Sinal reaberto\${e.nodeTitle ? \` em \${e.nodeTitle}\` : ''}\`,
+  'signal.created': (e) => \`Bandeira aberta\${e.nodeTitle ? \` em \${e.nodeTitle}\` : ''}: \${e.detail || ''}\`,
+  'signal.resolved': (e) => \`Bandeira resolvida\${e.nodeTitle ? \` em \${e.nodeTitle}\` : ''}: \${e.detail || ''}\`,
+  'signal.reopened': (e) => \`Bandeira reaberta\${e.nodeTitle ? \` em \${e.nodeTitle}\` : ''}\`,
   'ref.added': (e) => \`Anexado\${e.nodeTitle ? \`: \${e.nodeTitle}\` : ''}\${e.detail ? \` (\${e.detail})\` : ''}\`,
   'ref.removed': (e) => \`Desanexado\${e.nodeTitle ? \`: \${e.nodeTitle}\` : ''}\`,
   'macro.run': (e) => \`Macro \${e.nodeTitle || ''}: \${e.detail || ''}\`,
@@ -45324,20 +45395,61 @@ const trilhaAttentionItem = (item) => {
     item.by ? \`<span>\${escHtml(item.by)}</span>\` : '',
     \`<span>\${trilhaAgo(item.at)}</span>\`,
   ].filter(Boolean).join('<i></i>');
-  const resolve = item.signalId
-    ? \`<button type="button" class="icon-btn tr-att-resolve" onclick="event.stopPropagation();resolveTrilhaSignal('\${item.signalId}','\${item.kind}')" title="Resolver sinal" aria-label="Resolver sinal">\${ICON('check')}</button>\`
+  const actions = item.signalId
+    ? \`<div class="tr-att-actions">
+        <button type="button" class="icon-btn tr-att-act tr-att-resolve" onclick="event.stopPropagation();resolveTrilhaSignal('\${item.signalId}','\${item.kind}')" title="Resolver bandeira" aria-label="Resolver bandeira">\${ICON('check')}</button>
+        <button type="button" class="icon-btn tr-att-act tr-att-del" onclick="event.stopPropagation();deleteTrilhaSignal('\${item.signalId}')" title="Apagar bandeira" aria-label="Apagar bandeira">\${ICON('trash')}</button>
+      </div>\`
     : '';
   return \`<div class="tr-att-item k-\${item.kind}" \${item.nodeId ? \`onclick="focusTrilhaNode('\${item.nodeId}')"\` : ''}>
     <span class="tr-att-ico">\${ICON(TR_ATT_ICON[item.kind])}</span>
     <div class="tr-att-main">
       <div class="tr-att-text">\${escHtml(item.text)}</div>
       <div class="tr-att-meta">\${meta}</div>
-    </div>\${resolve}
+    </div>\${actions}
+  </div>\`;
+};
+
+const toggleResolvedSignals = () => {
+  trResolvedOpen = !trResolvedOpen;
+  renderTrilhaRail();
+};
+
+const trilhaResolvedSignalItem = (s) => {
+  const node = s.nodeId ? trilhaNodeById(s.nodeId) : null;
+  const meta = [
+    \`<span>\${TR_SIGNAL_LABEL[s.kind] || s.kind}</span>\`,
+    node ? \`<span class="tr-att-node">\${escHtml(node.title)}</span>\` : '',
+    s.resolvedBy
+      ? \`<span>por \${escHtml(s.resolvedBy)}</span>\`
+      : (s.by ? \`<span>\${escHtml(s.by)}</span>\` : ''),
+    \`<span>\${trilhaAgo(s.resolvedAt || s.createdAt)}</span>\`,
+  ].filter(Boolean).join('<i></i>');
+  return \`<div class="tr-att-item tr-sig-resolved-item k-\${s.kind}">
+    <span class="tr-att-ico">\${ICON(TR_ATT_ICON[s.kind] || 'check-circle')}</span>
+    <div class="tr-att-main">
+      <div class="tr-att-text">\${escHtml(s.text)}</div>
+      \${
+    s.resolution?.trim()
+      ? \`<div class="tr-sig-resolution">\${ICON('reply')}<span>\${escHtml(s.resolution)}</span></div>\`
+      : ''
+  }
+      <div class="tr-att-meta">\${meta}</div>
+    </div>
+    <div class="tr-att-actions">
+      <button type="button" class="icon-btn tr-att-act tr-att-reopen" onclick="reopenTrilhaSignal('\${s.id}')" title="Reabrir bandeira" aria-label="Reabrir bandeira">\${ICON('rotate-ccw')}</button>
+      <button type="button" class="icon-btn tr-att-act tr-att-del" onclick="deleteTrilhaSignal('\${s.id}')" title="Apagar bandeira" aria-label="Apagar bandeira">\${ICON('trash')}</button>
+    </div>
   </div>\`;
 };
 
 const renderTrilhaAttention = (body) => {
   const items = currentTrilhaDetail.attention;
+  const resolved = (currentTrilhaDetail.signals || [])
+    .filter((s) => s.status === 'resolved')
+    .sort((a, b) =>
+      (b.resolvedAt || b.createdAt).localeCompare(a.resolvedAt || a.createdAt)
+    );
   body.innerHTML = \`\${trilhaSignalForm()}
     <section class="tr-rail-section">
       <div class="tr-rail-section-head">
@@ -45351,7 +45463,23 @@ const renderTrilhaAttention = (body) => {
             <div class="tr-att-empty-title">Tudo em ordem</div>
             <div class="tr-att-empty-hint">Nada pede sua atenção agora.</div>
           </div>\`}
-    </section>\`;
+    </section>
+    \${
+    resolved.length
+      ? \`<section class="tr-rail-section">
+          <button type="button" class="tr-sig-resolved-toggle"
+            onclick="toggleResolvedSignals()"
+            aria-expanded="\${trResolvedOpen ? 'true' : 'false'}">
+            <span>Resolvidas</span>
+            <span class="tr-rail-count">\${resolved.length}</span>
+            <span class="tr-sig-chev">\${ICON('chevron-down')}</span>
+          </button>
+          <div class="tr-att-list tr-sig-resolved\${trResolvedOpen ? '' : ' closed'}">
+            \${resolved.map(trilhaResolvedSignalItem).join('')}
+          </div>
+        </section>\`
+      : ''
+  }\`;
 };
 
 // Seleciona o bloco, abre o painel dele e leva o mapa até lá.
@@ -45583,9 +45711,9 @@ const closeTrilhaInspector = () => {
 
 </script>
     <script>
-// ════ Trilhas — sinais: bloqueio, aviso, pergunta, pendência ════
+// ════ Trilhas — bandeiras (sinais): bloqueio, aviso, pergunta, pendência ════
 // Humano e agente usam o mesmo canal. Bloqueio aberto trava o bloco;
-// resolver o último libera de volta.
+// resolver o último libera de volta. Na API o recurso continua /signals.
 
 let trSignalKind = 'warning';
 const TR_HUMAN = 'Você';
@@ -45597,24 +45725,27 @@ const trilhaSignalForm = () => {
   ).join('');
   return \`<form class="tr-sig-form" onsubmit="submitTrilhaSignal(event)">
     <div class="tr-sig-head">
-      <span class="tr-sig-title">Novo sinal</span>
-      <select id="trilha-sig-kind" class="sel tr-sig-kind-sel" aria-label="Tipo do sinal" onchange="trSignalKind=this.value">\${options}</select>
+      <span class="tr-sig-title">Nova bandeira</span>
+      <select id="trilha-sig-kind" class="sel tr-sig-kind-sel" aria-label="Tipo da bandeira" onchange="trSignalKind=this.value">\${options}</select>
     </div>
     <div class="tr-sig-compose">
       <input id="trilha-sig-text" class="field" maxlength="500" autocomplete="off"
-        placeholder="O que precisa de atenção?" aria-label="Texto do sinal">
-      <button class="tr-sig-send" type="submit" title="Registrar sinal" aria-label="Registrar sinal">\${ICON('send')}</button>
+        placeholder="O que precisa de atenção?" aria-label="Texto da bandeira">
+      <button class="tr-sig-send" type="submit" title="Registrar bandeira" aria-label="Registrar bandeira">\${ICON('send')}</button>
     </div>
     <div class="tr-sig-target">\${node ? \`\${ICON('layers')} Em: \${escHtml(node.title)}\` : \`\${ICON('flag')} Na trilha inteira\`}</div>
   </form>\`;
 };
+
+const trilhaSignalById = (id) =>
+  (currentTrilhaDetail?.signals || []).find((s) => s.id === id);
 
 const submitTrilhaSignal = async (e) => {
   e.preventDefault();
   if (!currentTrilhaDetail) return;
   const text = $('trilha-sig-text').value.trim();
   if (!text) {
-    toast('Escreva o sinal');
+    toast('Descreva a bandeira');
     return;
   }
   const body = { kind: trSignalKind, text, by: TR_HUMAN };
@@ -45628,7 +45759,7 @@ const submitTrilhaSignal = async (e) => {
     if (!res.ok) throw new Error(await res.text());
     await refreshCurrentTrilha();
   } catch (err) {
-    toast(err.message || 'Falha ao registrar sinal');
+    toast(err.message || 'Falha ao registrar bandeira');
   }
 };
 
@@ -45653,10 +45784,52 @@ const resolveTrilhaSignal = async (signalId, kind) => {
       },
     );
     if (!res.ok) throw new Error(await res.text());
+    trResolvedOpen = true;
     await refreshCurrentTrilha();
-    toast('Sinal resolvido');
+    toast('Bandeira resolvida');
   } catch (err) {
-    toast(err.message || 'Falha ao resolver');
+    toast(err.message || 'Falha ao resolver bandeira');
+  }
+};
+
+const reopenTrilhaSignal = async (signalId) => {
+  if (!currentTrilhaDetail) return;
+  try {
+    const res = await fetch(
+      \`/trilhas/\${currentTrilhaDetail.trilha.id}/signals/\${signalId}\`,
+      {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: 'open' }),
+      },
+    );
+    if (!res.ok) throw new Error(await res.text());
+    await refreshCurrentTrilha();
+    toast('Bandeira reaberta');
+  } catch (err) {
+    toast(err.message || 'Falha ao reabrir bandeira');
+  }
+};
+
+const deleteTrilhaSignal = async (signalId) => {
+  if (!currentTrilhaDetail) return;
+  const signal = trilhaSignalById(signalId);
+  const label = (signal?.text || '').slice(0, 60);
+  const ok = await confirmDialog(
+    label ? \`Apagar a bandeira "\${label}"?\` : 'Apagar esta bandeira?',
+    { danger: true, okLabel: 'Apagar' },
+  );
+  if (!ok) return;
+  try {
+    const res = await fetch(
+      \`/trilhas/\${currentTrilhaDetail.trilha.id}/signals/\${signalId}\`,
+      { method: 'DELETE' },
+    );
+    if (!res.ok) throw new Error(await res.text());
+    await refreshCurrentTrilha();
+    toast('Bandeira apagada');
+  } catch (err) {
+    toast(err.message || 'Falha ao apagar bandeira');
   }
 };
 
