@@ -21,16 +21,6 @@ const trilhaSignalForm = () => {
   </form>`;
 };
 
-const trilhaSignalRow = (signal) => `
-  <div class="tr-sig-item k-${signal.kind}">
-    <span class="tr-att-ico">${ICON(TR_SIGNAL_ICON[signal.kind])}</span>
-    <div class="tr-att-main">
-      <div class="tr-att-text">${escHtml(signal.text)}</div>
-      <div class="tr-att-meta"><span>${TR_SIGNAL_LABEL[signal.kind]}</span>${signal.by ? `<i></i><span>${escHtml(signal.by)}</span>` : ''}<i></i><span>${trilhaAgo(signal.createdAt)}</span></div>
-    </div>
-    <button type="button" class="icon-btn" onclick="resolveTrilhaSignal('${signal.id}','${signal.kind}')" title="Resolver">${ICON('check')}</button>
-  </div>`;
-
 const submitTrilhaSignal = async (e) => {
   e.preventDefault();
   if (!currentTrilhaDetail) return;

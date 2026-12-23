@@ -8,21 +8,27 @@
   margin: 12px 14px 0;
 }
 #trilha-rail-tabs > button {
-  flex: 1;
+  flex: 1 1 auto;
   min-width: 0;
-  padding: 0 8px;
+  padding: 0 5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  white-space: nowrap;
 }
 #trilha-rail-tabs > button[disabled] {
   opacity: .4;
   cursor: default;
 }
 .tr-tab-count {
-  margin-left: 6px;
-  padding: 0 6px;
+  flex-shrink: 0;
+  padding: 0 5px;
   border-radius: 999px;
   background: var(--surface-4);
   color: var(--text);
   font-size: var(--fs-xs);
+  line-height: 17px;
   font-variant-numeric: tabular-nums;
 }
 #trilha-rail-body {
