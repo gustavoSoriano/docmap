@@ -25971,6 +25971,288 @@ select {
 
 </style>
     <style>
+/* ════════════════════════════════════════════════════════════════
+   Trilhas — briefing e memória viva: editor markdown em tela cheia,
+   cards de leitura no painel lateral e edição inline do objetivo.
+   Cores só por tokens; prosa reaproveita .note-prose (notes.css).
+   ════════════════════════════════════════════════════════════════ */
+
+/* ── Objetivo inline no cabeçalho ── */
+#trilha-objective .tr-obj-pencil {
+  opacity: 0;
+  transition: opacity var(--dur);
+  flex-shrink: 0;
+}
+#trilha-objective:hover .tr-obj-pencil,
+#trilha-objective:focus-visible .tr-obj-pencil {
+  opacity: .9;
+}
+#trilha-objective.editing {
+  width: 100%;
+  align-items: center;
+  cursor: default;
+  color: var(--text);
+}
+#trilha-objective.editing .ico {
+  margin-top: 0;
+}
+#trilha-objective input {
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--info-line);
+  border-radius: var(--r-md);
+  outline: 0;
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+  box-shadow: 0 0 0 3px var(--info-dim);
+}
+
+/* ── Editor em tela cheia (briefing / memória) ── */
+.app-modal-overlay.tr-doc-overlay {
+  z-index: 225;
+  padding: clamp(10px, 2vw, 28px);
+}
+.tr-doc-sheet {
+  --doc-pad: max(28px, calc((100% - 760px) / 2));
+  width: min(1040px, 100%);
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--border-mid);
+  border-radius: var(--r-xl);
+  background: var(--surface);
+  box-shadow: var(--sh-lg);
+  animation: popIn .22s var(--ease);
+}
+.tr-doc-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 18px 14px 22px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.tr-doc-titles {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.tr-doc-kicker {
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: .01em;
+}
+.tr-doc-titles h2 {
+  margin: 0;
+  font-size: var(--fs-xl);
+  line-height: 1.3;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tr-doc-meta {
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+}
+.tr-doc-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+#trilha-doc-save-btn.dirty {
+  box-shadow: 0 0 0 3px var(--accent-dim, var(--info-dim));
+}
+
+/* ── Barra de formatação (pílula como a das notas) ── */
+#trilha-doc-fmt-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px;
+  margin: 10px 22px 0;
+  padding: 3px;
+  flex-shrink: 0;
+  align-self: flex-start;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+}
+#trilha-doc-fmt-bar button {
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--text-2);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background var(--dur), color var(--dur);
+}
+#trilha-doc-fmt-bar button:hover {
+  background: var(--surface-3);
+  color: var(--text);
+}
+#trilha-doc-fmt-bar button.on {
+  background: var(--info-dim);
+  color: var(--info);
+}
+#trilha-doc-fmt-bar .ico {
+  width: 17px;
+  height: 17px;
+}
+#trilha-doc-fmt-bar .fmt-txt {
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: -.01em;
+}
+#trilha-doc-fmt-bar .fmt-sep {
+  width: 1px;
+  height: 16px;
+  margin: 0 5px;
+  background: var(--border-mid);
+}
+.tr-doc-body.source #trilha-doc-fmt-bar {
+  visibility: hidden;
+}
+
+/* ── Corpo: superfície WYSIWYG ou textarea markdown ── */
+.tr-doc-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: block;
+  padding: 0 var(--doc-pad);
+}
+#trilha-doc-surface {
+  position: relative;
+  min-height: 100%;
+  padding: 18px 0 120px;
+  outline: none;
+  caret-color: var(--info);
+}
+#trilha-doc-surface.is-empty::before {
+  content: attr(data-placeholder);
+  position: absolute;
+  top: 18px;
+  left: 0;
+  right: 0;
+  color: var(--text-4);
+  pointer-events: none;
+}
+#trilha-doc-surface:focus-visible {
+  box-shadow: none;
+}
+#trilha-doc-surface pre {
+  white-space: pre-wrap;
+  tab-size: 2;
+}
+.tr-doc-body.source #trilha-doc-surface {
+  display: none;
+}
+.tr-doc-body:not(.source) #trilha-doc-textarea {
+  display: none;
+}
+#trilha-doc-textarea {
+  width: 100%;
+  min-height: 100%;
+  padding: 18px 0 80px;
+  border: 0;
+  outline: 0;
+  resize: none;
+  background: transparent;
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: var(--fs-md);
+  line-height: 1.8;
+  tab-size: 2;
+  caret-color: var(--info);
+}
+#trilha-doc-textarea::placeholder {
+  color: var(--text-4);
+}
+
+/* ── Painel lateral: memória viva e briefing ── */
+.tr-mem {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-bottom: 14px;
+}
+.tr-mem-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+}
+.tr-mem-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.tr-mem-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  color: var(--text);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+.tr-mem-title .ico {
+  width: 15px;
+  height: 15px;
+  color: var(--text-3);
+  flex-shrink: 0;
+}
+.tr-mem-head .ghost-btn {
+  flex-shrink: 0;
+}
+.tr-mem-meta {
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+}
+.tr-mem-preview {
+  max-height: 420px;
+  overflow-y: auto;
+  padding-top: 4px;
+  border-top: 1px solid var(--border);
+  font-size: var(--fs-sm);
+}
+
+@media (max-width: 700px) {
+  .tr-doc-head {
+    flex-wrap: wrap;
+  }
+  .tr-doc-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+  #trilha-doc-fmt-bar {
+    margin: 10px 16px 0;
+  }
+  .tr-doc-sheet {
+    --doc-pad: 18px;
+  }
+}
+
+</style>
+    <style>
 /* ════ Macros ════
    Sidebar (head, collections, footer): layout.css.
    Aqui: itens da lista e o editor em forma de runner
@@ -36636,10 +36918,15 @@ body.vfab-dragging { user-select: none; }
                       <span id="trilha-head-tags"></span>
                     </div>
                     <button id="trilha-objective" type="button"
-                      onclick="openTrilhaModal(currentTrilhaDetail?.trilha.id)"
+                      onclick="editTrilhaObjective()"
                       title="Editar objetivo"></button>
                   </div>
                   <div id="trilha-toolbar-actions">
+                    <button class="tool-btn" onclick="openTrilhaDoc('context')"
+                      title="Briefing da trilha (contexto em markdown)">
+                      <span data-icon="notebook"></span>
+                      <span class="tr-btn-label">Briefing</span>
+                    </button>
                     <button class="tool-btn" onclick="copyTrilhaPrompt()"
                       title="Copiar o prompt curto para a IA assumir esta trilha">
                       <span data-icon="sparkles"></span>
@@ -36748,13 +37035,10 @@ body.vfab-dragging { user-select: none; }
               </label>
               <label>
                 <span>Objetivo</span>
-                <textarea id="trilha-modal-objective" required rows="3"
-                  placeholder="O que precisa sair pronto no fim"></textarea>
-              </label>
-              <label>
-                <span>Contexto</span>
-                <textarea id="trilha-modal-description" rows="3"
-                  placeholder="Restrições e informações relevantes"></textarea>
+                <textarea id="trilha-modal-objective" required rows="2"
+                  placeholder="Uma frase: o que precisa sair pronto no fim"></textarea>
+                <span class="tr-field-hint">O contexto e o briefing em
+                  markdown ficam no editor da trilha.</span>
               </label>
               <div class="app-form-grid">
                 <label>
@@ -36996,6 +37280,63 @@ body.vfab-dragging { user-select: none; }
               </button>
             </div>
           </form>
+        </div>
+
+        <!-- Briefing / Memória: editor markdown em tela cheia da trilha -->
+        <div class="app-modal-overlay tr-doc-overlay" id="trilha-doc-overlay"
+          onclick="closeTrilhaDoc(event)">
+          <div class="tr-doc-sheet" id="trilha-doc-sheet" role="dialog"
+            aria-modal="true" aria-labelledby="trilha-doc-kind">
+            <header class="tr-doc-head">
+              <div class="tr-doc-titles">
+                <span class="tr-doc-kicker" id="trilha-doc-kind">Briefing</span>
+                <h2 id="trilha-doc-title" class="display"></h2>
+                <span class="tr-doc-meta" id="trilha-doc-meta"></span>
+              </div>
+              <div class="tr-doc-actions">
+                <button type="button" class="ghost-btn" id="trilha-doc-source-btn"
+                  onclick="trilhaDocToggleSource()" aria-pressed="false"
+                  title="Editar o markdown puro">
+                  <span data-icon="code"></span>
+                  <span id="trilha-doc-source-label">Markdown</span>
+                </button>
+                <button type="button" class="tool-btn primary"
+                  id="trilha-doc-save-btn" onclick="trilhaDocSave()"
+                  title="Salvar (Ctrl/Cmd+S)">Salvar</button>
+                <button type="button" class="icon-btn"
+                  onclick="closeTrilhaDoc()" title="Fechar (Esc)"
+                  aria-label="Fechar" data-icon="x"></button>
+              </div>
+            </header>
+            <div class="tr-doc-bar" id="trilha-doc-fmt-bar" role="toolbar"
+              aria-label="Formatação">
+              <button type="button" data-fmt="bold" title="Negrito (Ctrl/Cmd+B)" aria-label="Negrito"><span data-icon="bold"></span></button>
+              <button type="button" data-fmt="italic" title="Itálico (Ctrl/Cmd+I)" aria-label="Itálico"><span data-icon="italic"></span></button>
+              <button type="button" data-fmt="strike" title="Tachado" aria-label="Tachado"><span data-icon="strike"></span></button>
+              <button type="button" data-fmt="code" title="Código inline (Ctrl/Cmd+E)" aria-label="Código inline"><span data-icon="code"></span></button>
+              <span class="fmt-sep"></span>
+              <button type="button" data-fmt="h1" title="Título 1" aria-label="Título 1"><span class="fmt-txt">H1</span></button>
+              <button type="button" data-fmt="h2" title="Título 2" aria-label="Título 2"><span class="fmt-txt">H2</span></button>
+              <button type="button" data-fmt="h3" title="Título 3" aria-label="Título 3"><span class="fmt-txt">H3</span></button>
+              <span class="fmt-sep"></span>
+              <button type="button" data-fmt="ul" title="Lista com marcadores" aria-label="Lista com marcadores"><span data-icon="list"></span></button>
+              <button type="button" data-fmt="ol" title="Lista numerada" aria-label="Lista numerada"><span data-icon="list-ordered"></span></button>
+              <button type="button" data-fmt="task" title="Lista de tarefas" aria-label="Lista de tarefas"><span data-icon="check-square"></span></button>
+              <button type="button" data-fmt="quote" title="Citação" aria-label="Citação"><span data-icon="quote"></span></button>
+              <button type="button" data-fmt="codeblock" title="Bloco de código" aria-label="Bloco de código"><span data-icon="code-block"></span></button>
+              <span class="fmt-sep"></span>
+              <button type="button" data-fmt="link" title="Link (Ctrl/Cmd+K)" aria-label="Link"><span data-icon="link"></span></button>
+              <button type="button" data-fmt="table" title="Tabela" aria-label="Tabela"><span data-icon="table"></span></button>
+              <button type="button" data-fmt="hr" title="Linha horizontal" aria-label="Linha horizontal"><span data-icon="hr"></span></button>
+            </div>
+            <div class="tr-doc-body" id="trilha-doc-body">
+              <div id="trilha-doc-surface" class="note-prose is-empty"
+                contenteditable="true" spellcheck="true"
+                data-placeholder="Escreva em markdown — use #, -, 1., &gt;, [] ou \`\`\` no início da linha"></div>
+              <textarea id="trilha-doc-textarea" spellcheck="false"
+                placeholder="Markdown"></textarea>
+            </div>
+          </div>
         </div>
 
         <!-- Embed: abre nota/skill/macro/podcast do próprio app dentro da trilha -->
@@ -42139,6 +42480,7 @@ const TR_NODE_W = 232; // casa com LAYOUT.nodeW do servidor (src/trilhas/layout.
 
 let allTrilhas = [];
 let currentTrilhaDetail = null;
+let currentTrilhaMemory = { markdown: '', updatedAt: null, updatedBy: null };
 let selectedTrilhaNodeId = null;
 let selectedTrilhaStickyId = null;
 let trilhaNodeHeights = new Map();
@@ -42224,6 +42566,18 @@ const fetchTrilhaDetail = async (id) => {
   return normalizeTrilhaDetail(await res.json());
 };
 
+const emptyTrilhaMemory = () => ({
+  markdown: '',
+  updatedAt: null,
+  updatedBy: null,
+});
+
+const fetchTrilhaMemory = async (id) => {
+  const res = await fetch(\`/trilhas/\${id}/memory\`);
+  if (!res.ok) throw new Error(await res.text());
+  return await res.json();
+};
+
 // ── Lista ──
 
 const loadTrilhas = async () => {
@@ -42293,7 +42647,12 @@ const openTrilha = async (id) => {
   if (currentMode !== 'trilhas') setMode('trilhas');
   trBusy = true;
   try {
-    currentTrilhaDetail = await fetchTrilhaDetail(id);
+    const [detail, memory] = await Promise.all([
+      fetchTrilhaDetail(id),
+      fetchTrilhaMemory(id).catch(emptyTrilhaMemory),
+    ]);
+    currentTrilhaDetail = detail;
+    currentTrilhaMemory = memory;
     selectedTrilhaNodeId = null;
     selectedTrilhaStickyId = null;
     trilhaMe = null;
@@ -42316,7 +42675,13 @@ const refreshCurrentTrilha = async () => {
   if (!currentTrilhaDetail) return;
   trBusy = true;
   try {
-    currentTrilhaDetail = await fetchTrilhaDetail(currentTrilhaDetail.trilha.id);
+    const id = currentTrilhaDetail.trilha.id;
+    const [detail, memory] = await Promise.all([
+      fetchTrilhaDetail(id),
+      fetchTrilhaMemory(id).catch(emptyTrilhaMemory),
+    ]);
+    currentTrilhaDetail = detail;
+    currentTrilhaMemory = memory;
     if (!trilhaNodeById(selectedTrilhaNodeId)) selectedTrilhaNodeId = null;
     if (!trilhaStickyById(selectedTrilhaStickyId)) selectedTrilhaStickyId = null;
     renderCurrentTrilha();
@@ -42366,11 +42731,12 @@ const copyTrilhaPrompt = () => {
     \`Você vai trabalhar na TRILHA "\${trilha.title}" do docmap (API local \${TRILHA_API}).\`,
     \`Objetivo: \${trilha.objective}\`,
     \`\`,
-    \`1. Leia o contexto (guardrails, estado, como operar): GET \${base}/context\`,
+    \`1. Leia o contexto (guardrails, memória viva, estado, como operar): GET \${base}/context\`,
     \`2. Pegue o próximo bloco: GET \${base}/next?by=<seu-nome>  (já reserva)\`,
     \`3. Contexto do bloco: GET \${base}/context?node=<id>\`,
     \`4. Heartbeat a cada ~2min; entregue em 'result' e marque done.\`,
-    \`5. Travou ou precisa de decisão? POST \${base}/signals {"kind":"blocker|warning|question|pending","text":"…","nodeId":"<id>","by":"<seu-nome>"}\`,
+    \`5. Memória viva: leia GET \${base}/memory e revise com PUT \${base}/memory {"markdown":"…","by":"<seu-nome>"} ao concluir bloco ou tomar decisão relevante.\`,
+    \`6. Travou ou precisa de decisão? POST \${base}/signals {"kind":"blocker|warning|question|pending","text":"…","nodeId":"<id>","by":"<seu-nome>"}\`,
     \`\`,
     \`Manual completo: GET \${TRILHA_API}/headless/manual?feature=trilhas\`,
   ].join('\\n'), 'Prompt da trilha copiado');
@@ -42399,7 +42765,6 @@ const openTrilhaModal = (id) => {
   $('trilha-modal-edit-id').value = trilha?.id || '';
   $('trilha-modal-title').value = trilha?.title || '';
   $('trilha-modal-objective').value = trilha?.objective || '';
-  $('trilha-modal-description').value = trilha?.description || '';
   $('trilha-modal-status').value = trilha?.status || 'draft';
   Tags.set($('trilha-modal-tags'), trilha?.tags || []);
   $('trilha-modal-title-label').textContent = trilha ? 'Editar trilha' : 'Nova trilha';
@@ -42421,7 +42786,6 @@ const saveTrilhaFromModal = async (e) => {
   const body = {
     title: $('trilha-modal-title').value.trim(),
     objective: $('trilha-modal-objective').value.trim(),
-    description: $('trilha-modal-description').value,
     status: $('trilha-modal-status').value,
     tags: Tags.value($('trilha-modal-tags')),
   };
@@ -42618,14 +42982,77 @@ const trilhaChipFocus = (focus) => {
   setTrilhaFocus(focus);
 };
 
+const renderTrilhaObjective = () => {
+  const obj = $('trilha-objective');
+  if (!obj || !currentTrilhaDetail) return;
+  const objective = currentTrilhaDetail.trilha.objective || '';
+  obj.classList.remove('editing');
+  obj.innerHTML = \`\${ICON('flag')}<span>\${escHtml(objective)}</span>\${
+    ICON('pencil', 'tr-obj-pencil')
+  }\`;
+  obj.title = \`Objetivo: \${objective}\\nClique para editar\`;
+};
+
+// Edição inline do objetivo: clique vira input; Enter/blur salva, Esc cancela.
+const editTrilhaObjective = () => {
+  if (!currentTrilhaDetail) return;
+  const obj = $('trilha-objective');
+  if (!obj || obj.querySelector('input')) return;
+  const original = currentTrilhaDetail.trilha.objective || '';
+  obj.classList.add('editing');
+  obj.title = 'Enter salva · Esc cancela';
+  obj.innerHTML = \`\${ICON('flag')}<input id="trilha-objective-input"
+    type="text" maxlength="500" value="\${escHtml(original)}"
+    placeholder="O que precisa sair pronto no fim"
+    aria-label="Objetivo da trilha">\`;
+  const input = $('trilha-objective-input');
+  input.focus();
+  input.select();
+  let done = false;
+  const restore = () => {
+    obj.classList.remove('editing');
+    renderTrilhaObjective();
+    renderTrilhaOnboard();
+  };
+  const finish = async (save) => {
+    if (done) return;
+    done = true;
+    const next = input.value.trim();
+    if (!save || !next || next === original) return restore();
+    try {
+      const res = await fetch(\`/trilhas/\${currentTrilhaDetail.trilha.id}\`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ objective: next }),
+      });
+      if (!res.ok) throw new Error(await res.text());
+      const saved = await res.json();
+      currentTrilhaDetail.trilha = saved;
+      await loadTrilhas();
+      toast('Objetivo atualizado');
+    } catch (err) {
+      toast(err.message || 'Falha ao salvar objetivo');
+    }
+    restore();
+  };
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      finish(true);
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      finish(false);
+    }
+  });
+  input.addEventListener('blur', () => finish(true));
+};
+
 const renderTrilhaHead = () => {
   const { trilha, nodes, attention } = currentTrilhaDetail;
   const health = currentTrilhaDetail.health || trilhaFallbackHealth(nodes);
   $('trilha-toolbar-title').textContent = trilha.title;
   $('trilha-head-tags').innerHTML = renderTrilhaTags(trilha.tags);
-  const obj = $('trilha-objective');
-  obj.innerHTML = \`\${ICON('flag')}<span>\${escHtml(trilha.objective)}</span>\`;
-  obj.title = \`Objetivo: \${trilha.objective}\\nClique para editar\`;
+  renderTrilhaObjective();
   const total = Math.max(health.total, 1);
   const ready = health.readyForAi
     ? \`<span class="tr-meta-quiet" title="Blocos liberados que nenhum agente assumiu">\${trPlural(health.readyForAi, 'pronto para agente', 'prontos para agente')}</span>\`
@@ -43884,6 +44311,10 @@ const TR_ATT_ICON = { ...TR_SIGNAL_ICON, stale: 'clock' };
 const TR_EVENT_TEXT = {
   'trilha.created': () => 'Trilha criada',
   'trilha.updated': (e) => \`Trilha atualizada\${e.detail ? \` (\${e.detail})\` : ''}\`,
+  'memory.updated': (e) =>
+    \`Memória atualizada\${e.by ? \` por \${e.by}\` : ''}\${
+      e.detail ? \` (\${e.detail})\` : ''
+    }\`,
   'node.created': (e) => \`Bloco criado: \${e.nodeTitle || ''}\`,
   'node.updated': (e) => \`Bloco editado: \${e.nodeTitle || ''}\`,
   'node.status': (e) => \`\${e.nodeTitle || 'Bloco'}: \${e.detail || ''}\`,
@@ -43919,6 +44350,7 @@ const renderTrilhaRailTabs = () => {
   $('trilha-rail-tabs').innerHTML =
     tab('attention', 'Atenção', count ? \`<span class="tr-tab-count">\${count}</span>\` : '') +
     tab('node', 'Bloco', '', !hasNode) +
+    tab('memory', 'Memória') +
     tab('activity', 'Atividade');
 };
 
@@ -43933,6 +44365,8 @@ const renderTrilhaRail = () => {
     loadTrilhaActivity();
   } else if (trilhaRailTab === 'node') {
     renderTrilhaInspector(body);
+  } else if (trilhaRailTab === 'memory') {
+    renderTrilhaMemory(body);
   } else {
     renderTrilhaAttention(body);
   }
@@ -43983,6 +44417,60 @@ const focusTrilhaNode = (id) => {
   renderTrilhaMap();
   renderTrilhaRail();
   trilhaScrollToNode(id);
+};
+
+// ── Memória viva e briefing ──
+// Dois documentos markdown da trilha: a memória (mantida pela IA e por você)
+// e o contexto/briefing estável. Ambos abrem no editor em tela cheia.
+
+const trMemCard = (icon, title, actionKind, markdown, emptyHint) => {
+  const has = !!markdown.trim();
+  return \`<section class="tr-mem-card">
+    <div class="tr-mem-head">
+      <div class="tr-mem-title">\${ICON(icon)}<span>\${title}</span></div>
+      <button type="button" class="ghost-btn"
+        onclick="openTrilhaDoc('\${actionKind}')">\${ICON('pencil')} Editar</button>
+    </div>
+    \${
+    has
+      ? \`<div class="tr-mem-preview note-prose">\${renderMarkdown(markdown)}</div>\`
+      : \`<div class="tr-inspector-empty">\${emptyHint}</div>\`
+  }
+  </section>\`;
+};
+
+const renderTrilhaMemory = (body) => {
+  const m = currentTrilhaMemory || emptyTrilhaMemory();
+  const meta = m.updatedAt
+    ? \`Atualizada\${m.updatedBy ? \` por \${escHtml(m.updatedBy)}\` : ''} · \${
+      escHtml(trilhaAgo(m.updatedAt))
+    }\`
+    : 'Nenhuma memória ainda';
+  const ctx = currentTrilhaDetail.trilha.description || '';
+  body.innerHTML = \`<div class="tr-mem">
+    <section class="tr-mem-card">
+      <div class="tr-mem-head">
+        <div class="tr-mem-title">\${ICON('notebook')}<span>Memória viva</span></div>
+        <button type="button" class="ghost-btn"
+          onclick="openTrilhaDoc('memory')">\${ICON('pencil')} Editar</button>
+      </div>
+      <div class="tr-mem-meta">\${meta}</div>
+      \${
+    m.markdown.trim()
+      ? \`<div class="tr-mem-preview note-prose">\${renderMarkdown(m.markdown)}</div>\`
+      : \`<div class="tr-inspector-empty">Documento vivo da trilha — a IA lê no contexto e revisa ao concluir blocos. Escreva o estado atual, decisões, aprendizados e próximos passos.</div>\`
+  }
+    </section>
+    \${
+    trMemCard(
+      'flag',
+      'Briefing',
+      'context',
+      ctx,
+      'Contexto estável da trilha (restrições, decisões, links). Também vai no pacote de contexto.',
+    )
+  }
+  </div>\`;
 };
 
 // ── Atividade ──
@@ -44706,6 +45194,658 @@ const submitTrilhaMacro = async (e) => {
 
 </script>
     <script>
+// ════ Trilhas — editor markdown em tela cheia (briefing e memória) ════
+// Um só editor para dois documentos da trilha: o Contexto (trilha.description)
+// e a Memória viva (GET/PUT /trilhas/:id/memory). WYSIWYG em contenteditable
+// com saída markdown, no mesmo esquema do editor de notas, reusando as
+// conversões de note-md.js. Estado local de runtime (um editor aberto por vez).
+// depends on: dom.js, icons.js, note-md.js ($, toast, escHtml, promptDialog,
+// noteMdToHtml, noteHtmlToMd, ICON)
+
+const trilhaDoc = {
+  open: false,
+  kind: 'context', // 'context' | 'memory'
+  source: false,
+  baseMd: '',
+  dirty: false,
+  range: null,
+  saving: false,
+};
+
+const trDocSurface = () => $('trilha-doc-surface');
+const trDocTextarea = () => $('trilha-doc-textarea');
+const trDocEmptyHtml = '<p><br></p>';
+
+const trilhaDocIsOpen = () => trilhaDoc.open;
+
+const trDocEnsureBlock = () => {
+  const s = trDocSurface();
+  if (s.firstChild) return;
+  s.innerHTML = trDocEmptyHtml;
+  getSelection().setPosition(s.firstChild, 0);
+};
+
+const trDocRefreshEmpty = () => {
+  const s = trDocSurface();
+  const empty = !s.textContent.trim() && !s.querySelector('img,hr,table,li');
+  s.classList.toggle('is-empty', empty);
+};
+
+const trDocMarkDirty = () => {
+  trilhaDoc.dirty = true;
+  trDocRefreshEmpty();
+  $('trilha-doc-save-btn')?.classList.add('dirty');
+};
+
+const trDocClearDirty = () => {
+  trilhaDoc.dirty = false;
+  $('trilha-doc-save-btn')?.classList.remove('dirty');
+};
+
+const trDocGetMarkdown = () => {
+  if (trilhaDoc.source) return trDocTextarea().value;
+  return trilhaDoc.dirty ? noteHtmlToMd(trDocSurface()) : trilhaDoc.baseMd;
+};
+
+const setTrilhaDocSourceMode = (on) => {
+  trilhaDoc.source = on;
+  $('trilha-doc-body').classList.toggle('source', on);
+  const btn = $('trilha-doc-source-btn');
+  btn.classList.toggle('active', on);
+  btn.setAttribute('aria-pressed', String(on));
+  btn.title = on ? 'Voltar ao editor visual' : 'Editar o markdown puro';
+  $('trilha-doc-source-label').textContent = on ? 'Visual' : 'Markdown';
+};
+
+const trDocSetMarkdown = (md) => {
+  trilhaDoc.baseMd = String(md ?? '');
+  trilhaDoc.range = null;
+  trDocSurface().innerHTML = noteMdToHtml(trilhaDoc.baseMd) || trDocEmptyHtml;
+  trDocTextarea().value = trilhaDoc.baseMd;
+  setTrilhaDocSourceMode(false);
+  trDocRefreshEmpty();
+  trDocClearDirty();
+};
+
+const trilhaDocToggleSource = () => {
+  const ta = trDocTextarea();
+  const s = trDocSurface();
+  if (trilhaDoc.source) {
+    trDocSetMarkdown(ta.value);
+    s.focus();
+    return;
+  }
+  const md = trDocGetMarkdown();
+  ta.value = md;
+  setTrilhaDocSourceMode(true);
+  ta.focus();
+};
+
+// ── Metadados e abertura/fechamento ──
+
+const trDocMetaText = () => {
+  if (trilhaDoc.kind === 'context') {
+    return 'Briefing da trilha · entra no pacote de contexto da IA';
+  }
+  const m = currentTrilhaMemory;
+  if (!m?.updatedAt) return 'Sem memória ainda · documento vivo da trilha';
+  const who = m.updatedBy ? \` por \${m.updatedBy}\` : '';
+  return \`Atualizada\${who} · \${trilhaTime(m.updatedAt)}\`;
+};
+
+const renderTrilhaDocMeta = () => {
+  $('trilha-doc-meta').textContent = trDocMetaText();
+  $('trilha-doc-save-btn').disabled = trilhaDoc.saving;
+};
+
+const openTrilhaDoc = async (kind) => {
+  if (!currentTrilhaDetail) return;
+  const id = currentTrilhaDetail.trilha.id;
+  trilhaDoc.kind = kind === 'memory' ? 'memory' : 'context';
+  if (trilhaDoc.kind === 'memory') {
+    try {
+      currentTrilhaMemory = await fetchTrilhaMemory(id);
+    } catch { /* usa o que já estiver em memória */ }
+  }
+  const md = trilhaDoc.kind === 'memory'
+    ? currentTrilhaMemory?.markdown || ''
+    : currentTrilhaDetail.trilha.description || '';
+  $('trilha-doc-kind').textContent = trilhaDoc.kind === 'memory'
+    ? 'Memória da trilha'
+    : 'Briefing da trilha';
+  $('trilha-doc-title').textContent = currentTrilhaDetail.trilha.title;
+  $('trilha-doc-surface').dataset.placeholder = trilhaDoc.kind === 'memory'
+    ? 'Estado atual, decisões, aprendizados, próximos passos… (mantido por você e pela IA)'
+    : 'Restrições, decisões, pontos de atenção, links… (markdown)';
+  trDocSetMarkdown(md);
+  renderTrilhaDocMeta();
+  trilhaDoc.open = true;
+  $('trilha-doc-overlay').classList.add('visible');
+  setTimeout(() => {
+    if (trilhaDoc.source) trDocTextarea().focus();
+    else trDocSurface().focus();
+  }, 60);
+};
+
+const closeTrilhaDoc = async (e) => {
+  if (e && e.target !== $('trilha-doc-overlay')) return;
+  if (!trilhaDoc.open) return;
+  if (trilhaDoc.dirty) {
+    const ok = await confirmDialog('Descartar as alterações não salvas?', {
+      okLabel: 'Descartar',
+      danger: true,
+    });
+    if (!ok) return;
+  }
+  trilhaDoc.open = false;
+  trilhaDoc.dirty = false;
+  trilhaDoc.source = false;
+  $('trilha-doc-overlay').classList.remove('visible');
+  renderCurrentTrilha();
+};
+
+const trilhaDocSave = async () => {
+  if (!trilhaDoc.open || trilhaDoc.saving || !currentTrilhaDetail) return;
+  const id = currentTrilhaDetail.trilha.id;
+  const md = trDocGetMarkdown();
+  trilhaDoc.saving = true;
+  renderTrilhaDocMeta();
+  try {
+    let saved;
+    if (trilhaDoc.kind === 'memory') {
+      const res = await fetch(\`/trilhas/\${id}/memory\`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(trilhaBody({ markdown: md, by: trilhaMe || 'você' })),
+      });
+      if (!res.ok) throw new Error(await res.text());
+      saved = await res.json();
+      currentTrilhaMemory = saved;
+      renderTrilhaRail();
+    } else {
+      const res = await fetch(\`/trilhas/\${id}\`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ description: md }),
+      });
+      if (!res.ok) throw new Error(await res.text());
+      saved = await res.json();
+      currentTrilhaDetail.trilha = saved;
+      renderTrilhaHead();
+    }
+    trilhaDoc.baseMd = md;
+    trilhaDoc.range = null;
+    trDocClearDirty();
+    renderTrilhaDocMeta();
+    toast(trilhaDoc.kind === 'memory' ? 'Memória salva' : 'Briefing salvo');
+  } catch (err) {
+    toast(err.message || 'Falha ao salvar');
+  } finally {
+    trilhaDoc.saving = false;
+    renderTrilhaDocMeta();
+  }
+};
+
+// ── Formatação (toolbar + atalhos) ──
+
+const trDocRestoreRange = () => {
+  const s = trDocSurface();
+  const sel = getSelection();
+  if (sel.rangeCount && s.contains(sel.anchorNode)) return;
+  s.focus();
+  if (trilhaDoc.range && s.contains(trilhaDoc.range.startContainer)) {
+    sel.removeAllRanges();
+    sel.addRange(trilhaDoc.range);
+    return;
+  }
+  sel.selectAllChildren(s);
+  sel.collapseToEnd();
+};
+
+const trDocExec = (cmd, value) => {
+  trDocRestoreRange();
+  document.execCommand(cmd, false, value);
+  trDocMarkDirty();
+};
+
+const trDocCaretEl = () => {
+  const node = getSelection().anchorNode;
+  if (!node || !trDocSurface().contains(node)) return null;
+  return node.nodeType === 1 ? node : node.parentElement;
+};
+
+const trDocToggleBlock = (tag) => {
+  const el = trDocCaretEl();
+  const cur = el?.closest(tag);
+  if (tag === 'blockquote' && cur) return trDocExec('outdent');
+  trDocExec('formatBlock', cur ? '<p>' : \`<\${tag}>\`);
+};
+
+const trDocLiHasCheckbox = (li) =>
+  !!li.querySelector(':scope > input[type="checkbox"]');
+
+const trDocAddCheckbox = (li) => {
+  const cb = document.createElement('input');
+  cb.type = 'checkbox';
+  li.prepend(cb, document.createTextNode(' '));
+};
+
+const trDocRemoveCheckbox = (li) => {
+  li.querySelector(':scope > input[type="checkbox"]')?.remove();
+  const first = li.firstChild;
+  if (first?.nodeType === 3) {
+    first.textContent = first.textContent.replace(/^\\s+/, '');
+  }
+};
+
+const trDocCaretAfterCheckbox = (li) => {
+  const gap = li.querySelector(':scope > input[type="checkbox"]')?.nextSibling;
+  if (gap?.nodeType === 3) getSelection().setPosition(gap, gap.length);
+};
+
+const trDocTaskList = () => {
+  if (!trDocCaretEl()?.closest('li')) trDocExec('insertUnorderedList');
+  trDocRestoreRange();
+  const range = getSelection().getRangeAt(0);
+  const items = [...trDocSurface().querySelectorAll('li')]
+    .filter((li) => range.intersectsNode(li));
+  const allTasks = items.every(trDocLiHasCheckbox);
+  items.forEach((li) => {
+    if (allTasks) trDocRemoveCheckbox(li);
+    else if (!trDocLiHasCheckbox(li)) trDocAddCheckbox(li);
+  });
+  const caretLi = trDocCaretEl()?.closest('li');
+  const bare = caretLi && !caretLi.textContent.trim();
+  if (bare && trDocLiHasCheckbox(caretLi)) trDocCaretAfterCheckbox(caretLi);
+  trDocMarkDirty();
+};
+
+const trDocTaskOnInput = (e) => {
+  if (e.inputType !== 'insertParagraph') return;
+  const li = trDocCaretEl()?.closest('li');
+  const prev = li?.previousElementSibling;
+  if (li && prev && trDocLiHasCheckbox(prev) && !trDocLiHasCheckbox(li)) {
+    trDocAddCheckbox(li);
+    trDocCaretAfterCheckbox(li);
+  }
+};
+
+const trDocInlineCode = () => {
+  trDocRestoreRange();
+  const code = trDocCaretEl()?.closest('code');
+  if (code && !code.closest('pre')) {
+    code.replaceWith(document.createTextNode(code.textContent));
+    return trDocMarkDirty();
+  }
+  const text = getSelection().toString() || 'código';
+  trDocExec('insertHTML', \`<code>\${escHtml(text)}</code>\`);
+};
+
+const TR_DOC_URL_BAD = /^\\s*(javascript|data|vbscript):/i;
+
+const trDocLink = async () => {
+  const sel = getSelection();
+  const selected = trDocSurface().contains(sel.anchorNode)
+    ? sel.toString()
+    : '';
+  const raw = await promptDialog('URL do link', { placeholder: 'https://…' });
+  const url = (raw || '').trim();
+  if (!url) return;
+  if (TR_DOC_URL_BAD.test(url)) return toast('Link inválido');
+  const href = /^([a-z][a-z0-9+.-]*:|\\/|#)/i.test(url)
+    ? url
+    : \`https://\${url}\`;
+  if (selected) trDocExec('createLink', href);
+  else {
+    trDocExec(
+      'insertHTML',
+      \`<a href="\${escHtml(href)}">\${escHtml(url)}</a>\`,
+    );
+  }
+};
+
+const trDocInsertTable = () => {
+  if (trDocCaretEl()?.closest('table')) {
+    return toast('Já está dentro de uma tabela');
+  }
+  const cell = (t) => \`<\${t}>\${t === 'th' ? 'Coluna' : '<br>'}</\${t}>\`;
+  const row = (t) => \`<tr>\${[1, 2, 3].map(() => cell(t)).join('')}</tr>\`;
+  trDocExec(
+    'insertHTML',
+    \`<table><thead>\${row('th')}</thead><tbody>\${row('td')}\${row(
+      'td',
+    )}</tbody></table><p><br></p>\`,
+  );
+};
+
+const TR_DOC_FORMATS = {
+  bold: () => trDocExec('bold'),
+  italic: () => trDocExec('italic'),
+  strike: () => trDocExec('strikeThrough'),
+  h1: () => trDocToggleBlock('h1'),
+  h2: () => trDocToggleBlock('h2'),
+  h3: () => trDocToggleBlock('h3'),
+  ul: () => trDocExec('insertUnorderedList'),
+  ol: () => trDocExec('insertOrderedList'),
+  task: trDocTaskList,
+  quote: () => trDocToggleBlock('blockquote'),
+  codeblock: () => trDocToggleBlock('pre'),
+  code: trDocInlineCode,
+  link: trDocLink,
+  hr: () => trDocExec('insertHorizontalRule'),
+  table: trDocInsertTable,
+};
+
+const trDocFormat = (name) => {
+  if (trilhaDoc.source) return toast('Volte ao modo visual para formatar');
+  TR_DOC_FORMATS[name]?.();
+  trDocFmtRefresh();
+};
+
+const TR_DOC_FMT_STATES = {
+  bold: () => document.queryCommandState('bold'),
+  italic: () => document.queryCommandState('italic'),
+  strike: () => document.queryCommandState('strikeThrough'),
+  ul: () => document.queryCommandState('insertUnorderedList'),
+  ol: () => document.queryCommandState('insertOrderedList'),
+  h1: () => !!trDocCaretEl()?.closest('h1'),
+  h2: () => !!trDocCaretEl()?.closest('h2'),
+  h3: () => !!trDocCaretEl()?.closest('h3'),
+  quote: () => !!trDocCaretEl()?.closest('blockquote'),
+  codeblock: () => !!trDocCaretEl()?.closest('pre'),
+};
+
+const trDocFmtRefresh = () => {
+  if (!trDocCaretEl()) return;
+  document.querySelectorAll('#trilha-doc-fmt-bar [data-fmt]').forEach((b) => {
+    const state = TR_DOC_FMT_STATES[b.dataset.fmt];
+    b.classList.toggle('on', !!state && state());
+  });
+};
+
+// ── Normalização de blocos do contenteditable ──
+
+const TR_DOC_P_BAD =
+  'p > ul, p > ol, p > pre, p > blockquote, p > table, p > hr, p > h1, p > h2, p > h3, p > p, p > div';
+const TR_DOC_BLOCK_TAGS = /^(P|UL|OL|PRE|BLOCKQUOTE|TABLE|HR|H[1-6]|DIV)$/;
+
+const trDocWrapLoose = (s) => {
+  let run = [];
+  const flush = () => {
+    const blank = run.every((n) => n.nodeType === 3 && !n.textContent.trim());
+    if (run.length && !blank) {
+      const p = document.createElement('p');
+      run[0].before(p);
+      p.append(...run);
+    }
+    run = [];
+  };
+  [...s.childNodes].forEach((n) => {
+    if (n.nodeType === 1 && TR_DOC_BLOCK_TAGS.test(n.nodeName)) flush();
+    else run.push(n);
+  });
+  flush();
+};
+
+const trDocNormalizeBlocks = () => {
+  const s = trDocSurface();
+  const bad = new Set(
+    [...s.querySelectorAll(TR_DOC_P_BAD)].map((n) => n.parentElement),
+  );
+  const sel = getSelection();
+  const { anchorNode: an, anchorOffset: ao, focusNode: fn, focusOffset: fo } =
+    sel;
+  const next = an === s ? s.childNodes[ao] : null;
+  bad.forEach((p) => p.replaceWith(...p.childNodes));
+  trDocWrapLoose(s);
+  if (next?.parentNode) {
+    sel.setPosition(
+      next.parentNode,
+      [...next.parentNode.childNodes].indexOf(next),
+    );
+  } else if (an && fn && s.contains(an) && s.contains(fn)) {
+    sel.setBaseAndExtent(an, ao, fn, fo);
+  }
+};
+
+// ── Colagem e gatilhos markdown digitados ──
+
+const TR_DOC_MD_HINT =
+  /^(#{1,6}\\s|\\s*[-*+]\\s|\\s*\\d+\\.\\s|>\\s|\`\`\`|\\|.+\\|)|\\*\\*.+\\*\\*|\\[.+\\]\\(.+\\)/m;
+
+const trDocInPre = () => {
+  const node = getSelection().anchorNode;
+  return !!(
+    node && (node.nodeType === 1 ? node : node.parentElement)?.closest('pre')
+  );
+};
+
+const trDocPasteText = (text) => {
+  if (!text) return;
+  const s = trDocSurface();
+  s.focus();
+  if (!trDocInPre() && TR_DOC_MD_HINT.test(text)) {
+    document.execCommand('insertHTML', false, noteMdToHtml(text));
+  } else if (trDocInPre() || !text.includes('\\n')) {
+    document.execCommand('insertText', false, text);
+  } else {
+    text.split('\\n').forEach((line, i) => {
+      if (i) document.execCommand('insertParagraph');
+      if (line) document.execCommand('insertText', false, line);
+    });
+  }
+  trDocMarkDirty();
+};
+
+const TR_DOC_BLOCK_START = [
+  [/^#{1,3}$/, (m) => \`h\${m.length}\`],
+  [/^[-*+]$/, () => 'ul'],
+  [/^\\d+\\.$/, () => 'ol'],
+  [/^>$/, () => 'quote'],
+  [/^\\[ ?\\]$/, () => 'task'],
+];
+
+const trDocTextBeforeCaret = () => {
+  const sel = getSelection();
+  if (!sel.rangeCount || !sel.isCollapsed) return null;
+  const block = trDocCaretEl()?.closest('p,div');
+  if (!block || block === trDocSurface()) return null;
+  const r = document.createRange();
+  r.selectNodeContents(block);
+  r.setEnd(sel.anchorNode, sel.anchorOffset);
+  return { block, text: r.toString() };
+};
+
+const trDocEraseBeforeCaret = (text) => {
+  for (let i = 0; i < text.length; i++) document.execCommand('delete');
+};
+
+const trDocOnSpace = (e) => {
+  const ctx = trDocTextBeforeCaret();
+  if (!ctx) return;
+  const hit = TR_DOC_BLOCK_START.find(([re]) => re.test(ctx.text));
+  if (!hit) return;
+  e.preventDefault();
+  trDocEraseBeforeCaret(ctx.text);
+  trDocFormat(hit[1](ctx.text));
+};
+
+const trDocOnEnterTrigger = (e) => {
+  const ctx = trDocTextBeforeCaret();
+  if (!ctx || ctx.block.textContent !== ctx.text) return false;
+  const kind = ctx.text.startsWith('\`\`\`')
+    ? 'codeblock'
+    : ctx.text === '---'
+    ? 'hr'
+    : '';
+  if (!kind) return false;
+  e.preventDefault();
+  trDocEraseBeforeCaret(ctx.text);
+  trDocFormat(kind);
+  return true;
+};
+
+const trDocExitPre = (pre) => {
+  while (pre.lastChild?.nodeName === 'BR') pre.lastChild.remove();
+  const p = document.createElement('p');
+  p.innerHTML = '<br>';
+  pre.after(p);
+  getSelection().setPosition(p, 0);
+  trDocMarkDirty();
+};
+
+const trDocOnEnterInPre = (e, pre) => {
+  const tail = pre.lastChild;
+  const prev = tail?.previousSibling;
+  if (tail?.nodeName !== 'BR' || prev?.nodeName !== 'BR') return;
+  const sel = getSelection();
+  if (!sel.isCollapsed) return;
+  const r = document.createRange();
+  r.selectNodeContents(pre);
+  r.setStart(sel.anchorNode, sel.anchorOffset);
+  if (r.toString() !== '') return;
+  e.preventDefault();
+  trDocExitPre(pre);
+};
+
+const trDocOnEnter = (e) => {
+  const el = trDocCaretEl();
+  if (!el || e.shiftKey) return;
+  const pre = el.closest('pre');
+  if (pre) return trDocOnEnterInPre(e, pre);
+  const quote = el.closest('blockquote');
+  if (quote && !quote.textContent.trim()) {
+    e.preventDefault();
+    return document.execCommand('outdent');
+  }
+  const li = el.closest('li');
+  if (li && !li.textContent.replace(/\\s+/g, '') && trDocLiHasCheckbox(li)) {
+    li.innerHTML = '<br>';
+    getSelection().setPosition(li, 0);
+  }
+  trDocOnEnterTrigger(e);
+};
+
+const trDocNextCell = (cell, back) => {
+  const cells = [...cell.closest('table').querySelectorAll('th,td')];
+  const next = cells[cells.indexOf(cell) + (back ? -1 : 1)];
+  if (!next) return;
+  getSelection().selectAllChildren(next);
+  getSelection().collapseToEnd();
+};
+
+const trDocOnTab = (e) => {
+  const el = trDocCaretEl();
+  if (!el) return;
+  const cell = el.closest('td,th');
+  if (cell) {
+    e.preventDefault();
+    return trDocNextCell(cell, e.shiftKey);
+  }
+  if (el.closest('li')) {
+    e.preventDefault();
+    return trDocExec(e.shiftKey ? 'outdent' : 'indent');
+  }
+  if (el.closest('pre')) {
+    e.preventDefault();
+    trDocExec('insertText', '  ');
+  }
+};
+
+const TR_DOC_SHORTCUTS = {
+  b: () => trDocFormat('bold'),
+  i: () => trDocFormat('italic'),
+  k: () => trDocFormat('link'),
+  e: () => trDocFormat('code'),
+};
+
+const trDocOnModKey = (e) => {
+  const key = e.key.toLowerCase();
+  if (key === 'z') {
+    e.preventDefault();
+    return trDocExec(e.shiftKey ? 'redo' : 'undo');
+  }
+  if (key === 's') {
+    e.preventDefault();
+    return trilhaDocSave();
+  }
+  const run = TR_DOC_SHORTCUTS[key];
+  if (run && !e.shiftKey && !e.altKey) {
+    e.preventDefault();
+    run();
+  }
+};
+
+// ── Eventos (ligados uma vez no load) ──
+
+document.addEventListener('selectionchange', () => {
+  if (!trilhaDoc.open) return;
+  const sel = getSelection();
+  if (!sel.rangeCount || !trDocSurface().contains(sel.anchorNode)) return;
+  trilhaDoc.range = sel.getRangeAt(0).cloneRange();
+});
+
+document.addEventListener('selectionchange', () => {
+  if (!trilhaDoc.open) return;
+  requestAnimationFrame(trDocFmtRefresh);
+});
+
+document.addEventListener('keydown', (e) => {
+  if (!trilhaDoc.open) return;
+  if (e.key === 'Escape') {
+    const otherModals = document.querySelector(
+      '#modal-overlay.visible, #trilha-embed-modal-overlay.visible, #trilha-macro-modal-overlay.visible',
+    );
+    if (otherModals) return;
+    e.preventDefault();
+    closeTrilhaDoc();
+  }
+});
+
+const trDocSurfaceEl = trDocSurface();
+if (trDocSurfaceEl) {
+  trDocSurfaceEl.addEventListener('input', (e) => {
+    trDocNormalizeBlocks();
+    trDocEnsureBlock();
+    trDocMarkDirty();
+    trDocTaskOnInput(e);
+  });
+  trDocSurfaceEl.addEventListener('change', trDocMarkDirty);
+  trDocSurfaceEl.addEventListener('paste', (e) => {
+    const text = e.clipboardData?.getData('text/plain');
+    if (text === undefined) return;
+    e.preventDefault();
+    trDocPasteText(text);
+  });
+  trDocSurfaceEl.addEventListener('keydown', (e) => {
+    if (!trilhaDoc.open || e.isComposing) return;
+    if (e.ctrlKey || e.metaKey) return trDocOnModKey(e);
+    if (e.key === ' ') trDocOnSpace(e);
+    else if (e.key === 'Enter') trDocOnEnter(e);
+    else if (e.key === 'Tab') trDocOnTab(e);
+  });
+  trDocSurfaceEl.addEventListener('click', (e) => {
+    if (e.target.tagName !== 'IMG') return;
+    getSelection().selectAllChildren(e.target.parentElement);
+  });
+  trDocTextarea().addEventListener('input', trDocMarkDirty);
+  trDocTextarea().addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+      e.preventDefault();
+      trilhaDocSave();
+    }
+  });
+  $('trilha-doc-fmt-bar').addEventListener('mousedown', (e) =>
+    e.preventDefault());
+  $('trilha-doc-fmt-bar').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-fmt]');
+    if (btn) trDocFormat(btn.dataset.fmt);
+  });
+  hydrateIcons($('trilha-doc-overlay'));
+}
+
+</script>
+    <script>
 // ════ Trilhas — tempo real ════
 // O agente mexe na trilha pela API; o servidor avisa por SSE ("mudou") e a UI
 // refaz o GET (fonte única de estado). Um poll lento fica de rede de
@@ -44713,7 +45853,7 @@ const submitTrilhaMacro = async (e) => {
 // Nunca redesenha durante arrasto, modal aberto, digitação ou requisição em voo.
 
 const TR_FALLBACK_POLL_MS = 15000;
-const TR_EDITING_FORMS = '#trilha-modal-form, #trilha-node-modal-form, #trilha-sticky-modal-form, #trilha-rail-body, #trilha-arsenal';
+const TR_EDITING_FORMS = '#trilha-modal-form, #trilha-node-modal-form, #trilha-sticky-modal-form, #trilha-rail-body, #trilha-arsenal, #trilha-objective, #trilha-doc-overlay';
 
 let trilhaStream = null;
 let trilhaFallbackTimer = null;
@@ -44733,8 +45873,11 @@ const trilhaSignature = (detail) => JSON.stringify({
 });
 
 const trilhaModalOpen = () => !!document.querySelector(
-  '#trilha-modal-overlay.visible, #trilha-node-modal-overlay.visible, #trilha-sticky-modal-overlay.visible, #trilha-embed-modal-overlay.visible, #trilha-macro-modal-overlay.visible, #modal-overlay.visible, #fav-modal-overlay.visible',
+  '#trilha-modal-overlay.visible, #trilha-node-modal-overlay.visible, #trilha-sticky-modal-overlay.visible, #trilha-embed-modal-overlay.visible, #trilha-macro-modal-overlay.visible, #trilha-doc-overlay.visible, #modal-overlay.visible, #fav-modal-overlay.visible',
 );
+
+const trilhaMemorySig = (m) =>
+  JSON.stringify([m?.markdown || '', m?.updatedAt || '', m?.updatedBy || '']);
 
 const trilhaTypingNow = () => {
   const el = document.activeElement;
@@ -44748,10 +45891,17 @@ const pollTrilhaOnce = async () => {
   trBusy = true;
   try {
     const id = currentTrilhaDetail.trilha.id;
-    const fresh = await fetchTrilhaDetail(id);
+    const [fresh, freshMemory] = await Promise.all([
+      fetchTrilhaDetail(id),
+      fetchTrilhaMemory(id).catch(emptyTrilhaMemory),
+    ]);
+    const memoryChanged = trilhaMemorySig(freshMemory) !==
+      trilhaMemorySig(currentTrilhaMemory);
     if (currentTrilhaDetail?.trilha.id === id &&
-      trilhaSignature(fresh) !== trilhaSignature(currentTrilhaDetail)) {
+      (trilhaSignature(fresh) !== trilhaSignature(currentTrilhaDetail) ||
+        memoryChanged)) {
       currentTrilhaDetail = fresh;
+      currentTrilhaMemory = freshMemory;
       if (!trilhaNodeById(selectedTrilhaNodeId)) selectedTrilhaNodeId = null;
       if (!trilhaStickyById(selectedTrilhaStickyId)) selectedTrilhaStickyId = null;
       renderTrilhasList();

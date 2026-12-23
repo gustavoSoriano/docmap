@@ -315,6 +315,50 @@ Deno.test('pacote de contexto traz guardrail, briefing e dependências', async (
   });
 });
 
+Deno.test('memória viva: GET/PUT, entra no contexto e some com a trilha', async () => {
+  await withApi(async (call) => {
+    const { id } = await setup(call);
+    const empty = await call('GET', `/trilhas/${id}/memory`);
+    assert(empty.status === 200, 'memória inicial 200');
+    assert((empty.data as Json).markdown === '', 'memória nasce vazia');
+    const put = await call('PUT', `/trilhas/${id}/memory`, {
+      markdown: '## Estado atual\n- bloco A pronto',
+      by: 'codex',
+    });
+    assert(put.status === 200, 'memória salva');
+    const saved = put.data as Json;
+    assert(saved.updatedBy === 'codex', 'guarda o autor');
+    const got = await call('GET', `/trilhas/${id}/memory`);
+    const mem = got.data as Json;
+    assert(mem.markdown === '## Estado atual\n- bloco A pronto', 'lê o markdown');
+    const ctx = await call('GET', `/trilhas/${id}/context`);
+    assert(
+      ctx.text.includes('## Memória da trilha') &&
+        ctx.text.includes('bloco A pronto'),
+      'contexto inclui a memória',
+    );
+    assert(
+      ctx.text.includes(`PUT http://127.0.0.1:3334/trilhas/${id}/memory`),
+      'como operar ensina a atualizar a memória',
+    );
+    assert(
+      (await call('PUT', `/trilhas/${id}/memory`, {})).status === 400,
+      'markdown obrigatório',
+    );
+    assert(
+      (await call('PUT', `/trilhas/${id}/memory`, {
+        markdown: 'x'.repeat(20_001),
+      })).status === 400,
+      'memória gigante recusada',
+    );
+    await call('DELETE', `/trilhas/${id}`);
+    assert(
+      (await call('GET', `/trilhas/${id}/memory`)).status === 404,
+      'memória some junto com a trilha',
+    );
+  });
+});
+
 Deno.test('macro bloqueada não executa e rota exige trilha', async () => {
   await withApi(async (call) => {
     const { id } = await setup(call);

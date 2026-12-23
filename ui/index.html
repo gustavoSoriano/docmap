@@ -30,6 +30,7 @@
     <link rel="stylesheet" href="/styles/components.css">
     <link rel="stylesheet" href="/styles/notes.css">
     <link rel="stylesheet" href="/styles/note-editor.css">
+    <link rel="stylesheet" href="/styles/trilhas-doc.css">
     <link rel="stylesheet" href="/styles/macros.css">
     <link rel="stylesheet" href="/styles/skills.css">
     <link rel="stylesheet" href="/styles/tasks.css">
@@ -898,10 +899,15 @@
                       <span id="trilha-head-tags"></span>
                     </div>
                     <button id="trilha-objective" type="button"
-                      onclick="openTrilhaModal(currentTrilhaDetail?.trilha.id)"
+                      onclick="editTrilhaObjective()"
                       title="Editar objetivo"></button>
                   </div>
                   <div id="trilha-toolbar-actions">
+                    <button class="tool-btn" onclick="openTrilhaDoc('context')"
+                      title="Briefing da trilha (contexto em markdown)">
+                      <span data-icon="notebook"></span>
+                      <span class="tr-btn-label">Briefing</span>
+                    </button>
                     <button class="tool-btn" onclick="copyTrilhaPrompt()"
                       title="Copiar o prompt curto para a IA assumir esta trilha">
                       <span data-icon="sparkles"></span>
@@ -1010,13 +1016,10 @@
               </label>
               <label>
                 <span>Objetivo</span>
-                <textarea id="trilha-modal-objective" required rows="3"
-                  placeholder="O que precisa sair pronto no fim"></textarea>
-              </label>
-              <label>
-                <span>Contexto</span>
-                <textarea id="trilha-modal-description" rows="3"
-                  placeholder="Restrições e informações relevantes"></textarea>
+                <textarea id="trilha-modal-objective" required rows="2"
+                  placeholder="Uma frase: o que precisa sair pronto no fim"></textarea>
+                <span class="tr-field-hint">O contexto e o briefing em
+                  markdown ficam no editor da trilha.</span>
               </label>
               <div class="app-form-grid">
                 <label>
@@ -1258,6 +1261,63 @@
               </button>
             </div>
           </form>
+        </div>
+
+        <!-- Briefing / Memória: editor markdown em tela cheia da trilha -->
+        <div class="app-modal-overlay tr-doc-overlay" id="trilha-doc-overlay"
+          onclick="closeTrilhaDoc(event)">
+          <div class="tr-doc-sheet" id="trilha-doc-sheet" role="dialog"
+            aria-modal="true" aria-labelledby="trilha-doc-kind">
+            <header class="tr-doc-head">
+              <div class="tr-doc-titles">
+                <span class="tr-doc-kicker" id="trilha-doc-kind">Briefing</span>
+                <h2 id="trilha-doc-title" class="display"></h2>
+                <span class="tr-doc-meta" id="trilha-doc-meta"></span>
+              </div>
+              <div class="tr-doc-actions">
+                <button type="button" class="ghost-btn" id="trilha-doc-source-btn"
+                  onclick="trilhaDocToggleSource()" aria-pressed="false"
+                  title="Editar o markdown puro">
+                  <span data-icon="code"></span>
+                  <span id="trilha-doc-source-label">Markdown</span>
+                </button>
+                <button type="button" class="tool-btn primary"
+                  id="trilha-doc-save-btn" onclick="trilhaDocSave()"
+                  title="Salvar (Ctrl/Cmd+S)">Salvar</button>
+                <button type="button" class="icon-btn"
+                  onclick="closeTrilhaDoc()" title="Fechar (Esc)"
+                  aria-label="Fechar" data-icon="x"></button>
+              </div>
+            </header>
+            <div class="tr-doc-bar" id="trilha-doc-fmt-bar" role="toolbar"
+              aria-label="Formatação">
+              <button type="button" data-fmt="bold" title="Negrito (Ctrl/Cmd+B)" aria-label="Negrito"><span data-icon="bold"></span></button>
+              <button type="button" data-fmt="italic" title="Itálico (Ctrl/Cmd+I)" aria-label="Itálico"><span data-icon="italic"></span></button>
+              <button type="button" data-fmt="strike" title="Tachado" aria-label="Tachado"><span data-icon="strike"></span></button>
+              <button type="button" data-fmt="code" title="Código inline (Ctrl/Cmd+E)" aria-label="Código inline"><span data-icon="code"></span></button>
+              <span class="fmt-sep"></span>
+              <button type="button" data-fmt="h1" title="Título 1" aria-label="Título 1"><span class="fmt-txt">H1</span></button>
+              <button type="button" data-fmt="h2" title="Título 2" aria-label="Título 2"><span class="fmt-txt">H2</span></button>
+              <button type="button" data-fmt="h3" title="Título 3" aria-label="Título 3"><span class="fmt-txt">H3</span></button>
+              <span class="fmt-sep"></span>
+              <button type="button" data-fmt="ul" title="Lista com marcadores" aria-label="Lista com marcadores"><span data-icon="list"></span></button>
+              <button type="button" data-fmt="ol" title="Lista numerada" aria-label="Lista numerada"><span data-icon="list-ordered"></span></button>
+              <button type="button" data-fmt="task" title="Lista de tarefas" aria-label="Lista de tarefas"><span data-icon="check-square"></span></button>
+              <button type="button" data-fmt="quote" title="Citação" aria-label="Citação"><span data-icon="quote"></span></button>
+              <button type="button" data-fmt="codeblock" title="Bloco de código" aria-label="Bloco de código"><span data-icon="code-block"></span></button>
+              <span class="fmt-sep"></span>
+              <button type="button" data-fmt="link" title="Link (Ctrl/Cmd+K)" aria-label="Link"><span data-icon="link"></span></button>
+              <button type="button" data-fmt="table" title="Tabela" aria-label="Tabela"><span data-icon="table"></span></button>
+              <button type="button" data-fmt="hr" title="Linha horizontal" aria-label="Linha horizontal"><span data-icon="hr"></span></button>
+            </div>
+            <div class="tr-doc-body" id="trilha-doc-body">
+              <div id="trilha-doc-surface" class="note-prose is-empty"
+                contenteditable="true" spellcheck="true"
+                data-placeholder="Escreva em markdown — use #, -, 1., &gt;, [] ou ``` no início da linha"></div>
+              <textarea id="trilha-doc-textarea" spellcheck="false"
+                placeholder="Markdown"></textarea>
+            </div>
+          </div>
         </div>
 
         <!-- Embed: abre nota/skill/macro/podcast do próprio app dentro da trilha -->
@@ -2484,6 +2544,7 @@
     <script src="/scripts/trilhas-signals.js"></script>
     <script src="/scripts/trilhas-arsenal.js"></script>
     <script src="/scripts/trilhas-embed.js"></script>
+    <script src="/scripts/trilhas-doc.js"></script>
     <script src="/scripts/trilhas-live.js"></script>
     <script src="/scripts/agentchats.js"></script>
     <script src="/scripts/monitors.js"></script>

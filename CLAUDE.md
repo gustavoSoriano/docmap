@@ -99,6 +99,7 @@ linhas, é sinal de que precisa ser dividido.
 ["trilha_refs",    "_global_", refId]            → TrilhaRef (kind+targetId; nodeId ausente = fixada na trilha)
 ["trilha_signals", "_global_", signalId]         → TrilhaSignal (blocker|warning|question|pending)
 ["trilha_events",  "_global_", trilhaId, iso, id]→ TrilhaEvent (log append-only, máx. 500)
+["trilha_memory",  "_global_", trilhaId]         → TrilhaMemory (markdown vivo + updatedAt/updatedBy)
 ["monitors",       "_global_", monitorId]        → Monitor (relógio, limites, estado e uso)
 ["monitor_runs",   monitorId, runId]             → MonitorRun (lease + timeline)
 ["monitor_runs_by_id", runId]                    → { monitorId, seq } (índice)
@@ -161,7 +162,12 @@ perder o fio. Estado derivado — `attention` (fila "o que pede olhar") e
 `layout.ts` (auto-layout por frente) idem. Refs guardam só `(kind, targetId)`:
 título/tags vêm sempre do artefato original, sem cópia. `kind` inclui `source`
 (tema do módulo Fontes): o contexto da trilha aponta para
-`GET /sources/topics/:id/context?role=consumer`. Tempo real: `logEvent`
+`GET /sources/topics/:id/context?role=consumer`. A **memória viva** da trilha
+(`src/trilhas/memory.ts`, chave `trilha_memory`, sem histórico: último salva
+vence) é um markdown único revisado pela IA e pelo humano via
+`GET/PUT /trilhas/:id/memory` (AI API e UI); entra no pacote de contexto
+(truncada em 6000 chars) e a UI mostra preview na aba Memória e edita no editor
+em tela cheia (`ui/scripts/trilhas-doc.js`), o mesmo do briefing/contexto. Tempo real: `logEvent`
 avisa os assinantes de `GET /trilhas/:id/stream` (SSE sem payload); a UI refaz
 o GET. UI em módulos (`ui/scripts/trilhas-*.js`: head, map, canvas, nodes,
 rail, signals, arsenal, embed, live). O modal de artefatos NÃO duplica telas:

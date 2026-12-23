@@ -15,6 +15,10 @@ const TR_ATT_ICON = { ...TR_SIGNAL_ICON, stale: 'clock' };
 const TR_EVENT_TEXT = {
   'trilha.created': () => 'Trilha criada',
   'trilha.updated': (e) => `Trilha atualizada${e.detail ? ` (${e.detail})` : ''}`,
+  'memory.updated': (e) =>
+    `Memória atualizada${e.by ? ` por ${e.by}` : ''}${
+      e.detail ? ` (${e.detail})` : ''
+    }`,
   'node.created': (e) => `Bloco criado: ${e.nodeTitle || ''}`,
   'node.updated': (e) => `Bloco editado: ${e.nodeTitle || ''}`,
   'node.status': (e) => `${e.nodeTitle || 'Bloco'}: ${e.detail || ''}`,
@@ -50,6 +54,7 @@ const renderTrilhaRailTabs = () => {
   $('trilha-rail-tabs').innerHTML =
     tab('attention', 'Atenção', count ? `<span class="tr-tab-count">${count}</span>` : '') +
     tab('node', 'Bloco', '', !hasNode) +
+    tab('memory', 'Memória') +
     tab('activity', 'Atividade');
 };
 
@@ -64,6 +69,8 @@ const renderTrilhaRail = () => {
     loadTrilhaActivity();
   } else if (trilhaRailTab === 'node') {
     renderTrilhaInspector(body);
+  } else if (trilhaRailTab === 'memory') {
+    renderTrilhaMemory(body);
   } else {
     renderTrilhaAttention(body);
   }
@@ -114,6 +121,60 @@ const focusTrilhaNode = (id) => {
   renderTrilhaMap();
   renderTrilhaRail();
   trilhaScrollToNode(id);
+};
+
+// ── Memória viva e briefing ──
+// Dois documentos markdown da trilha: a memória (mantida pela IA e por você)
+// e o contexto/briefing estável. Ambos abrem no editor em tela cheia.
+
+const trMemCard = (icon, title, actionKind, markdown, emptyHint) => {
+  const has = !!markdown.trim();
+  return `<section class="tr-mem-card">
+    <div class="tr-mem-head">
+      <div class="tr-mem-title">${ICON(icon)}<span>${title}</span></div>
+      <button type="button" class="ghost-btn"
+        onclick="openTrilhaDoc('${actionKind}')">${ICON('pencil')} Editar</button>
+    </div>
+    ${
+    has
+      ? `<div class="tr-mem-preview note-prose">${renderMarkdown(markdown)}</div>`
+      : `<div class="tr-inspector-empty">${emptyHint}</div>`
+  }
+  </section>`;
+};
+
+const renderTrilhaMemory = (body) => {
+  const m = currentTrilhaMemory || emptyTrilhaMemory();
+  const meta = m.updatedAt
+    ? `Atualizada${m.updatedBy ? ` por ${escHtml(m.updatedBy)}` : ''} · ${
+      escHtml(trilhaAgo(m.updatedAt))
+    }`
+    : 'Nenhuma memória ainda';
+  const ctx = currentTrilhaDetail.trilha.description || '';
+  body.innerHTML = `<div class="tr-mem">
+    <section class="tr-mem-card">
+      <div class="tr-mem-head">
+        <div class="tr-mem-title">${ICON('notebook')}<span>Memória viva</span></div>
+        <button type="button" class="ghost-btn"
+          onclick="openTrilhaDoc('memory')">${ICON('pencil')} Editar</button>
+      </div>
+      <div class="tr-mem-meta">${meta}</div>
+      ${
+    m.markdown.trim()
+      ? `<div class="tr-mem-preview note-prose">${renderMarkdown(m.markdown)}</div>`
+      : `<div class="tr-inspector-empty">Documento vivo da trilha — a IA lê no contexto e revisa ao concluir blocos. Escreva o estado atual, decisões, aprendizados e próximos passos.</div>`
+  }
+    </section>
+    ${
+    trMemCard(
+      'flag',
+      'Briefing',
+      'context',
+      ctx,
+      'Contexto estável da trilha (restrições, decisões, links). Também vai no pacote de contexto.',
+    )
+  }
+  </div>`;
 };
 
 // ── Atividade ──

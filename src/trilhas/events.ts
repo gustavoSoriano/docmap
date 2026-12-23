@@ -3,6 +3,7 @@ import type { TrilhaNodeStatus } from './types.ts';
 export type TrilhaEventType =
   | 'trilha.created'
   | 'trilha.updated'
+  | 'memory.updated'
   | 'node.created'
   | 'node.updated'
   | 'node.status'

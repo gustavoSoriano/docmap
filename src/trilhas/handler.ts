@@ -42,6 +42,7 @@ import {
   notifyTrilhaChange,
 } from './events.ts';
 import { extraRoutes } from './routes.ts';
+import { deleteMemoryOfTrilha } from './memory.ts';
 import { loadTrilhaDetail } from './detail.ts';
 import { deleteRefsOf } from './refs.ts';
 import { deleteSignalsOf } from './signals.ts';
@@ -163,6 +164,7 @@ export const trilhasHandler =
           deleteEdgesOfTrilha(kv, id),
           deleteStickiesOfTrilha(kv, id),
           deleteEventsOfTrilha(kv, id),
+          deleteMemoryOfTrilha(kv, id),
           deleteRefsOf(kv, (r) => r.trilhaId === id),
           deleteSignalsOf(kv, (sg) => sg.trilhaId === id),
         ]);

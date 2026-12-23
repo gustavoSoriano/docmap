@@ -152,14 +152,77 @@ const trilhaChipFocus = (focus) => {
   setTrilhaFocus(focus);
 };
 
+const renderTrilhaObjective = () => {
+  const obj = $('trilha-objective');
+  if (!obj || !currentTrilhaDetail) return;
+  const objective = currentTrilhaDetail.trilha.objective || '';
+  obj.classList.remove('editing');
+  obj.innerHTML = `${ICON('flag')}<span>${escHtml(objective)}</span>${
+    ICON('pencil', 'tr-obj-pencil')
+  }`;
+  obj.title = `Objetivo: ${objective}\nClique para editar`;
+};
+
+// Edição inline do objetivo: clique vira input; Enter/blur salva, Esc cancela.
+const editTrilhaObjective = () => {
+  if (!currentTrilhaDetail) return;
+  const obj = $('trilha-objective');
+  if (!obj || obj.querySelector('input')) return;
+  const original = currentTrilhaDetail.trilha.objective || '';
+  obj.classList.add('editing');
+  obj.title = 'Enter salva · Esc cancela';
+  obj.innerHTML = `${ICON('flag')}<input id="trilha-objective-input"
+    type="text" maxlength="500" value="${escHtml(original)}"
+    placeholder="O que precisa sair pronto no fim"
+    aria-label="Objetivo da trilha">`;
+  const input = $('trilha-objective-input');
+  input.focus();
+  input.select();
+  let done = false;
+  const restore = () => {
+    obj.classList.remove('editing');
+    renderTrilhaObjective();
+    renderTrilhaOnboard();
+  };
+  const finish = async (save) => {
+    if (done) return;
+    done = true;
+    const next = input.value.trim();
+    if (!save || !next || next === original) return restore();
+    try {
+      const res = await fetch(`/trilhas/${currentTrilhaDetail.trilha.id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ objective: next }),
+      });
+      if (!res.ok) throw new Error(await res.text());
+      const saved = await res.json();
+      currentTrilhaDetail.trilha = saved;
+      await loadTrilhas();
+      toast('Objetivo atualizado');
+    } catch (err) {
+      toast(err.message || 'Falha ao salvar objetivo');
+    }
+    restore();
+  };
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      finish(true);
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      finish(false);
+    }
+  });
+  input.addEventListener('blur', () => finish(true));
+};
+
 const renderTrilhaHead = () => {
   const { trilha, nodes, attention } = currentTrilhaDetail;
   const health = currentTrilhaDetail.health || trilhaFallbackHealth(nodes);
   $('trilha-toolbar-title').textContent = trilha.title;
   $('trilha-head-tags').innerHTML = renderTrilhaTags(trilha.tags);
-  const obj = $('trilha-objective');
-  obj.innerHTML = `${ICON('flag')}<span>${escHtml(trilha.objective)}</span>`;
-  obj.title = `Objetivo: ${trilha.objective}\nClique para editar`;
+  renderTrilhaObjective();
   const total = Math.max(health.total, 1);
   const ready = health.readyForAi
     ? `<span class="tr-meta-quiet" title="Blocos liberados que nenhum agente assumiu">${trPlural(health.readyForAi, 'pronto para agente', 'prontos para agente')}</span>`

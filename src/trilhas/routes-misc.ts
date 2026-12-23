@@ -5,6 +5,7 @@ import { getNode, listNodes, moveNodes } from './nodes.ts';
 import { listEdges } from './edges.ts';
 import { listStickies, updateSticky } from './stickies.ts';
 import { getTrilha } from './store.ts';
+import { getTrilhaMemory, MEMORY_MAX, saveTrilhaMemory } from './memory.ts';
 import { logEvent, watchTrilha } from './events.ts';
 import { getMacroByRef } from '../macros/store.ts';
 import { invokeMacro } from '../macros/runner.ts';
@@ -34,7 +35,8 @@ const contextRoute = async (kv: Deno.Kv, url: URL, id: string) => {
   const node = nodeId ? detail.nodes.find((n) => n.id === nodeId) : undefined;
   if (nodeId && !node) return notFound();
   const guardrails = await loadGuardrails(kv, detail);
-  const markdown = buildContextPack({ detail, guardrails, node, api: API });
+  const memory = await getTrilhaMemory(kv, id);
+  const markdown = buildContextPack({ detail, guardrails, memory, node, api: API });
   if (url.searchParams.get('format') === 'json') {
     return json({
       markdown,
@@ -68,6 +70,29 @@ const tuckStickies = async (
       },
     });
   }
+};
+
+const memoryRoute = async (kv: Deno.Kv, req: Request, id: string) => {
+  if (req.method === 'GET') return json(await getTrilhaMemory(kv, id));
+  if (req.method !== 'PUT') {
+    return json({ error: 'method_not_allowed' }, 405);
+  }
+  const body = (await readBody(req)) as
+    | { markdown?: unknown; by?: unknown }
+    | undefined;
+  if (typeof body?.markdown !== 'string') {
+    return badRequest('markdown required');
+  }
+  if (body.markdown.length > MEMORY_MAX) {
+    return badRequest(`memory too large (max ${MEMORY_MAX} chars)`);
+  }
+  const by = typeof body.by === 'string' ? body.by : undefined;
+  const saved = await saveTrilhaMemory(kv, id, body.markdown, by);
+  await logEvent(kv, id, 'memory.updated', {
+    ...(by?.trim() ? { by: by.trim().slice(0, 60) } : {}),
+    detail: `${body.markdown.length} caracteres`,
+  });
+  return json(saved);
 };
 
 const layoutRoute = async (kv: Deno.Kv, req: Request, id: string) => {
@@ -148,7 +173,7 @@ const streamRoute = (id: string): Response => {
   });
 };
 
-// context, layout, macros/:ref/run, stream
+// context, memory, layout, macros/:ref/run, stream
 export const miscRoutes = async (
   kv: Deno.Kv,
   req: Request,
@@ -158,12 +183,13 @@ export const miscRoutes = async (
   subId?: string,
   action?: string,
 ): Promise<Response | null> => {
-  const known = ['context', 'layout', 'macros', 'stream'];
+  const known = ['context', 'memory', 'layout', 'macros', 'stream'];
   if (!known.includes(sub)) return null;
   if (!(await getTrilha(kv, id))) return notFound();
   if (sub === 'context' && req.method === 'GET') {
     return contextRoute(kv, url, id);
   }
+  if (sub === 'memory') return memoryRoute(kv, req, id);
   if (sub === 'stream' && req.method === 'GET') return streamRoute(id);
   if (sub === 'layout' && req.method === 'POST') {
     return layoutRoute(kv, req, id);

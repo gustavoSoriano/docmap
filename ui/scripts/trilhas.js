@@ -26,6 +26,7 @@ const TR_NODE_W = 232; // casa com LAYOUT.nodeW do servidor (src/trilhas/layout.
 
 let allTrilhas = [];
 let currentTrilhaDetail = null;
+let currentTrilhaMemory = { markdown: '', updatedAt: null, updatedBy: null };
 let selectedTrilhaNodeId = null;
 let selectedTrilhaStickyId = null;
 let trilhaNodeHeights = new Map();
@@ -111,6 +112,18 @@ const fetchTrilhaDetail = async (id) => {
   return normalizeTrilhaDetail(await res.json());
 };
 
+const emptyTrilhaMemory = () => ({
+  markdown: '',
+  updatedAt: null,
+  updatedBy: null,
+});
+
+const fetchTrilhaMemory = async (id) => {
+  const res = await fetch(`/trilhas/${id}/memory`);
+  if (!res.ok) throw new Error(await res.text());
+  return await res.json();
+};
+
 // ── Lista ──
 
 const loadTrilhas = async () => {
@@ -180,7 +193,12 @@ const openTrilha = async (id) => {
   if (currentMode !== 'trilhas') setMode('trilhas');
   trBusy = true;
   try {
-    currentTrilhaDetail = await fetchTrilhaDetail(id);
+    const [detail, memory] = await Promise.all([
+      fetchTrilhaDetail(id),
+      fetchTrilhaMemory(id).catch(emptyTrilhaMemory),
+    ]);
+    currentTrilhaDetail = detail;
+    currentTrilhaMemory = memory;
     selectedTrilhaNodeId = null;
     selectedTrilhaStickyId = null;
     trilhaMe = null;
@@ -203,7 +221,13 @@ const refreshCurrentTrilha = async () => {
   if (!currentTrilhaDetail) return;
   trBusy = true;
   try {
-    currentTrilhaDetail = await fetchTrilhaDetail(currentTrilhaDetail.trilha.id);
+    const id = currentTrilhaDetail.trilha.id;
+    const [detail, memory] = await Promise.all([
+      fetchTrilhaDetail(id),
+      fetchTrilhaMemory(id).catch(emptyTrilhaMemory),
+    ]);
+    currentTrilhaDetail = detail;
+    currentTrilhaMemory = memory;
     if (!trilhaNodeById(selectedTrilhaNodeId)) selectedTrilhaNodeId = null;
     if (!trilhaStickyById(selectedTrilhaStickyId)) selectedTrilhaStickyId = null;
     renderCurrentTrilha();
@@ -253,11 +277,12 @@ const copyTrilhaPrompt = () => {
     `Você vai trabalhar na TRILHA "${trilha.title}" do docmap (API local ${TRILHA_API}).`,
     `Objetivo: ${trilha.objective}`,
     ``,
-    `1. Leia o contexto (guardrails, estado, como operar): GET ${base}/context`,
+    `1. Leia o contexto (guardrails, memória viva, estado, como operar): GET ${base}/context`,
     `2. Pegue o próximo bloco: GET ${base}/next?by=<seu-nome>  (já reserva)`,
     `3. Contexto do bloco: GET ${base}/context?node=<id>`,
     `4. Heartbeat a cada ~2min; entregue em 'result' e marque done.`,
-    `5. Travou ou precisa de decisão? POST ${base}/signals {"kind":"blocker|warning|question|pending","text":"…","nodeId":"<id>","by":"<seu-nome>"}`,
+    `5. Memória viva: leia GET ${base}/memory e revise com PUT ${base}/memory {"markdown":"…","by":"<seu-nome>"} ao concluir bloco ou tomar decisão relevante.`,
+    `6. Travou ou precisa de decisão? POST ${base}/signals {"kind":"blocker|warning|question|pending","text":"…","nodeId":"<id>","by":"<seu-nome>"}`,
     ``,
     `Manual completo: GET ${TRILHA_API}/headless/manual?feature=trilhas`,
   ].join('\n'), 'Prompt da trilha copiado');
@@ -286,7 +311,6 @@ const openTrilhaModal = (id) => {
   $('trilha-modal-edit-id').value = trilha?.id || '';
   $('trilha-modal-title').value = trilha?.title || '';
   $('trilha-modal-objective').value = trilha?.objective || '';
-  $('trilha-modal-description').value = trilha?.description || '';
   $('trilha-modal-status').value = trilha?.status || 'draft';
   Tags.set($('trilha-modal-tags'), trilha?.tags || []);
   $('trilha-modal-title-label').textContent = trilha ? 'Editar trilha' : 'Nova trilha';
@@ -308,7 +332,6 @@ const saveTrilhaFromModal = async (e) => {
   const body = {
     title: $('trilha-modal-title').value.trim(),
     objective: $('trilha-modal-objective').value.trim(),
-    description: $('trilha-modal-description').value,
     status: $('trilha-modal-status').value,
     tags: Tags.value($('trilha-modal-tags')),
   };

@@ -428,7 +428,7 @@ Bloqueio: \`blockedReason\` diz o que falta (fila "aguardando humano").
 | POST | \`/trilhas\` | Cria \`{ title, objective, description?, tags?, guardrails?: string[] }\` |
 | GET | \`/trilhas/:id\` | Trilha + \`nodes\` + \`edges\` + \`stickies\` + \`refs\` + \`signals\` + \`attention\` + \`health\` |
 | PUT | \`/trilhas/:id\` | Edita (parcial, inclui \`status\` e \`guardrails?: string[]\` — regras próprias, 1 por linha na UI) |
-| DELETE | \`/trilhas/:id\` | Remove trilha + nós + arestas + stickers + eventos |
+| DELETE | \`/trilhas/:id\` | Remove trilha + nós + arestas + stickers + eventos + memória |
 | GET | \`/trilhas/:id/next?by=<nome>\` | Próximo bloco acionável (todo + deps done); com \`by\`, já reserva; 404 \`no_work\` se vazio |
 | GET | \`/trilhas/:id/events?limit=100\` | Log append-only (criações, status, claims, setas) |
 | GET | \`/trilhas/:id/nodes\` | Lista nós da trilha |
@@ -447,7 +447,9 @@ Bloqueio: \`blockedReason\` diz o que falta (fila "aguardando humano").
 | GET | \`/trilhas/:id/stickies/:stickyId\` | Sticker avulso |
 | PUT | \`/trilhas/:id/stickies/:stickyId\` | Edita sticker (texto, cor, posição) |
 | DELETE | \`/trilhas/:id/stickies/:stickyId\` | Remove sticker |
-| GET | \`/trilhas/:id/context[?node=<id>][&format=json]\` | **Pacote de contexto** em markdown: objetivo, guardrails, estado, bloco (briefing, critérios, resultado das dependências, refs, sinais) e como operar |
+| GET | \`/trilhas/:id/context[?node=<id>][&format=json]\` | **Pacote de contexto** em markdown: objetivo, contexto, memória viva, guardrails, estado, bloco (briefing, critérios, resultado das dependências, refs, sinais) e como operar |
+| GET | \`/trilhas/:id/memory\` | **Memória viva** da trilha: \`{ markdown, updatedAt, updatedBy }\` |
+| PUT | \`/trilhas/:id/memory\` | Substitui o markdown da memória: \`{ markdown, by? }\` (máx 20000 chars; revise e preserve o que segue válido) |
 | GET | \`/trilhas/:id/signals\` | Lista sinais (abertos e resolvidos) |
 | POST | \`/trilhas/:id/signals\` | Abre sinal \`{ kind: blocker\\|warning\\|question\\|pending, text, nodeId?, by? }\` |
 | PUT | \`/trilhas/:id/signals/:signalId\` | Resolve \`{ resolution?, by? }\` ou reabre \`{ status: "open" }\` |
@@ -485,6 +487,12 @@ A trilha é o quadro compartilhado entre humano e agentes. Comece SEMPRE por
 - **Tags**: a tag da trilha liga ao acervo — notas \`i-guardrail\` com a mesma
   tag valem como guardrail sem fixar; o resto o humano busca no Arsenal. Use as
   duas tags \`[objetivo, i-item]\` nos artefatos.
+- **Memória viva**: documento markdown único da trilha (estado atual, decisões,
+  aprendizados, próximos passos), mantido pela IA e pelo humano. Leia em
+  \`GET .../memory\` (ou no contexto) e revise com \`PUT .../memory { markdown, by }\`
+  ao concluir um bloco ou tomar decisão relevante — preserve o que continua
+  válido, registre substituições em vez de apagar, seja conciso. O último que
+  salva vence (sem histórico de versões).
 
 ### Loop de execução
 

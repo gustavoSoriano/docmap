@@ -6,6 +6,7 @@ import type {
   AttentionItem,
   ResolvedRef,
   TrilhaDetail,
+  TrilhaMemory,
   TrilhaNode,
 } from './types.ts';
 
@@ -17,9 +18,13 @@ export type GuardrailText = {
 export type ContextInput = {
   readonly detail: TrilhaDetail;
   readonly guardrails: readonly GuardrailText[];
+  readonly memory?: TrilhaMemory | null;
   readonly node?: TrilhaNode;
   readonly api: string;
 };
+
+// A memória entra em todo prompt de bloco: acima disso trunca e aponta o GET.
+const MEMORY_CONTEXT_MAX = 6000;
 
 const clip = (text: string, max: number): string =>
   text.length > max ? `${text.slice(0, max)}…` : text;
@@ -56,6 +61,7 @@ const operating = (api: string, trilhaId: string): string[] => {
     `- Assumir: POST ${base}/nodes/<id>/claim {"by":"<seu-nome>"}; heartbeat a cada ~2min em .../heartbeat`,
     `- Travou ou precisa de decisão: POST ${base}/signals {"kind":"blocker|warning|question|pending","text":"…","nodeId":"<id>","by":"<seu-nome>"}`,
     `- Entregar: PUT ${base}/nodes/<id> {"result":"…","status":"done","by":"<seu-nome>"} (briefing em details nunca se sobrescreve)`,
+    `- Memória viva: leia GET ${base}/memory e revise com PUT ${base}/memory {"markdown":"…","by":"<seu-nome>"} ao concluir um bloco ou tomar decisão relevante (preserve o que continua válido; seja conciso)`,
     `- Próximo: GET ${base}/next?by=<seu-nome>`,
   ];
 };
@@ -116,12 +122,26 @@ export const buildContextPack = (input: ContextInput): string => {
   const lines = [
     `# Trilha: ${trilha.title} (id: ${trilha.id})`,
     '',
-    `Objetivo: ${trilha.objective}`,
+    '## Objetivo',
+    trilha.objective,
   ];
   if (trilha.description.trim()) {
-    lines.push('', `Contexto: ${trilha.description.trim()}`);
+    lines.push('', '## Contexto', trilha.description.trim());
   }
   if (trilha.tags.length) lines.push('', `Tags: ${trilha.tags.join(', ')}`);
+  const memory = input.memory?.markdown.trim() ?? '';
+  if (memory) {
+    lines.push('', '## Memória da trilha (documento vivo)');
+    if (memory.length > MEMORY_CONTEXT_MAX) {
+      lines.push(clip(memory, MEMORY_CONTEXT_MAX));
+      lines.push(
+        '',
+        `(memória truncada; texto completo em GET ${input.api}/trilhas/${trilha.id}/memory)`,
+      );
+    } else {
+      lines.push(memory);
+    }
+  }
   if (guardrails.length) {
     lines.push('', '## Guardrails (obrigatórios)');
     for (const g of guardrails) {

@@ -42,6 +42,14 @@ export type Trilha = {
   readonly completedAt?: string;
 };
 
+// Documento markdown vivo da trilha (mantido pela IA e pelo humano).
+// Fica em chave própria (trilha_memory), fora do objeto Trilha.
+export type TrilhaMemory = {
+  readonly markdown: string;
+  readonly updatedAt: string | null;
+  readonly updatedBy: string | null;
+};
+
 export type TrilhaNode = {
   readonly id: string;
   readonly trilhaId: string;
