@@ -1,5 +1,6 @@
-// ════ Trilhas — painel lateral: atenção, atividade e bloco ════
-// Uma única coluna à direita, sempre visível: o que pede olhar vem primeiro.
+// ════ Trilhas — painel lateral: atenção, memória, atividade e bloco ════
+// Uma única coluna à direita: abas no topo, conteúdo em cartões. O que pede
+// olhar vem primeiro; o resto mora nas abas e na ficha completa (Editar).
 
 let trilhaRailTab = 'attention';
 
@@ -41,6 +42,33 @@ const TR_EVENT_TEXT = {
   'layout.applied': (e) => `Blocos organizados (${e.detail || ''})`,
 };
 
+const TR_EVENT_ICON = {
+  'trilha.created': 'flag',
+  'trilha.updated': 'pencil',
+  'memory.updated': 'notebook',
+  'node.created': 'plus',
+  'node.updated': 'pencil',
+  'node.status': 'refresh-cw',
+  'node.result': 'check-circle',
+  'node.claim': 'lock',
+  'node.takeover': 'lock',
+  'node.release': 'unlink',
+  'edge.created': 'git-branch',
+  'edge.removed': 'unlink',
+  'sticky.created': 'sticky',
+  'sticky.updated': 'sticky',
+  'sticky.removed': 'trash',
+  'signal.created': 'alert-circle',
+  'signal.resolved': 'check-circle',
+  'signal.reopened': 'alert-circle',
+  'ref.added': 'link',
+  'ref.removed': 'unlink',
+  'macro.run': 'play',
+  'layout.applied': 'move',
+};
+
+const trilhaEventIcon = (type) => TR_EVENT_ICON[type] || 'circle';
+
 const setTrilhaRailTab = (tab) => {
   trilhaRailTab = tab;
   renderTrilhaRail();
@@ -49,13 +77,13 @@ const setTrilhaRailTab = (tab) => {
 const renderTrilhaRailTabs = () => {
   const count = currentTrilhaDetail.attention.length;
   const hasNode = !!selectedTrilhaNodeId;
-  const tab = (key, label, extra = '') =>
-    `<button type="button" class="${trilhaRailTab === key ? 'on' : ''}" onclick="setTrilhaRailTab('${key}')">${label}${extra}</button>`;
+  const tab = (key, label, icon, extra = '') =>
+    `<button type="button" class="${trilhaRailTab === key ? 'on' : ''}" onclick="setTrilhaRailTab('${key}')">${ICON(icon)}<span class="tr-rail-tab-label">${label}</span>${extra}</button>`;
   $('trilha-rail-tabs').innerHTML =
-    tab('attention', 'Atenção', count ? `<span class="tr-tab-count">${count}</span>` : '') +
-    (hasNode ? tab('node', 'Bloco') : '') +
-    tab('memory', 'Memória') +
-    tab('activity', 'Atividade');
+    tab('attention', 'Atenção', 'alert-circle', count ? `<span class="tr-tab-count">${count}</span>` : '') +
+    (hasNode ? tab('node', 'Bloco', 'layers') : '') +
+    tab('memory', 'Memória', 'notebook') +
+    tab('activity', 'Atividade', 'clock');
 };
 
 const renderTrilhaRail = () => {
@@ -65,7 +93,7 @@ const renderTrilhaRail = () => {
   renderTrilhaArsenal(); // o Arsenal acompanha o bloco selecionado
   const body = $('trilha-rail-body');
   if (trilhaRailTab === 'activity') {
-    body.innerHTML = '<div id="trilha-activity-list"><div class="tr-inspector-empty">Carregando</div></div>';
+    body.innerHTML = '<div id="trilha-activity-list" class="tr-act-list"><div class="tr-rail-loading">Carregando…</div></div>';
     loadTrilhaActivity();
   } else if (trilhaRailTab === 'node') {
     renderTrilhaInspector(body);
@@ -93,7 +121,7 @@ const trilhaAttentionItem = (item) => {
     `<span>${trilhaAgo(item.at)}</span>`,
   ].filter(Boolean).join('<i></i>');
   const resolve = item.signalId
-    ? `<button type="button" class="icon-btn" onclick="event.stopPropagation();resolveTrilhaSignal('${item.signalId}','${item.kind}')" title="Resolver">${ICON('check')}</button>`
+    ? `<button type="button" class="icon-btn tr-att-resolve" onclick="event.stopPropagation();resolveTrilhaSignal('${item.signalId}','${item.kind}')" title="Resolver sinal" aria-label="Resolver sinal">${ICON('check')}</button>`
     : '';
   return `<div class="tr-att-item k-${item.kind}" ${item.nodeId ? `onclick="focusTrilhaNode('${item.nodeId}')"` : ''}>
     <span class="tr-att-ico">${ICON(TR_ATT_ICON[item.kind])}</span>
@@ -107,10 +135,19 @@ const trilhaAttentionItem = (item) => {
 const renderTrilhaAttention = (body) => {
   const items = currentTrilhaDetail.attention;
   body.innerHTML = `${trilhaSignalForm()}
-    <div class="tr-att-list">${items.length
-      ? items.map(trilhaAttentionItem).join('')
-      : `<div class="tr-att-empty">${ICON('check-circle')}<span>Nada pede sua atenção agora.</span></div>`}
-    </div>`;
+    <section class="tr-rail-section">
+      <div class="tr-rail-section-head">
+        <span>Pedem atenção</span>
+        ${items.length ? `<span class="tr-rail-count">${items.length}</span>` : ''}
+      </div>
+      ${items.length
+        ? `<div class="tr-att-list">${items.map(trilhaAttentionItem).join('')}</div>`
+        : `<div class="tr-att-empty">
+            <span class="tr-att-empty-ico">${ICON('check-circle')}</span>
+            <div class="tr-att-empty-title">Tudo em ordem</div>
+            <div class="tr-att-empty-hint">Nada pede sua atenção agora.</div>
+          </div>`}
+    </section>`;
 };
 
 // Seleciona o bloco, abre o painel dele e leva o mapa até lá.
@@ -127,18 +164,25 @@ const focusTrilhaNode = (id) => {
 // Dois documentos markdown da trilha: a memória (mantida pela IA e por você)
 // e o contexto/briefing estável. Ambos abrem no editor em tela cheia.
 
-const trMemCard = (icon, title, actionKind, markdown, emptyHint) => {
-  const has = !!markdown.trim();
-  return `<section class="tr-mem-card">
+const trMemCard = (opts) => {
+  const has = !!opts.markdown.trim();
+  return `<section class="tr-mem-card${opts.primary ? ' primary' : ''}">
     <div class="tr-mem-head">
-      <div class="tr-mem-title">${ICON(icon)}<span>${title}</span></div>
-      <button type="button" class="ghost-btn"
-        onclick="openTrilhaDoc('${actionKind}')">${ICON('pencil')} Editar</button>
+      <span class="tr-mem-ico">${ICON(opts.icon)}</span>
+      <div class="tr-mem-headtext">
+        <div class="tr-mem-title">${opts.title}</div>
+        <div class="tr-mem-meta">${opts.meta}</div>
+      </div>
+      <button type="button" class="ghost-btn tr-mem-edit"
+        onclick="openTrilhaDoc('${opts.actionKind}')"
+        title="Editar ${opts.title}">${ICON('pencil')} Editar</button>
     </div>
     ${
     has
-      ? `<div class="tr-mem-preview note-prose">${renderMarkdown(markdown)}</div>`
-      : `<div class="tr-inspector-empty">${emptyHint}</div>`
+      ? `<div class="tr-mem-preview note-prose">${
+        renderMarkdown(opts.markdown)
+      }</div>`
+      : `<div class="tr-mem-empty">${opts.emptyHint}</div>`
   }
   </section>`;
 };
@@ -152,32 +196,61 @@ const renderTrilhaMemory = (body) => {
     : 'Nenhuma memória ainda';
   const ctx = currentTrilhaDetail.trilha.description || '';
   body.innerHTML = `<div class="tr-mem">
-    <section class="tr-mem-card">
-      <div class="tr-mem-head">
-        <div class="tr-mem-title">${ICON('notebook')}<span>Memória viva</span></div>
-        <button type="button" class="ghost-btn"
-          onclick="openTrilhaDoc('memory')">${ICON('pencil')} Editar</button>
-      </div>
-      <div class="tr-mem-meta">${meta}</div>
-      ${
-    m.markdown.trim()
-      ? `<div class="tr-mem-preview note-prose">${renderMarkdown(m.markdown)}</div>`
-      : `<div class="tr-inspector-empty">Documento vivo da trilha — a IA lê no contexto e revisa ao concluir blocos. Escreva o estado atual, decisões, aprendizados e próximos passos.</div>`
-  }
-    </section>
     ${
-    trMemCard(
-      'flag',
-      'Briefing',
-      'context',
-      ctx,
-      'Contexto estável da trilha (restrições, decisões, links). Também vai no pacote de contexto.',
-    )
+    trMemCard({
+      icon: 'notebook',
+      title: 'Memória viva',
+      meta,
+      actionKind: 'memory',
+      markdown: m.markdown,
+      primary: true,
+      emptyHint:
+        'Documento vivo da trilha — a IA lê no contexto e revisa ao concluir blocos. Escreva estado atual, decisões, aprendizados e próximos passos.',
+    })
+  }
+    ${
+    trMemCard({
+      icon: 'flag',
+      title: 'Briefing',
+      meta: 'Contexto estável da trilha',
+      actionKind: 'context',
+      markdown: ctx,
+      emptyHint:
+        'Restrições, decisões e links. Também vai no pacote de contexto da IA.',
+    })
   }
   </div>`;
 };
 
 // ── Atividade ──
+
+const trilhaDayKey = (iso) => {
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? '' : `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+};
+
+const trilhaDayLabel = (iso) => {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  const today = new Date();
+  const sameDay = (a, b) =>
+    a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() &&
+    a.getDate() === b.getDate();
+  if (sameDay(d, today)) return 'Hoje';
+  const yesterday = new Date(today);
+  yesterday.setDate(today.getDate() - 1);
+  if (sameDay(d, yesterday)) return 'Ontem';
+  return d.toLocaleDateString('pt-BR', {
+    day: '2-digit',
+    month: '2-digit',
+    ...(d.getFullYear() === today.getFullYear() ? {} : { year: '2-digit' }),
+  });
+};
+
+const trilhaEventTime = (iso) => {
+  const full = trilhaTime(iso);
+  return full.includes(',') ? full.split(',').pop().trim() : full;
+};
 
 const loadTrilhaActivity = async () => {
   if (!currentTrilhaDetail || trilhaRailTab !== 'activity') return;
@@ -187,18 +260,37 @@ const loadTrilhaActivity = async () => {
     if (!res.ok) throw new Error(await res.text());
     const events = await res.json();
     if (trilhaRailTab !== 'activity' || !list) return;
-    list.innerHTML = events.length
-      ? events.map((e) => {
-        const text = (TR_EVENT_TEXT[e.type] || (() => e.type))(e);
-        return `<div class="tr-activity-item">
-          <span class="tr-activity-time">${escHtml(trilhaTime(e.createdAt))}</span>
-          <span>${escHtml(text)}${e.by ? ` <span class="tr-activity-by">${escHtml(e.by)}</span>` : ''}</span>
-        </div>`;
-      }).join('')
-      : '<div class="tr-inspector-empty">Nenhum evento ainda.</div>';
+    if (!events.length) {
+      list.innerHTML = `<div class="tr-act-empty">
+        <span class="tr-act-empty-ico">${ICON('clock')}</span>
+        <div class="tr-act-empty-title">Nada por aqui ainda</div>
+        <div class="tr-act-empty-hint">As mudanças da trilha aparecem aqui.</div>
+      </div>`;
+      return;
+    }
+    let lastDay = '';
+    list.innerHTML = events.map((e) => {
+      const key = trilhaDayKey(e.createdAt);
+      const dayHeader = key !== lastDay
+        ? `<div class="tr-act-day">${escHtml(trilhaDayLabel(e.createdAt))}</div>`
+        : '';
+      lastDay = key;
+      const text = (TR_EVENT_TEXT[e.type] || (() => e.type))(e);
+      return `${dayHeader}<div class="tr-act-item">
+        <span class="tr-act-ico">${ICON(trilhaEventIcon(e.type))}</span>
+        <div class="tr-act-main">
+          <div class="tr-act-text">${escHtml(text)}${
+        e.by ? ` <span class="tr-activity-by">${escHtml(e.by)}</span>` : ''
+      }</div>
+          <div class="tr-act-time" title="${escHtml(trilhaTime(e.createdAt))}">${
+        escHtml(trilhaEventTime(e.createdAt))
+      }</div>
+        </div>
+      </div>`;
+    }).join('');
   } catch {
     if (trilhaRailTab === 'activity' && list) {
-      list.innerHTML = '<div class="tr-inspector-empty">Falha ao carregar.</div>';
+      list.innerHTML = '<div class="tr-rail-error">Falha ao carregar.</div>';
     }
   }
 };
@@ -215,35 +307,65 @@ const renderTrilhaInspector = (body) => {
     renderTrilhaAttention(body);
     return;
   }
+  const a = node.assignee || { kind: 'ai', label: 'IA' };
   const stale = node.claimedBy ? trilhaStaleText(node) : '';
   body.innerHTML = `<div class="tr-insp">
-    <div class="tr-insp-top">
-      <button class="tr-inspector-close icon-btn" onclick="closeTrilhaInspector()" title="Fechar">${ICON('x')}</button>
+    <div class="tr-insp-head">
+      <div class="tr-insp-id">
+        <span class="tr-insp-assignee ${a.kind}">${
+    a.kind === 'ai' ? ICON('bot') : ICON('user')
+  }<span>${escHtml(a.label)}</span></span>
+        ${
+    node.group ? `<span class="chip tr-insp-group">${escHtml(node.group)}</span>` : ''
+  }
+      </div>
+      <button class="tr-inspector-close icon-btn" onclick="closeTrilhaInspector()"
+        title="Fechar" aria-label="Fechar">${ICON('x')}</button>
     </div>
-    <div class="tr-inspector-title" ondblclick="openNodeModal('${node.id}')" title="Duplo clique para editar">${escHtml(node.title)}</div>
-    ${node.claimedBy
-      ? `<div class="tr-insp-sub">
-          <span class="tr-insp-claim${stale ? ' stale' : ''}">${ICON('lock')}<span>${escHtml(node.claimedBy)}</span>${stale ? `<span>sem sinal ${stale}</span>` : ''}</span>
-        </div>`
-      : ''}
-    <div class="seg tr-inspector-row">
-      ${['todo', 'doing', 'done', 'blocked'].map((s) =>
-        `<button class="tr-status-btn${node.status === s ? ' on' : ''}" onclick="setTrilhaNodeStatus('${node.id}','${s}')">${escHtml(TR_NODE_STATUS_LABEL[s])}</button>`
-      ).join('')}
-    </div>
-    ${node.status === 'blocked' && node.blockedReason
-      ? `<div class="tr-inspector-blocked">${ICON('alert-triangle')}<span><b>Bloqueio:</b> ${escHtml(node.blockedReason)}</span></div>`
-      : ''}
-    <div class="tr-inspector-actions">
-      ${node.claimedBy
-        ? `<button class="app-secondary-btn danger" onclick="releaseTrilhaNode()">${ICON('unlink')} Liberar trava</button>`
-        : `<button class="app-primary-btn" onclick="claimTrilhaNode()">${ICON('lock')} Assumir bloco</button>`}
-      <div class="tr-insp-tools">
-        <button class="ghost-btn" onclick="openNodeModal('${node.id}')">${ICON('pencil')} Editar</button>
-        <button class="ghost-btn" onclick="copyTrilhaNodePackage('${node.id}')">${ICON('copy')} Pacote para IA</button>
-        <button class="icon-btn danger" onclick="deleteSelectedTrilhaNode()" title="Excluir bloco">${ICON('trash')}</button>
+    <div class="tr-inspector-title" ondblclick="openNodeModal('${node.id}')"
+      title="Duplo clique para editar">${escHtml(node.title)}</div>
+    ${
+    node.claimedBy
+      ? `<div class="tr-insp-claimbox${stale ? ' stale' : ''}">${ICON('lock')}<span>Em execução por <b>${
+        escHtml(node.claimedBy)
+      }</b></span>${
+        stale ? `<span class="tr-insp-stale">sem sinal ${stale}</span>` : ''
+      }</div>`
+      : ''
+  }
+    <div class="tr-insp-block">
+      <div class="tr-insp-label">Status</div>
+      <div class="seg tr-inspector-row">
+        ${
+    ['todo', 'doing', 'done', 'blocked'].map((s) =>
+      `<button class="tr-status-btn st-${s}${node.status === s ? ' on' : ''}"
+        onclick="setTrilhaNodeStatus('${node.id}','${s}')">${
+        escHtml(TR_NODE_STATUS_LABEL[s])
+      }</button>`
+    ).join('')
+  }
       </div>
     </div>
+    ${
+    node.status === 'blocked' && node.blockedReason
+      ? `<div class="tr-inspector-blocked">${ICON('alert-triangle')}<span><b>Bloqueio:</b> ${
+        escHtml(node.blockedReason)
+      }</span></div>`
+      : ''
+  }
+    <div class="tr-inspector-actions">
+      ${
+    node.claimedBy
+      ? `<button class="app-secondary-btn danger" onclick="releaseTrilhaNode()">${ICON('unlink')} Liberar trava</button>`
+      : `<button class="app-primary-btn" onclick="claimTrilhaNode()">${ICON('lock')} Assumir bloco</button>`
+  }
+      <div class="tr-insp-tools">
+        <button type="button" class="tr-insp-tool" onclick="openNodeModal('${node.id}')">${ICON('pencil')} Editar</button>
+        <button type="button" class="tr-insp-tool" onclick="copyTrilhaNodePackage('${node.id}')">${ICON('copy')} Pacote IA</button>
+        <button type="button" class="icon-btn danger tr-insp-del" onclick="deleteSelectedTrilhaNode()" title="Excluir bloco" aria-label="Excluir bloco">${ICON('trash')}</button>
+      </div>
+    </div>
+    <div class="tr-insp-hint">${ICON('info')}<span>Briefing, critérios, resultado e anexos ficam em Editar.</span></div>
   </div>`;
 };
 

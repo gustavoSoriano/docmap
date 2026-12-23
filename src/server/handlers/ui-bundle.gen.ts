@@ -30221,71 +30221,140 @@ select {
 </style>
     <style>
 /* ════════════════════════════════════════════════════════════════
-   Trilhas — painel lateral: abas, fila de atenção, sinais, referências
-   e bloco. As regras do inspetor (.tr-insp-*, .tr-inspector-*) estão
-   em trilhas.css; aqui só o que é do painel.
+   Trilhas — painel lateral: abas, atenção, memória, atividade e bloco.
+   Abas em barra inferior fina, conteúdo em cartões. Cores só por tokens.
    ════════════════════════════════════════════════════════════════ */
+
+/* ── Abas (barra com sublinhado) ── */
 #trilha-rail-tabs {
   display: flex;
-  margin: 12px 14px 0;
+  align-items: stretch;
+  gap: 2px;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
 }
 #trilha-rail-tabs > button {
+  position: relative;
   flex: 1 1 auto;
   min-width: 0;
+  height: 46px;
   padding: 0 5px;
+  border: 0;
+  background: none;
+  color: var(--text-3);
+  font-size: var(--fs-sm);
+  font-weight: 600;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 4px;
+  gap: 5px;
   white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--dur);
 }
-#trilha-rail-tabs > button[disabled] {
-  opacity: .4;
-  cursor: default;
+#trilha-rail-tabs > button .ico {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  opacity: .7;
+  transition: opacity var(--dur);
+}
+#trilha-rail-tabs > button:hover {
+  color: var(--text);
+}
+#trilha-rail-tabs > button:hover .ico,
+#trilha-rail-tabs > button.on .ico {
+  opacity: 1;
+}
+#trilha-rail-tabs > button.on {
+  color: var(--text);
+}
+#trilha-rail-tabs > button::after {
+  content: '';
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 0;
+  height: 2px;
+  border-radius: 2px 2px 0 0;
+  background: transparent;
+  transition: background var(--dur);
+}
+#trilha-rail-tabs > button.on::after {
+  background: var(--text);
 }
 .tr-tab-count {
   flex-shrink: 0;
+  min-width: 18px;
   padding: 0 5px;
   border-radius: 999px;
   background: var(--surface-4);
   color: var(--text);
   font-size: var(--fs-xs);
-  line-height: 17px;
+  font-weight: 600;
+  line-height: 18px;
+  text-align: center;
   font-variant-numeric: tabular-nums;
 }
+
+/* ── Corpo do painel ── */
 #trilha-rail-body {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: 14px 14px 0;
+  padding: 16px 16px 24px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
 }
-.tr-insp {
+.tr-rail-loading,
+.tr-rail-error {
+  padding: 28px 8px;
+  text-align: center;
+  color: var(--text-3);
+  font-size: var(--fs-sm);
+}
+.tr-rail-error {
+  color: var(--danger);
+}
+.tr-rail-section {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  min-height: 100%;
+  gap: 9px;
 }
-.tr-insp-top .chip {
-  margin-right: auto;
-  margin-left: 4px;
+.tr-rail-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 2px;
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+}
+.tr-rail-count {
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--surface-3);
+  color: var(--text-2);
+  font-size: var(--fs-xs);
+  line-height: 18px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
 }
 
-/* ── Fila de atenção ── */
+/* ── Atenção: fila ── */
 .tr-att-list {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding-bottom: 14px;
+  gap: 8px;
 }
-.tr-att-item,
-.tr-sig-item {
+.tr-att-item {
   display: flex;
   align-items: flex-start;
   gap: 10px;
-  padding: 10px 6px 10px 12px;
+  padding: 11px 10px 11px 11px;
   border: 1px solid var(--border);
   border-radius: var(--r-md);
   background: var(--surface-2);
@@ -30298,25 +30367,40 @@ select {
   background: var(--surface-3);
   border-color: var(--border-hi);
 }
-.tr-att-item.k-blocker { border-left: 3px solid var(--danger); }
-.tr-att-item.k-warning,
-.tr-att-item.k-stale { border-left: 3px solid var(--warn); }
 .tr-att-ico {
+  width: 28px;
+  height: 28px;
   margin-top: 1px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  background: var(--surface-3);
   color: var(--text-2);
 }
-.k-blocker > .tr-att-ico { color: var(--danger); }
+.tr-att-ico .ico {
+  width: 15px;
+  height: 15px;
+}
+.k-blocker > .tr-att-ico {
+  background: var(--danger-dim);
+  color: var(--danger);
+}
 .k-warning > .tr-att-ico,
-.k-stale > .tr-att-ico { color: var(--warn); }
+.k-stale > .tr-att-ico {
+  background: var(--warn-dim);
+  color: var(--warn);
+}
 .tr-att-main {
   flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 4px;
 }
 .tr-att-text {
   font-size: var(--fs-sm);
+  font-weight: 500;
   line-height: 1.45;
   color: var(--text);
   display: -webkit-box;
@@ -30329,7 +30413,7 @@ select {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px 8px;
+  gap: 4px 6px;
   font-size: var(--fs-xs);
   color: var(--text-3);
 }
@@ -30340,53 +30424,614 @@ select {
   background: var(--text-4);
 }
 .tr-att-node {
-  max-width: 150px;
+  max-width: 140px;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: var(--surface-3);
+  color: var(--text-2);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  line-height: 1.5;
+}
+.tr-att-resolve {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  align-self: center;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface);
   color: var(--text-2);
+  display: grid;
+  place-items: center;
+  transition: background var(--dur), border-color var(--dur), color var(--dur);
 }
-.tr-att-empty {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 18px 4px;
-  color: var(--text-3);
-  font-size: var(--fs-sm);
-}
-.tr-att-empty .ico {
+.tr-att-resolve:hover {
+  border-color: var(--ok);
+  background: var(--ok-dim);
   color: var(--ok);
 }
+.tr-att-resolve .ico {
+  width: 14px;
+  height: 14px;
+}
+.tr-att-empty,
+.tr-act-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 28px 16px 24px;
+  border: 1px dashed var(--border-mid);
+  border-radius: var(--r-lg);
+  background: color-mix(in srgb, var(--surface-2) 55%, transparent);
+  text-align: center;
+}
+.tr-att-empty-ico,
+.tr-act-empty-ico {
+  width: 38px;
+  height: 38px;
+  margin-bottom: 4px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--surface-3);
+  color: var(--text-3);
+}
+.tr-att-empty-ico {
+  background: var(--ok-dim);
+  color: var(--ok);
+}
+.tr-att-empty-ico .ico,
+.tr-act-empty-ico .ico {
+  width: 19px;
+  height: 19px;
+}
+.tr-att-empty-title,
+.tr-act-empty-title {
+  font-size: var(--fs-sm);
+  font-weight: 650;
+  color: var(--text-2);
+}
+.tr-att-empty-hint,
+.tr-act-empty-hint {
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+}
 
-/* ── Registrar sinal ── */
+/* ── Novo sinal (compositor) ── */
 .tr-sig-form {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 9px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--surface-2);
 }
-.tr-sig-row {
+.tr-sig-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.tr-sig-title {
+  font-size: var(--fs-sm);
+  font-weight: 650;
+  color: var(--text);
+}
+.tr-sig-kind-sel {
+  width: auto;
+  min-width: 104px;
+  height: 28px;
+  padding: 0 26px 0 9px;
+  border: 1px solid var(--border-mid);
+  border-radius: var(--r-sm);
+  background-color: var(--surface);
+  color: var(--text-2);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  outline: 0;
+}
+.tr-sig-kind-sel:focus {
+  border-color: var(--info-line);
+  box-shadow: 0 0 0 3px var(--info-dim);
+}
+.tr-sig-compose {
   display: flex;
   align-items: center;
   gap: 6px;
 }
-.tr-sig-row .sel {
-  width: 112px;
-  flex-shrink: 0;
-  padding: 0 24px 0 10px;
-  font-size: var(--fs-sm);
-}
-.tr-sig-row .field {
+.tr-sig-compose .field {
   flex: 1;
   min-width: 0;
+  height: 36px;
+  padding: 0 11px;
+  border: 1px solid var(--border-mid);
+  border-radius: var(--r-md);
+  outline: 0;
+  background: var(--surface);
+  color: var(--text);
   font-size: var(--fs-sm);
+  transition: border-color var(--dur), box-shadow var(--dur);
+}
+.tr-sig-compose .field::placeholder {
+  color: var(--text-4);
+}
+.tr-sig-compose .field:focus {
+  border-color: var(--info-line);
+  box-shadow: 0 0 0 3px var(--info-dim);
+}
+.tr-sig-send {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border: 0;
+  border-radius: var(--r-md);
+  background: var(--accent);
+  color: var(--on-accent);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background var(--dur), transform var(--dur);
+}
+.tr-sig-send:hover {
+  background: var(--accent-2);
+}
+.tr-sig-send:active {
+  transform: translateY(1px);
+}
+.tr-sig-send .ico {
+  width: 16px;
+  height: 16px;
 }
 .tr-sig-target {
-  font-size: var(--fs-xs);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   color: var(--text-3);
-  padding-left: 2px;
+  font-size: var(--fs-xs);
+}
+.tr-sig-target .ico {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
 }
 
-/* ── Referências do bloco ── */
+/* ── Memória viva e briefing ── */
+.tr-mem {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.tr-mem-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--surface-2);
+}
+.tr-mem-card.primary {
+  border-color: var(--border-mid);
+}
+.tr-mem-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 12px 10px;
+}
+.tr-mem-ico {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  background: var(--surface-3);
+  color: var(--text-2);
+}
+.tr-mem-card.primary .tr-mem-ico {
+  background: var(--surface-4);
+  color: var(--text);
+}
+.tr-mem-ico .ico {
+  width: 16px;
+  height: 16px;
+}
+.tr-mem-headtext {
+  flex: 1;
+  min-width: 0;
+}
+.tr-mem-title {
+  font-size: var(--fs-md);
+  font-weight: 650;
+  line-height: 1.3;
+  color: var(--text);
+}
+.tr-mem-meta {
+  margin-top: 2px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+}
+.tr-mem-edit {
+  flex-shrink: 0;
+  height: 28px;
+  padding: 0 8px;
+  gap: 5px;
+  font-size: var(--fs-xs);
+}
+.tr-mem-edit .ico {
+  width: 13px;
+  height: 13px;
+}
+.tr-mem-preview {
+  padding: 10px 12px 12px;
+  border-top: 1px solid var(--border);
+  max-height: 360px;
+  overflow-y: auto;
+  font-size: var(--fs-sm);
+}
+.tr-mem-preview > :first-child {
+  margin-top: 0;
+}
+.tr-mem-preview > :last-child {
+  margin-bottom: 0;
+}
+.tr-mem-preview h1,
+.tr-mem-preview h2,
+.tr-mem-preview h3 {
+  font-size: var(--fs-md);
+  font-weight: 650;
+  line-height: 1.35;
+  margin: 10px 0 4px;
+}
+.tr-mem-preview p {
+  margin: 5px 0;
+}
+.tr-mem-preview pre {
+  overflow-x: auto;
+}
+.tr-mem-empty {
+  margin: 0 12px 12px;
+  padding: 10px 12px;
+  border: 1px dashed var(--border-mid);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  color: var(--text-3);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+}
+
+/* ── Atividade (timeline em cartões leves) ── */
+.tr-act-list {
+  display: flex;
+  flex-direction: column;
+}
+.tr-act-day {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 2px 4px;
+  font-size: var(--fs-xs);
+  font-weight: 650;
+  color: var(--text-3);
+}
+.tr-act-day:first-child {
+  padding-top: 0;
+}
+.tr-act-day::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+.tr-act-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0 -8px;
+  padding: 8px;
+  border-radius: var(--r-md);
+  transition: background var(--dur);
+}
+.tr-act-item:hover {
+  background: var(--surface-2);
+}
+.tr-act-ico {
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  background: var(--surface-2);
+  color: var(--text-3);
+}
+.tr-act-ico .ico {
+  width: 14px;
+  height: 14px;
+}
+.tr-act-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.tr-act-text {
+  font-size: var(--fs-sm);
+  line-height: 1.45;
+  color: var(--text-2);
+  word-break: break-word;
+}
+.tr-act-time {
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+.tr-activity-by {
+  color: var(--text-3);
+  font-weight: 600;
+}
+
+/* ── Bloco (inspetor) ── */
+.tr-insp {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-height: 0;
+}
+.tr-insp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.tr-insp-id {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+.tr-insp-assignee {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--text-2);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+}
+.tr-insp-assignee .ico {
+  width: 13px;
+  height: 13px;
+}
+.tr-insp-group {
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+}
+.tr-inspector-close {
+  width: 28px;
+  height: 28px;
+  margin-right: -6px;
+  flex-shrink: 0;
+}
+.tr-inspector-title {
+  font-size: var(--fs-xl);
+  font-weight: 650;
+  font-stretch: var(--stretch-display);
+  letter-spacing: -.015em;
+  line-height: 1.25;
+  word-break: break-word;
+}
+.tr-insp-claimbox {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  padding: 9px 11px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+}
+.tr-insp-claimbox .ico {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  color: var(--text-3);
+}
+.tr-insp-claimbox b {
+  color: var(--text);
+  font-weight: 600;
+}
+.tr-insp-claimbox.stale {
+  border-color: var(--danger-line);
+  background: var(--danger-dim);
+}
+.tr-insp-claimbox.stale .ico {
+  color: var(--danger);
+}
+.tr-insp-stale {
+  margin-left: auto;
+  color: var(--danger);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+}
+.tr-insp-block {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.tr-insp-label {
+  padding-left: 2px;
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+}
+.tr-inspector-row.seg {
+  display: flex;
+  width: 100%;
+  padding: 3px;
+  gap: 2px;
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+}
+.tr-inspector-row .tr-status-btn {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 32px;
+  padding: 0 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border-radius: 7px;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-3);
+}
+.tr-inspector-row .tr-status-btn::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--text-4);
+}
+.tr-inspector-row .tr-status-btn.st-doing::before {
+  background: var(--info);
+}
+.tr-inspector-row .tr-status-btn.st-done::before {
+  background: var(--ok);
+}
+.tr-inspector-row .tr-status-btn.st-blocked::before {
+  background: var(--danger);
+}
+.tr-inspector-row .tr-status-btn:hover {
+  color: var(--text);
+}
+.tr-inspector-row .tr-status-btn.on {
+  background: var(--surface-4);
+  color: var(--text);
+}
+.tr-inspector-blocked {
+  display: flex;
+  gap: 9px;
+  padding: 10px 12px;
+  border: 1px solid var(--danger-line);
+  border-radius: var(--r-md);
+  background: var(--danger-dim);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+}
+.tr-inspector-blocked .ico {
+  width: 15px;
+  height: 15px;
+  margin-top: 2px;
+  flex-shrink: 0;
+  color: var(--danger);
+}
+.tr-inspector-actions {
+  position: static;
+  margin-top: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: transparent;
+  border-top: 0;
+}
+.tr-inspector-actions > .app-primary-btn,
+.tr-inspector-actions > .app-secondary-btn {
+  width: 100%;
+  height: 40px;
+  border-radius: var(--r-md);
+}
+.tr-insp-tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.tr-insp-tool {
+  flex: 1;
+  min-width: 0;
+  height: 34px;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  color: var(--text-2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background var(--dur), border-color var(--dur), color var(--dur);
+}
+.tr-insp-tool:hover {
+  background: var(--surface-3);
+  border-color: var(--border-hi);
+  color: var(--text);
+}
+.tr-insp-tool .ico {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+.tr-insp-tools .tr-insp-del {
+  margin-left: 0;
+}
+.tr-insp-del {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+}
+.tr-insp-del:hover {
+  border-color: var(--danger-line);
+  background: var(--danger-dim);
+  color: var(--danger);
+}
+.tr-insp-hint {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  padding-top: 2px;
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+}
+.tr-insp-hint .ico {
+  width: 14px;
+  height: 14px;
+  margin-top: 1px;
+  flex-shrink: 0;
+}
+
+/* ── Referências do bloco (usadas no Arsenal/refs) ── */
 .tr-ref-row {
   display: flex;
   align-items: center;
@@ -30403,10 +31048,22 @@ select {
   height: 28px;
   flex-shrink: 0;
 }
-
 .tr-ref-row.inherited {
   background: transparent;
   border: 1px dashed var(--border-mid);
+}
+
+@media (max-width: 1100px) {
+  #trilha-rail-tabs {
+    padding: 0 8px;
+  }
+  #trilha-rail-tabs > button {
+    padding: 0 3px;
+    gap: 3px;
+  }
+  #trilha-rail-tabs > button > .ico {
+    display: none;
+  }
 }
 
 </style>
@@ -44545,8 +45202,9 @@ const deleteSelectedTrilhaNode = async () => {
 
 </script>
     <script>
-// ════ Trilhas — painel lateral: atenção, atividade e bloco ════
-// Uma única coluna à direita, sempre visível: o que pede olhar vem primeiro.
+// ════ Trilhas — painel lateral: atenção, memória, atividade e bloco ════
+// Uma única coluna à direita: abas no topo, conteúdo em cartões. O que pede
+// olhar vem primeiro; o resto mora nas abas e na ficha completa (Editar).
 
 let trilhaRailTab = 'attention';
 
@@ -44588,6 +45246,33 @@ const TR_EVENT_TEXT = {
   'layout.applied': (e) => \`Blocos organizados (\${e.detail || ''})\`,
 };
 
+const TR_EVENT_ICON = {
+  'trilha.created': 'flag',
+  'trilha.updated': 'pencil',
+  'memory.updated': 'notebook',
+  'node.created': 'plus',
+  'node.updated': 'pencil',
+  'node.status': 'refresh-cw',
+  'node.result': 'check-circle',
+  'node.claim': 'lock',
+  'node.takeover': 'lock',
+  'node.release': 'unlink',
+  'edge.created': 'git-branch',
+  'edge.removed': 'unlink',
+  'sticky.created': 'sticky',
+  'sticky.updated': 'sticky',
+  'sticky.removed': 'trash',
+  'signal.created': 'alert-circle',
+  'signal.resolved': 'check-circle',
+  'signal.reopened': 'alert-circle',
+  'ref.added': 'link',
+  'ref.removed': 'unlink',
+  'macro.run': 'play',
+  'layout.applied': 'move',
+};
+
+const trilhaEventIcon = (type) => TR_EVENT_ICON[type] || 'circle';
+
 const setTrilhaRailTab = (tab) => {
   trilhaRailTab = tab;
   renderTrilhaRail();
@@ -44596,13 +45281,13 @@ const setTrilhaRailTab = (tab) => {
 const renderTrilhaRailTabs = () => {
   const count = currentTrilhaDetail.attention.length;
   const hasNode = !!selectedTrilhaNodeId;
-  const tab = (key, label, extra = '') =>
-    \`<button type="button" class="\${trilhaRailTab === key ? 'on' : ''}" onclick="setTrilhaRailTab('\${key}')">\${label}\${extra}</button>\`;
+  const tab = (key, label, icon, extra = '') =>
+    \`<button type="button" class="\${trilhaRailTab === key ? 'on' : ''}" onclick="setTrilhaRailTab('\${key}')">\${ICON(icon)}<span class="tr-rail-tab-label">\${label}</span>\${extra}</button>\`;
   $('trilha-rail-tabs').innerHTML =
-    tab('attention', 'Atenção', count ? \`<span class="tr-tab-count">\${count}</span>\` : '') +
-    (hasNode ? tab('node', 'Bloco') : '') +
-    tab('memory', 'Memória') +
-    tab('activity', 'Atividade');
+    tab('attention', 'Atenção', 'alert-circle', count ? \`<span class="tr-tab-count">\${count}</span>\` : '') +
+    (hasNode ? tab('node', 'Bloco', 'layers') : '') +
+    tab('memory', 'Memória', 'notebook') +
+    tab('activity', 'Atividade', 'clock');
 };
 
 const renderTrilhaRail = () => {
@@ -44612,7 +45297,7 @@ const renderTrilhaRail = () => {
   renderTrilhaArsenal(); // o Arsenal acompanha o bloco selecionado
   const body = $('trilha-rail-body');
   if (trilhaRailTab === 'activity') {
-    body.innerHTML = '<div id="trilha-activity-list"><div class="tr-inspector-empty">Carregando</div></div>';
+    body.innerHTML = '<div id="trilha-activity-list" class="tr-act-list"><div class="tr-rail-loading">Carregando…</div></div>';
     loadTrilhaActivity();
   } else if (trilhaRailTab === 'node') {
     renderTrilhaInspector(body);
@@ -44640,7 +45325,7 @@ const trilhaAttentionItem = (item) => {
     \`<span>\${trilhaAgo(item.at)}</span>\`,
   ].filter(Boolean).join('<i></i>');
   const resolve = item.signalId
-    ? \`<button type="button" class="icon-btn" onclick="event.stopPropagation();resolveTrilhaSignal('\${item.signalId}','\${item.kind}')" title="Resolver">\${ICON('check')}</button>\`
+    ? \`<button type="button" class="icon-btn tr-att-resolve" onclick="event.stopPropagation();resolveTrilhaSignal('\${item.signalId}','\${item.kind}')" title="Resolver sinal" aria-label="Resolver sinal">\${ICON('check')}</button>\`
     : '';
   return \`<div class="tr-att-item k-\${item.kind}" \${item.nodeId ? \`onclick="focusTrilhaNode('\${item.nodeId}')"\` : ''}>
     <span class="tr-att-ico">\${ICON(TR_ATT_ICON[item.kind])}</span>
@@ -44654,10 +45339,19 @@ const trilhaAttentionItem = (item) => {
 const renderTrilhaAttention = (body) => {
   const items = currentTrilhaDetail.attention;
   body.innerHTML = \`\${trilhaSignalForm()}
-    <div class="tr-att-list">\${items.length
-      ? items.map(trilhaAttentionItem).join('')
-      : \`<div class="tr-att-empty">\${ICON('check-circle')}<span>Nada pede sua atenção agora.</span></div>\`}
-    </div>\`;
+    <section class="tr-rail-section">
+      <div class="tr-rail-section-head">
+        <span>Pedem atenção</span>
+        \${items.length ? \`<span class="tr-rail-count">\${items.length}</span>\` : ''}
+      </div>
+      \${items.length
+        ? \`<div class="tr-att-list">\${items.map(trilhaAttentionItem).join('')}</div>\`
+        : \`<div class="tr-att-empty">
+            <span class="tr-att-empty-ico">\${ICON('check-circle')}</span>
+            <div class="tr-att-empty-title">Tudo em ordem</div>
+            <div class="tr-att-empty-hint">Nada pede sua atenção agora.</div>
+          </div>\`}
+    </section>\`;
 };
 
 // Seleciona o bloco, abre o painel dele e leva o mapa até lá.
@@ -44674,18 +45368,25 @@ const focusTrilhaNode = (id) => {
 // Dois documentos markdown da trilha: a memória (mantida pela IA e por você)
 // e o contexto/briefing estável. Ambos abrem no editor em tela cheia.
 
-const trMemCard = (icon, title, actionKind, markdown, emptyHint) => {
-  const has = !!markdown.trim();
-  return \`<section class="tr-mem-card">
+const trMemCard = (opts) => {
+  const has = !!opts.markdown.trim();
+  return \`<section class="tr-mem-card\${opts.primary ? ' primary' : ''}">
     <div class="tr-mem-head">
-      <div class="tr-mem-title">\${ICON(icon)}<span>\${title}</span></div>
-      <button type="button" class="ghost-btn"
-        onclick="openTrilhaDoc('\${actionKind}')">\${ICON('pencil')} Editar</button>
+      <span class="tr-mem-ico">\${ICON(opts.icon)}</span>
+      <div class="tr-mem-headtext">
+        <div class="tr-mem-title">\${opts.title}</div>
+        <div class="tr-mem-meta">\${opts.meta}</div>
+      </div>
+      <button type="button" class="ghost-btn tr-mem-edit"
+        onclick="openTrilhaDoc('\${opts.actionKind}')"
+        title="Editar \${opts.title}">\${ICON('pencil')} Editar</button>
     </div>
     \${
     has
-      ? \`<div class="tr-mem-preview note-prose">\${renderMarkdown(markdown)}</div>\`
-      : \`<div class="tr-inspector-empty">\${emptyHint}</div>\`
+      ? \`<div class="tr-mem-preview note-prose">\${
+        renderMarkdown(opts.markdown)
+      }</div>\`
+      : \`<div class="tr-mem-empty">\${opts.emptyHint}</div>\`
   }
   </section>\`;
 };
@@ -44699,32 +45400,61 @@ const renderTrilhaMemory = (body) => {
     : 'Nenhuma memória ainda';
   const ctx = currentTrilhaDetail.trilha.description || '';
   body.innerHTML = \`<div class="tr-mem">
-    <section class="tr-mem-card">
-      <div class="tr-mem-head">
-        <div class="tr-mem-title">\${ICON('notebook')}<span>Memória viva</span></div>
-        <button type="button" class="ghost-btn"
-          onclick="openTrilhaDoc('memory')">\${ICON('pencil')} Editar</button>
-      </div>
-      <div class="tr-mem-meta">\${meta}</div>
-      \${
-    m.markdown.trim()
-      ? \`<div class="tr-mem-preview note-prose">\${renderMarkdown(m.markdown)}</div>\`
-      : \`<div class="tr-inspector-empty">Documento vivo da trilha — a IA lê no contexto e revisa ao concluir blocos. Escreva o estado atual, decisões, aprendizados e próximos passos.</div>\`
-  }
-    </section>
     \${
-    trMemCard(
-      'flag',
-      'Briefing',
-      'context',
-      ctx,
-      'Contexto estável da trilha (restrições, decisões, links). Também vai no pacote de contexto.',
-    )
+    trMemCard({
+      icon: 'notebook',
+      title: 'Memória viva',
+      meta,
+      actionKind: 'memory',
+      markdown: m.markdown,
+      primary: true,
+      emptyHint:
+        'Documento vivo da trilha — a IA lê no contexto e revisa ao concluir blocos. Escreva estado atual, decisões, aprendizados e próximos passos.',
+    })
+  }
+    \${
+    trMemCard({
+      icon: 'flag',
+      title: 'Briefing',
+      meta: 'Contexto estável da trilha',
+      actionKind: 'context',
+      markdown: ctx,
+      emptyHint:
+        'Restrições, decisões e links. Também vai no pacote de contexto da IA.',
+    })
   }
   </div>\`;
 };
 
 // ── Atividade ──
+
+const trilhaDayKey = (iso) => {
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? '' : \`\${d.getFullYear()}-\${d.getMonth()}-\${d.getDate()}\`;
+};
+
+const trilhaDayLabel = (iso) => {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  const today = new Date();
+  const sameDay = (a, b) =>
+    a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() &&
+    a.getDate() === b.getDate();
+  if (sameDay(d, today)) return 'Hoje';
+  const yesterday = new Date(today);
+  yesterday.setDate(today.getDate() - 1);
+  if (sameDay(d, yesterday)) return 'Ontem';
+  return d.toLocaleDateString('pt-BR', {
+    day: '2-digit',
+    month: '2-digit',
+    ...(d.getFullYear() === today.getFullYear() ? {} : { year: '2-digit' }),
+  });
+};
+
+const trilhaEventTime = (iso) => {
+  const full = trilhaTime(iso);
+  return full.includes(',') ? full.split(',').pop().trim() : full;
+};
 
 const loadTrilhaActivity = async () => {
   if (!currentTrilhaDetail || trilhaRailTab !== 'activity') return;
@@ -44734,18 +45464,37 @@ const loadTrilhaActivity = async () => {
     if (!res.ok) throw new Error(await res.text());
     const events = await res.json();
     if (trilhaRailTab !== 'activity' || !list) return;
-    list.innerHTML = events.length
-      ? events.map((e) => {
-        const text = (TR_EVENT_TEXT[e.type] || (() => e.type))(e);
-        return \`<div class="tr-activity-item">
-          <span class="tr-activity-time">\${escHtml(trilhaTime(e.createdAt))}</span>
-          <span>\${escHtml(text)}\${e.by ? \` <span class="tr-activity-by">\${escHtml(e.by)}</span>\` : ''}</span>
-        </div>\`;
-      }).join('')
-      : '<div class="tr-inspector-empty">Nenhum evento ainda.</div>';
+    if (!events.length) {
+      list.innerHTML = \`<div class="tr-act-empty">
+        <span class="tr-act-empty-ico">\${ICON('clock')}</span>
+        <div class="tr-act-empty-title">Nada por aqui ainda</div>
+        <div class="tr-act-empty-hint">As mudanças da trilha aparecem aqui.</div>
+      </div>\`;
+      return;
+    }
+    let lastDay = '';
+    list.innerHTML = events.map((e) => {
+      const key = trilhaDayKey(e.createdAt);
+      const dayHeader = key !== lastDay
+        ? \`<div class="tr-act-day">\${escHtml(trilhaDayLabel(e.createdAt))}</div>\`
+        : '';
+      lastDay = key;
+      const text = (TR_EVENT_TEXT[e.type] || (() => e.type))(e);
+      return \`\${dayHeader}<div class="tr-act-item">
+        <span class="tr-act-ico">\${ICON(trilhaEventIcon(e.type))}</span>
+        <div class="tr-act-main">
+          <div class="tr-act-text">\${escHtml(text)}\${
+        e.by ? \` <span class="tr-activity-by">\${escHtml(e.by)}</span>\` : ''
+      }</div>
+          <div class="tr-act-time" title="\${escHtml(trilhaTime(e.createdAt))}">\${
+        escHtml(trilhaEventTime(e.createdAt))
+      }</div>
+        </div>
+      </div>\`;
+    }).join('');
   } catch {
     if (trilhaRailTab === 'activity' && list) {
-      list.innerHTML = '<div class="tr-inspector-empty">Falha ao carregar.</div>';
+      list.innerHTML = '<div class="tr-rail-error">Falha ao carregar.</div>';
     }
   }
 };
@@ -44762,35 +45511,65 @@ const renderTrilhaInspector = (body) => {
     renderTrilhaAttention(body);
     return;
   }
+  const a = node.assignee || { kind: 'ai', label: 'IA' };
   const stale = node.claimedBy ? trilhaStaleText(node) : '';
   body.innerHTML = \`<div class="tr-insp">
-    <div class="tr-insp-top">
-      <button class="tr-inspector-close icon-btn" onclick="closeTrilhaInspector()" title="Fechar">\${ICON('x')}</button>
+    <div class="tr-insp-head">
+      <div class="tr-insp-id">
+        <span class="tr-insp-assignee \${a.kind}">\${
+    a.kind === 'ai' ? ICON('bot') : ICON('user')
+  }<span>\${escHtml(a.label)}</span></span>
+        \${
+    node.group ? \`<span class="chip tr-insp-group">\${escHtml(node.group)}</span>\` : ''
+  }
+      </div>
+      <button class="tr-inspector-close icon-btn" onclick="closeTrilhaInspector()"
+        title="Fechar" aria-label="Fechar">\${ICON('x')}</button>
     </div>
-    <div class="tr-inspector-title" ondblclick="openNodeModal('\${node.id}')" title="Duplo clique para editar">\${escHtml(node.title)}</div>
-    \${node.claimedBy
-      ? \`<div class="tr-insp-sub">
-          <span class="tr-insp-claim\${stale ? ' stale' : ''}">\${ICON('lock')}<span>\${escHtml(node.claimedBy)}</span>\${stale ? \`<span>sem sinal \${stale}</span>\` : ''}</span>
-        </div>\`
-      : ''}
-    <div class="seg tr-inspector-row">
-      \${['todo', 'doing', 'done', 'blocked'].map((s) =>
-        \`<button class="tr-status-btn\${node.status === s ? ' on' : ''}" onclick="setTrilhaNodeStatus('\${node.id}','\${s}')">\${escHtml(TR_NODE_STATUS_LABEL[s])}</button>\`
-      ).join('')}
-    </div>
-    \${node.status === 'blocked' && node.blockedReason
-      ? \`<div class="tr-inspector-blocked">\${ICON('alert-triangle')}<span><b>Bloqueio:</b> \${escHtml(node.blockedReason)}</span></div>\`
-      : ''}
-    <div class="tr-inspector-actions">
-      \${node.claimedBy
-        ? \`<button class="app-secondary-btn danger" onclick="releaseTrilhaNode()">\${ICON('unlink')} Liberar trava</button>\`
-        : \`<button class="app-primary-btn" onclick="claimTrilhaNode()">\${ICON('lock')} Assumir bloco</button>\`}
-      <div class="tr-insp-tools">
-        <button class="ghost-btn" onclick="openNodeModal('\${node.id}')">\${ICON('pencil')} Editar</button>
-        <button class="ghost-btn" onclick="copyTrilhaNodePackage('\${node.id}')">\${ICON('copy')} Pacote para IA</button>
-        <button class="icon-btn danger" onclick="deleteSelectedTrilhaNode()" title="Excluir bloco">\${ICON('trash')}</button>
+    <div class="tr-inspector-title" ondblclick="openNodeModal('\${node.id}')"
+      title="Duplo clique para editar">\${escHtml(node.title)}</div>
+    \${
+    node.claimedBy
+      ? \`<div class="tr-insp-claimbox\${stale ? ' stale' : ''}">\${ICON('lock')}<span>Em execução por <b>\${
+        escHtml(node.claimedBy)
+      }</b></span>\${
+        stale ? \`<span class="tr-insp-stale">sem sinal \${stale}</span>\` : ''
+      }</div>\`
+      : ''
+  }
+    <div class="tr-insp-block">
+      <div class="tr-insp-label">Status</div>
+      <div class="seg tr-inspector-row">
+        \${
+    ['todo', 'doing', 'done', 'blocked'].map((s) =>
+      \`<button class="tr-status-btn st-\${s}\${node.status === s ? ' on' : ''}"
+        onclick="setTrilhaNodeStatus('\${node.id}','\${s}')">\${
+        escHtml(TR_NODE_STATUS_LABEL[s])
+      }</button>\`
+    ).join('')
+  }
       </div>
     </div>
+    \${
+    node.status === 'blocked' && node.blockedReason
+      ? \`<div class="tr-inspector-blocked">\${ICON('alert-triangle')}<span><b>Bloqueio:</b> \${
+        escHtml(node.blockedReason)
+      }</span></div>\`
+      : ''
+  }
+    <div class="tr-inspector-actions">
+      \${
+    node.claimedBy
+      ? \`<button class="app-secondary-btn danger" onclick="releaseTrilhaNode()">\${ICON('unlink')} Liberar trava</button>\`
+      : \`<button class="app-primary-btn" onclick="claimTrilhaNode()">\${ICON('lock')} Assumir bloco</button>\`
+  }
+      <div class="tr-insp-tools">
+        <button type="button" class="tr-insp-tool" onclick="openNodeModal('\${node.id}')">\${ICON('pencil')} Editar</button>
+        <button type="button" class="tr-insp-tool" onclick="copyTrilhaNodePackage('\${node.id}')">\${ICON('copy')} Pacote IA</button>
+        <button type="button" class="icon-btn danger tr-insp-del" onclick="deleteSelectedTrilhaNode()" title="Excluir bloco" aria-label="Excluir bloco">\${ICON('trash')}</button>
+      </div>
+    </div>
+    <div class="tr-insp-hint">\${ICON('info')}<span>Briefing, critérios, resultado e anexos ficam em Editar.</span></div>
   </div>\`;
 };
 
@@ -44817,13 +45596,16 @@ const trilhaSignalForm = () => {
     \`<option value="\${k}"\${trSignalKind === k ? ' selected' : ''}>\${TR_SIGNAL_LABEL[k]}</option>\`
   ).join('');
   return \`<form class="tr-sig-form" onsubmit="submitTrilhaSignal(event)">
-    <div class="tr-sig-row">
-      <select id="trilha-sig-kind" class="sel" aria-label="Tipo do sinal" onchange="trSignalKind=this.value">\${options}</select>
-      <input id="trilha-sig-text" class="field" maxlength="500" autocomplete="off"
-        placeholder="O que travou ou precisa de decisão?" aria-label="Texto do sinal">
-      <button class="icon-btn" type="submit" title="Registrar sinal">\${ICON('send')}</button>
+    <div class="tr-sig-head">
+      <span class="tr-sig-title">Novo sinal</span>
+      <select id="trilha-sig-kind" class="sel tr-sig-kind-sel" aria-label="Tipo do sinal" onchange="trSignalKind=this.value">\${options}</select>
     </div>
-    <div class="tr-sig-target">\${node ? \`Em: \${escHtml(node.title)}\` : 'Na trilha inteira'}</div>
+    <div class="tr-sig-compose">
+      <input id="trilha-sig-text" class="field" maxlength="500" autocomplete="off"
+        placeholder="O que precisa de atenção?" aria-label="Texto do sinal">
+      <button class="tr-sig-send" type="submit" title="Registrar sinal" aria-label="Registrar sinal">\${ICON('send')}</button>
+    </div>
+    <div class="tr-sig-target">\${node ? \`\${ICON('layers')} Em: \${escHtml(node.title)}\` : \`\${ICON('flag')} Na trilha inteira\`}</div>
   </form>\`;
 };
 

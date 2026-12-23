@@ -11,13 +11,16 @@ const trilhaSignalForm = () => {
     `<option value="${k}"${trSignalKind === k ? ' selected' : ''}>${TR_SIGNAL_LABEL[k]}</option>`
   ).join('');
   return `<form class="tr-sig-form" onsubmit="submitTrilhaSignal(event)">
-    <div class="tr-sig-row">
-      <select id="trilha-sig-kind" class="sel" aria-label="Tipo do sinal" onchange="trSignalKind=this.value">${options}</select>
-      <input id="trilha-sig-text" class="field" maxlength="500" autocomplete="off"
-        placeholder="O que travou ou precisa de decisão?" aria-label="Texto do sinal">
-      <button class="icon-btn" type="submit" title="Registrar sinal">${ICON('send')}</button>
+    <div class="tr-sig-head">
+      <span class="tr-sig-title">Novo sinal</span>
+      <select id="trilha-sig-kind" class="sel tr-sig-kind-sel" aria-label="Tipo do sinal" onchange="trSignalKind=this.value">${options}</select>
     </div>
-    <div class="tr-sig-target">${node ? `Em: ${escHtml(node.title)}` : 'Na trilha inteira'}</div>
+    <div class="tr-sig-compose">
+      <input id="trilha-sig-text" class="field" maxlength="500" autocomplete="off"
+        placeholder="O que precisa de atenção?" aria-label="Texto do sinal">
+      <button class="tr-sig-send" type="submit" title="Registrar sinal" aria-label="Registrar sinal">${ICON('send')}</button>
+    </div>
+    <div class="tr-sig-target">${node ? `${ICON('layers')} Em: ${escHtml(node.title)}` : `${ICON('flag')} Na trilha inteira`}</div>
   </form>`;
 };
 
