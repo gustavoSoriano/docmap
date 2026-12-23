@@ -5,7 +5,20 @@ import { getNode, listNodes, moveNodes } from './nodes.ts';
 import { listEdges } from './edges.ts';
 import { listStickies, updateSticky } from './stickies.ts';
 import { getTrilha } from './store.ts';
-import { getTrilhaMemory, MEMORY_MAX, saveTrilhaMemory } from './memory.ts';
+import {
+  getTrilhaMemory,
+  loadPendingMemoryChanges,
+  MEMORY_MAX,
+  saveTrilhaMemory,
+} from './memory.ts';
+import {
+  diffRefs,
+  getTrilhaSeen,
+  normalizeSeenBy,
+  refStamps,
+  saveTrilhaSeen,
+} from './seen.ts';
+import type { RefNovelty } from './seen.ts';
 import { logEvent, watchTrilha } from './events.ts';
 import { getMacroByRef } from '../macros/store.ts';
 import { invokeMacro } from '../macros/runner.ts';
@@ -34,13 +47,38 @@ const contextRoute = async (kv: Deno.Kv, url: URL, id: string) => {
   const nodeId = url.searchParams.get('node');
   const node = nodeId ? detail.nodes.find((n) => n.id === nodeId) : undefined;
   if (nodeId && !node) return notFound();
-  const guardrails = await loadGuardrails(kv, detail);
-  const memory = await getTrilhaMemory(kv, id);
-  const markdown = buildContextPack({ detail, guardrails, memory, node, api: API });
+  const [guardrails, memory, pendingMemoryChanges] = await Promise.all([
+    loadGuardrails(kv, detail),
+    getTrilhaMemory(kv, id),
+    loadPendingMemoryChanges(kv, id),
+  ]);
+  const by = normalizeSeenBy(url.searchParams.get('by'));
+  let novelties: RefNovelty[] = [];
+  if (by) {
+    const prev = await getTrilhaSeen(kv, id, by);
+    novelties = diffRefs(detail.refs, prev?.refs ?? null);
+    await saveTrilhaSeen(kv, id, by, refStamps(detail.refs));
+  }
+  const markdown = buildContextPack({
+    detail,
+    guardrails,
+    memory,
+    novelties,
+    pendingMemoryChanges,
+    node,
+    api: API,
+  });
   if (url.searchParams.get('format') === 'json') {
     return json({
       markdown,
       guardrails: guardrails.map((g) => g.title),
+      novelties: novelties.map((n) => ({
+        kind: n.kind,
+        refId: n.ref.id,
+        refKind: n.ref.kind,
+        title: n.ref.title,
+      })),
+      memoryPending: pendingMemoryChanges.length,
       detail,
     });
   }

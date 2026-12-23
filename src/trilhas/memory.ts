@@ -4,6 +4,8 @@
 // dizem quem mexeu por último).
 
 import type { TrilhaMemory } from './types.ts';
+import { listEvents } from './events.ts';
+import type { TrilhaEvent } from './events.ts';
 
 const GLOBAL = '_global_';
 const key = (trilhaId: string) => ['trilha_memory', GLOBAL, trilhaId] as const;
@@ -54,4 +56,31 @@ export const deleteMemoryOfTrilha = async (
   trilhaId: string,
 ): Promise<void> => {
   await kv.delete(key(trilhaId));
+};
+
+// Mudanças de status de bloco feitas pela IA API desde a última revisão da
+// memória (eventos node.status com via='api' mais novos que memory.updatedAt).
+// Função pura: recebe os eventos como listEvents devolve (mais novo primeiro).
+export const pendingMemoryChanges = (
+  events: readonly TrilhaEvent[],
+  memory: TrilhaMemory,
+): TrilhaEvent[] => {
+  const since = memory.updatedAt;
+  return events
+    .filter((e) =>
+      e.type === 'node.status' && e.via === 'api' &&
+      (!since || e.createdAt > since)
+    )
+    .reverse();
+};
+
+export const loadPendingMemoryChanges = async (
+  kv: Deno.Kv,
+  trilhaId: string,
+): Promise<TrilhaEvent[]> => {
+  const [memory, events] = await Promise.all([
+    getTrilhaMemory(kv, trilhaId),
+    listEvents(kv, trilhaId, 500),
+  ]);
+  return pendingMemoryChanges(events, memory);
 };

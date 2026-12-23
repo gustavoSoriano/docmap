@@ -100,6 +100,7 @@ linhas, é sinal de que precisa ser dividido.
 ["trilha_signals", "_global_", signalId]         → TrilhaSignal (blocker|warning|question|pending)
 ["trilha_events",  "_global_", trilhaId, iso, id]→ TrilhaEvent (log append-only, máx. 500)
 ["trilha_memory",  "_global_", trilhaId]         → TrilhaMemory (markdown vivo + updatedAt/updatedBy)
+["trilha_seen",    "_global_", trilhaId, by]     → SeenState (stamp dos refs vistos por by)
 ["monitors",       "_global_", monitorId]        → Monitor (relógio, limites, estado e uso)
 ["monitor_runs",   monitorId, runId]             → MonitorRun (lease + timeline)
 ["monitor_runs_by_id", runId]                    → { monitorId, seq } (índice)
@@ -167,7 +168,16 @@ título/tags vêm sempre do artefato original, sem cópia. `kind` inclui `source
 vence) é um markdown único revisado pela IA e pelo humano via
 `GET/PUT /trilhas/:id/memory` (AI API e UI); entra no pacote de contexto
 (truncada em 6000 chars) e a UI mostra preview na aba Memória e edita no editor
-em tela cheia (`ui/scripts/trilhas-doc.js`), o mesmo do briefing/contexto. Tempo real: `logEvent`
+em tela cheia (`ui/scripts/trilhas-doc.js`), o mesmo do briefing/contexto.
+Novidades dos anexos: `GET /trilhas/:id/context?by=<nome>` compara os stamps
+atuais dos refs (`updatedAt` do alvo; em Fontes, o mais recente entre tema/
+registro/parecer/fonte) com `trilha_seen` daquele `by`, devolve
+`## Novidades em anexos` uma vez e grava o auto-ack (primeira leitura =
+baseline; sem `by` não há diff). Mudanças de status de bloco feitas pela AI API
+(evento `node.status` com `via:'api'`) ficam pendentes de memória até o próximo
+`PUT /memory`: aparecem em `## Mudanças desde a última memória` no contexto e
+em `memoryPending` no `/next` (aviso, não bloqueia). `trilhasHandler(kv, side)`
+recebe `'ui'|'api'` para separar a origem. Tempo real: `logEvent`
 avisa os assinantes de `GET /trilhas/:id/stream` (SSE sem payload); a UI refaz
 o GET. UI em módulos (`ui/scripts/trilhas-*.js`: head, map, canvas, nodes,
 rail, signals, arsenal, embed, live). O modal de artefatos NÃO duplica telas:

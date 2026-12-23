@@ -9,6 +9,8 @@ import type {
   TrilhaMemory,
   TrilhaNode,
 } from './types.ts';
+import type { RefNovelty } from './seen.ts';
+import type { TrilhaEvent } from './events.ts';
 
 export type GuardrailText = {
   readonly title: string;
@@ -19,6 +21,8 @@ export type ContextInput = {
   readonly detail: TrilhaDetail;
   readonly guardrails: readonly GuardrailText[];
   readonly memory?: TrilhaMemory | null;
+  readonly novelties?: readonly RefNovelty[];
+  readonly pendingMemoryChanges?: readonly TrilhaEvent[];
   readonly node?: TrilhaNode;
   readonly api: string;
 };
@@ -28,6 +32,9 @@ const MEMORY_CONTEXT_MAX = 6000;
 
 const clip = (text: string, max: number): string =>
   text.length > max ? `${text.slice(0, max)}…` : text;
+
+const shortWhen = (iso: string): string =>
+  iso.replace('T', ' ').slice(0, 16);
 
 const fetchHint = (r: ResolvedRef): string => {
   switch (r.kind) {
@@ -58,6 +65,7 @@ const operating = (api: string, trilhaId: string): string[] => {
   const base = `${api}/trilhas/${trilhaId}`;
   return [
     '## Como operar',
+    `- Contexto: GET ${base}/context?by=<seu-nome> (com by, devolve uma vez as novidades dos anexos que mudaram desde o último contexto seu)`,
     `- Assumir: POST ${base}/nodes/<id>/claim {"by":"<seu-nome>"}; heartbeat a cada ~2min em .../heartbeat`,
     `- Travou ou precisa de decisão: POST ${base}/signals {"kind":"blocker|warning|question|pending","text":"…","nodeId":"<id>","by":"<seu-nome>"}`,
     `- Entregar: PUT ${base}/nodes/<id> {"result":"…","status":"done","by":"<seu-nome>"} (briefing em details nunca se sobrescreve)`,
@@ -129,6 +137,23 @@ export const buildContextPack = (input: ContextInput): string => {
     lines.push('', '## Contexto', trilha.description.trim());
   }
   if (trilha.tags.length) lines.push('', `Tags: ${trilha.tags.join(', ')}`);
+  if (input.novelties?.length) {
+    lines.push('', '## Novidades em anexos (desde o último contexto deste agente)');
+    for (const n of input.novelties) {
+      const label = n.kind === 'new'
+        ? 'novo anexo'
+        : n.kind === 'removed'
+        ? 'removido do acervo'
+        : `atualizado${
+          n.ref.updatedAt ? ` em ${shortWhen(n.ref.updatedAt)}` : ''
+        }`;
+      const title = n.kind === 'removed'
+        ? `(removido · id ${n.ref.targetId.slice(0, 8)})`
+        : n.ref.title;
+      const hint = n.kind === 'removed' ? '' : ` (${fetchHint(n.ref)})`;
+      lines.push(`- [${n.ref.kind}] ${title} — ${label}${hint}`);
+    }
+  }
   const memory = input.memory?.markdown.trim() ?? '';
   if (memory) {
     lines.push('', '## Memória da trilha (documento vivo)');
@@ -141,6 +166,24 @@ export const buildContextPack = (input: ContextInput): string => {
     } else {
       lines.push(memory);
     }
+  }
+  const pending = input.pendingMemoryChanges ?? [];
+  if (pending.length) {
+    lines.push('', '## Mudanças desde a última memória (registre na memória)');
+    for (const e of pending.slice(-12)) {
+      const who = e.by ? ` por ${e.by}` : '';
+      lines.push(
+        `- ${shortWhen(e.createdAt)} — ${
+          e.nodeTitle || 'Bloco'
+        }: ${e.detail || 'status alterado'}${who}`,
+      );
+    }
+    if (pending.length > 12) {
+      lines.push(`- (+${pending.length - 12} mudanças anteriores)`);
+    }
+    lines.push(
+      `Revise a memória viva: GET ${input.api}/trilhas/${trilha.id}/memory e PUT ${input.api}/trilhas/${trilha.id}/memory {"markdown":"…","by":"<seu-nome>"}.`,
+    );
   }
   if (guardrails.length) {
     lines.push('', '## Guardrails (obrigatórios)');

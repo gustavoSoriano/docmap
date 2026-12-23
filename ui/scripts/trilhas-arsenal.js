@@ -131,7 +131,7 @@ const trilhaDockItem = (item) => {
     ? '<span class="tr-guard-badge" title="Ativo pela tag da trilha (i-guardrail)">por tag</span>'
     : '';
   const run = item.kind === 'macro' && !item.missing
-    ? `<button type="button" class="icon-btn" onclick="runTrilhaMacro('${item.id}')" title="Executar macro">${ICON('play')}</button>`
+    ? `<button type="button" class="icon-btn" onclick="runTrilhaMacro('${item.id}', '', this)" title="Executar macro">${ICON('play')}</button>`
     : '';
   if (item.missing) {
     return `<div class="tr-dock-item missing"><div class="tr-dock-line"><span class="tr-dock-open">${ICON('alert-triangle')}<span>${escHtml(item.title)}</span></span></div>
@@ -174,9 +174,10 @@ const trilhaLinkedHtml = (node) => {
   const { trilha } = currentTrilhaDetail;
   const refs = currentTrilhaDetail.refs;
   const own = (trilha.guardrails || []).map((g) =>
-    `<div class="tr-dock-item"><div class="tr-dock-line"><button type="button" class="tr-dock-open" onclick="openGuardrailModal('${g.id}')" title="Editar regra">${ICON('shield')}<span>${escHtml(g.text.slice(0, 120))}</span></button><button type="button" class="icon-btn danger" onclick="deleteTrilhaGuardrail('${g.id}')" title="Apagar regra">${ICON('x')}</button></div></div>`
+    `<div class="tr-dock-item"><div class="tr-dock-line"><button type="button" class="tr-dock-open" onclick="openGuardrailEditor('${g.id}')" title="Editar regra">${ICON('shield')}<span>${escHtml(g.text.slice(0, 120))}</span></button><button type="button" class="icon-btn danger" onclick="deleteTrilhaGuardrail('${g.id}')" title="Apagar regra">${ICON('x')}</button></div></div>`
   ).join('');
-  const ownSec = `<section class="tr-dock-sec"><div class="tr-dock-sec-h">${ICON('shield')}<span>Regras da trilha</span><span class="chip">${(trilha.guardrails || []).length}</span><button type="button" class="ghost-btn" onclick="openGuardrailModal()">+ nova regra</button></div>${own || '<div class="tr-dock-hint">Sem regras próprias — crie a primeira.</div>'}</section>`;
+  const ownForm = trilhaGuardrailDraft ? renderGuardrailInlineForm() : '';
+  const ownSec = `<section class="tr-dock-sec"><div class="tr-dock-sec-h">${ICON('shield')}<span>Regras da trilha</span><span class="chip">${(trilha.guardrails || []).length}</span><button type="button" class="ghost-btn" onclick="openGuardrailEditor()">+ nova regra</button></div>${ownForm}${own || '<div class="tr-dock-hint">Sem regras próprias — crie a primeira.</div>'}</section>`;
   const pinned = refs.filter((r) => !r.nodeId).map(trilhaItemFromRef);
   const here = node ? refs.filter((r) => r.nodeId === node.id).map(trilhaItemFromRef) : [];
   const byTag = (trilhaArsenalData?.guardrails || []).filter((g) => g.via === 'tag' && !g.pinned);
@@ -253,65 +254,72 @@ const unlinkTrilhaRef = async (refId, scope) => {
   toast(`Vínculo removido d${scope}`);
 };
 
-// ── Guardrails próprios: modal com markdown, lista no arsenal ──
+// ── Guardrails próprios: formulário inline no Arsenal ──
 
-let guardrailMode = 'edit';
+// Draft aberto no painel (um por vez). null = nenhum editor inline aberto.
+let trilhaGuardrailDraft = null;
 
-const renderGuardrailPreview = () => {
-  const ta = $('trilha-guardrail-text');
-  const pv = $('trilha-guardrail-preview');
-  if (!ta || !pv) return;
-  pv.innerHTML = renderMarkdown(ta.value);
+const renderGuardrailInlineForm = () => {
+  const d = trilhaGuardrailDraft;
+  if (!d) return '';
+  return `<div class="tr-guard-editor">
+    <textarea id="trilha-guardrail-inline-text" rows="4" maxlength="1500"
+      placeholder="Ex: nunca rodar DROP sem backup (markdown)"
+      aria-label="Texto da regra"
+      oninput="onGuardrailInlineInput(this.value)">${escHtml(d.text)}</textarea>
+    <div class="tr-guard-editor-preview note-prose"
+      id="trilha-guardrail-inline-preview">${renderMarkdown(d.text)}</div>
+    <div class="tr-guard-editor-foot">
+      <span class="tr-field-hint"
+        id="trilha-guardrail-inline-count">${d.text.length.toLocaleString('pt-BR')} / 1.500 caracteres</span>
+      <div class="tr-guard-editor-actions">
+        <button type="button" class="ghost-btn"
+          onclick="cancelGuardrailEditor()">Cancelar</button>
+        <button type="button" class="tool-btn primary"
+          onclick="saveGuardrailInline()">${ICON('check')} Salvar</button>
+      </div>
+    </div>
+  </div>`;
 };
 
-const setGuardrailMode = (mode) => {
-  guardrailMode = mode === 'preview' ? 'preview' : 'edit';
-  const ta = $('trilha-guardrail-text');
-  const pv = $('trilha-guardrail-preview');
-  if (!ta || !pv) return;
-  const edit = guardrailMode === 'edit';
-  ta.style.display = edit ? '' : 'none';
-  pv.classList.toggle('visible', !edit);
-  $('trilha-guardrail-tab-preview')?.classList.toggle('on', !edit);
-  $('trilha-guardrail-tab-edit')?.classList.toggle('on', edit);
-  if (!edit) renderGuardrailPreview();
+const openGuardrailEditor = (gid) => {
+  const g = gid
+    ? (currentTrilhaDetail?.trilha.guardrails || []).find((x) => x.id === gid)
+    : null;
+  trilhaGuardrailDraft = { id: g?.id || '', text: g?.text || '' };
+  renderTrilhaArsenal();
+  setTimeout(() => $('trilha-guardrail-inline-text')?.focus(), 40);
 };
 
-const onGuardrailInput = () => {
-  $('trilha-guardrail-count').textContent = `${$('trilha-guardrail-text').value.length.toLocaleString('pt-BR')} / 1.500 caracteres`;
-  if (guardrailMode === 'edit') renderGuardrailPreview();
+const cancelGuardrailEditor = () => {
+  trilhaGuardrailDraft = null;
+  renderTrilhaArsenal();
 };
 
-const openGuardrailModal = (gid) => {
-  const g = gid ? (currentTrilhaDetail?.trilha.guardrails || []).find((x) => x.id === gid) : null;
-  $('trilha-guardrail-edit-id').value = g?.id || '';
-  $('trilha-guardrail-text').value = g?.text || '';
-  onGuardrailInput();
-  $('trilha-guardrail-title-label').textContent = g ? 'Editar regra' : 'Nova regra';
-  $('trilha-guardrail-modal-overlay').classList.add('visible');
-  setGuardrailMode(g ? 'preview' : 'edit');
-  setTimeout(() => $('trilha-guardrail-text')?.focus(), 60);
-};
-
-const closeGuardrailModal = (e) => {
-  if (e && e.target !== $('trilha-guardrail-modal-overlay')) return;
-  $('trilha-guardrail-modal-overlay').classList.remove('visible');
-};
-
-const saveGuardrailFromModal = async (e) => {
-  e.preventDefault();
-  if (!currentTrilhaDetail) return;
-  const gid = $('trilha-guardrail-edit-id').value;
-  const text = $('trilha-guardrail-text').value.trim();
-  if (!text) { $('trilha-guardrail-text').focus(); return; }
-  const cur = (currentTrilhaDetail.trilha.guardrails || []).map((g) => g.text);
-  let next;
-  if (gid) {
-    next = (currentTrilhaDetail.trilha.guardrails || []).map((g) =>
-      g.id === gid ? text : g.text);
-  } else {
-    next = [...cur, text];
+const onGuardrailInlineInput = (value) => {
+  if (trilhaGuardrailDraft) trilhaGuardrailDraft.text = value;
+  const count = $('trilha-guardrail-inline-count');
+  if (count) {
+    count.textContent = `${value.length.toLocaleString('pt-BR')} / 1.500 caracteres`;
   }
+  const pv = $('trilha-guardrail-inline-preview');
+  if (pv) pv.innerHTML = renderMarkdown(value);
+};
+
+const saveGuardrailInline = async () => {
+  if (!currentTrilhaDetail || !trilhaGuardrailDraft) return;
+  const gid = trilhaGuardrailDraft.id;
+  const text = trilhaGuardrailDraft.text.trim();
+  if (!text) {
+    $('trilha-guardrail-inline-text')?.focus();
+    return;
+  }
+  const cur = (currentTrilhaDetail.trilha.guardrails || []).map((g) => g.text);
+  const next = gid
+    ? (currentTrilhaDetail.trilha.guardrails || []).map((g) =>
+      g.id === gid ? text : g.text
+    )
+    : [...cur, text];
   try {
     const res = await fetch(`/trilhas/${currentTrilhaDetail.trilha.id}`, {
       method: 'PUT',
@@ -319,7 +327,7 @@ const saveGuardrailFromModal = async (e) => {
       body: JSON.stringify({ guardrails: next }),
     });
     if (!res.ok) throw new Error(await res.text());
-    $('trilha-guardrail-modal-overlay').classList.remove('visible');
+    trilhaGuardrailDraft = null;
     await refreshCurrentTrilha();
     toast(gid ? 'Regra atualizada' : 'Regra criada');
   } catch (err) {
@@ -339,6 +347,7 @@ const deleteTrilhaGuardrail = async (gid) => {
     body: JSON.stringify({ guardrails: next }),
   });
   if (!res.ok) return toast('Falha ao apagar');
+  if (trilhaGuardrailDraft?.id === gid) trilhaGuardrailDraft = null;
   await refreshCurrentTrilha();
   toast('Regra apagada');
 };
@@ -349,7 +358,7 @@ const trilhaRefRow = (ref, inherited = false) => `
     <button type="button" class="tr-dock-open" ${ref.missing ? 'disabled' : `onclick="openTrilhaArtifact('${ref.kind}','${ref.targetId}')"`} title="${escHtml(ref.title)}">
       ${ICON(ref.role === 'guardrail' ? 'shield' : TR_REF_ICON[ref.kind])}<span>${escHtml(ref.title)}</span>
     </button>
-    ${ref.kind === 'macro' && !ref.missing ? `<button type="button" class="icon-btn" onclick="runTrilhaMacro('${ref.targetId}','${ref.nodeId || ''}')" title="Executar macro">${ICON('play')}</button>` : ''}
+    ${ref.kind === 'macro' && !ref.missing ? `<button type="button" class="icon-btn" onclick="runTrilhaMacro('${ref.targetId}','${ref.nodeId || ''}', this)" title="Executar macro">${ICON('play')}</button>` : ''}
     <button type="button" class="icon-btn danger" onclick="unlinkTrilhaRef('${ref.id}','${inherited ? 'a trilha' : 'o bloco'}')" title="${inherited ? 'Remover da trilha inteira' : 'Remover do bloco'}">${ICON('x')}</button>
   </div>`;
 

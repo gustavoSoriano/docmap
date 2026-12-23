@@ -11,9 +11,47 @@ import {
   entriesDayPrefix,
   entriesPrefix,
   entryKey,
+  reviewsByTopicPrefix,
+  sourcePrefix,
 } from './keys.ts';
 import { listValues } from './store-topics.ts';
-import type { EntryQuery, EntryRef, SourceEntry } from './types.ts';
+import type {
+  EntryQuery,
+  EntryRef,
+  ReviewRef,
+  Source,
+  SourceEntry,
+} from './types.ts';
+
+// Stamp de mudança do tema: o mais recente entre o próprio tema, o último
+// registro, o último parecer e a última alteração de fonte. É o que as
+// trilhas usam para dizer "esta fonte referenciada mudou".
+export const topicChangeStamp = async (
+  kv: Deno.Kv,
+  topicId: string,
+  topicUpdatedAt: string,
+): Promise<string> => {
+  let latest = topicUpdatedAt;
+  const bump = (at: string | undefined) => {
+    if (at && at > latest) latest = at;
+  };
+  for await (
+    const e of kv.list<EntryRef>({ prefix: byTopicPrefix(topicId) }, {
+      reverse: true,
+      limit: 1,
+    })
+  ) bump(e.value?.at);
+  for await (
+    const e of kv.list<ReviewRef>({ prefix: reviewsByTopicPrefix(topicId) }, {
+      reverse: true,
+      limit: 1,
+    })
+  ) bump(e.value?.at);
+  for await (const e of kv.list<Source>({ prefix: sourcePrefix(topicId) })) {
+    bump(e.value?.updatedAt);
+  }
+  return latest;
+};
 
 type Scope = Pick<EntryQuery, 'day' | 'source' | 'since'>;
 

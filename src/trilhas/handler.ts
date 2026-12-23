@@ -42,7 +42,11 @@ import {
   notifyTrilhaChange,
 } from './events.ts';
 import { extraRoutes } from './routes.ts';
-import { deleteMemoryOfTrilha } from './memory.ts';
+import {
+  deleteMemoryOfTrilha,
+  loadPendingMemoryChanges,
+} from './memory.ts';
+import { deleteSeenOfTrilha } from './seen.ts';
 import { loadTrilhaDetail } from './detail.ts';
 import { deleteRefsOf } from './refs.ts';
 import { deleteSignalsOf } from './signals.ts';
@@ -96,7 +100,8 @@ const nodeTrilhaOf =
   };
 
 export const trilhasHandler =
-  (kv: Deno.Kv) => async (req: Request, url: URL): Promise<Response> => {
+  (kv: Deno.Kv, side: 'ui' | 'api' = 'ui') =>
+  async (req: Request, url: URL): Promise<Response> => {
     const segments = url.pathname.replace(/^\/trilhas\/?/, '').split('/')
       .filter(Boolean);
 
@@ -165,6 +170,7 @@ export const trilhasHandler =
           deleteStickiesOfTrilha(kv, id),
           deleteEventsOfTrilha(kv, id),
           deleteMemoryOfTrilha(kv, id),
+          deleteSeenOfTrilha(kv, id),
           deleteRefsOf(kv, (r) => r.trilhaId === id),
           deleteSignalsOf(kv, (sg) => sg.trilhaId === id),
         ]);
@@ -318,6 +324,7 @@ export const trilhasHandler =
             nodeId: subId,
             nodeTitle: current.title,
             ...(by ? { by } : {}),
+            via: side,
             detail: `${current.status} → ${input.status}`,
           });
         } else if (input.result !== undefined) {
@@ -415,6 +422,20 @@ export const trilhasHandler =
       const by = url.searchParams.get('by')?.trim() || undefined;
       const allNodes = await listNodes(kv, id);
       const allEdges = await listEdges(kv, id);
+      const pendingMemory = await loadPendingMemoryChanges(kv, id);
+      // Aviso (não bloqueia): mudanças de status da IA desde a última memória.
+      const memoryNotice = pendingMemory.length
+        ? {
+          pending: pendingMemory.map((e) => ({
+            at: e.createdAt,
+            nodeId: e.nodeId,
+            nodeTitle: e.nodeTitle,
+            change: e.detail,
+            by: e.by,
+          })),
+          hint: `Atualize a memória viva: PUT /trilhas/${id}/memory {"markdown":"…","by":"<seu-nome>"}`,
+        }
+        : undefined;
       const doneSet = new Set(
         allNodes.filter((n) => n.status === 'done').map((n) => n.id),
       );
@@ -422,7 +443,13 @@ export const trilhasHandler =
         if (candidate.status !== 'todo') continue;
         const deps = allEdges.filter((e) => e.toNodeId === candidate.id);
         if (!deps.every((d) => doneSet.has(d.fromNodeId))) continue;
-        if (!by) return json({ node: candidate, claimed: false });
+        if (!by) {
+          return json({
+            node: candidate,
+            claimed: false,
+            ...(memoryNotice ? { memoryPending: memoryNotice } : {}),
+          });
+        }
         if (
           candidate.claimedBy && candidate.claimedBy !== by &&
           !isStaleClaim(candidate)
@@ -442,7 +469,11 @@ export const trilhasHandler =
             detail: 'via next',
           },
         );
-        return json({ node: r.node, claimed: true });
+        return json({
+          node: r.node,
+          claimed: true,
+          ...(memoryNotice ? { memoryPending: memoryNotice } : {}),
+        });
       }
       return json({ error: 'no_work' }, 404);
     }

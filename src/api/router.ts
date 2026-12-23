@@ -58,7 +58,7 @@ export const createApiRouter = (deps: HandlerDeps) => {
   const projects = projectsHandler(deps.kv);
   const mocks = mocksHandler(deps.kv);
   const podcasts = podcastsHandler(deps.kv);
-  const trilhas = trilhasHandler(deps.kv);
+  const trilhas = trilhasHandler(deps.kv, 'api');
   const monitors = monitorsHandler(deps.kv, 'api');
   const sources = sourcesHandler(deps.kv, 'api');
   const voice = voiceHandler('api');

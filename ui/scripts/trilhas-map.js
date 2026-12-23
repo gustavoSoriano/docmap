@@ -286,9 +286,49 @@ const renderTrilhaEdges = () => {
     </defs>${edges}`;
 };
 
+// Sticker em edição inline (mapa) e id do recém-criado (para descartar no cancelar).
+let editingTrilhaStickyId = null;
+let newTrilhaStickyDraftId = null;
+
+const TR_STICKY_COLORS = [
+  ['yellow', 'Amarelo'],
+  ['pink', 'Rosa'],
+  ['green', 'Verde'],
+  ['blue', 'Azul'],
+];
+
+const renderTrilhaStickyEdit = (s) => `<div class="tr-sticky c-${
+  escHtml(s.color || 'yellow')
+} editing selected" data-sticky-id="${s.id}"
+  style="left:${s.position.x}px;top:${s.position.y}px">
+  <textarea class="tr-sticky-edit" maxlength="2000"
+    placeholder="Lembrete rápido (markdown)" aria-label="Texto do sticker">${
+  escHtml(s.text || '')
+}</textarea>
+  <div class="tr-sticky-edit-row">
+    <label class="tr-sticky-edit-color">
+      <span>Cor</span>
+      <select aria-label="Cor do sticker">${
+  TR_STICKY_COLORS.map(([color, label]) =>
+    `<option value="${color}"${
+      (s.color || 'yellow') === color ? ' selected' : ''
+    }>${label}</option>`
+  ).join('')
+}</select>
+    </label>
+    <div class="tr-sticky-edit-actions">
+      <button type="button" class="ghost-btn"
+        onclick="cancelTrilhaStickyEdit()">Cancelar</button>
+      <button type="button" class="tool-btn primary"
+        onclick="saveTrilhaStickyInline('${s.id}')">${ICON('check')} Salvar</button>
+    </div>
+  </div>
+</div>`;
+
 const renderTrilhaStickies = () => {
   const el = $('trilha-stickies');
   el.innerHTML = currentTrilhaDetail.stickies.map((s) => {
+    if (s.id === editingTrilhaStickyId) return renderTrilhaStickyEdit(s);
     const selected = s.id === selectedTrilhaStickyId;
     return `<div class="tr-sticky c-${escHtml(s.color || 'yellow')}${selected ? ' selected' : ''}"
       data-sticky-id="${s.id}" title="Duplo clique para editar"

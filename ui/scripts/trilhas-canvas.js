@@ -143,7 +143,11 @@ const bindTrilhaMap = () => {
   nodesEl.querySelectorAll('[data-run-macro]').forEach((btn) => {
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
-      runTrilhaMacro(btn.dataset.runMacro, btn.closest('.tr-node')?.dataset.nodeId);
+      runTrilhaMacro(
+        btn.dataset.runMacro,
+        btn.closest('.tr-node')?.dataset.nodeId,
+        btn,
+      );
     });
   });
   nodesEl.querySelectorAll('[data-copy-id]').forEach((btn) => {
@@ -300,6 +304,94 @@ const saveTrilhaStickyPosition = async (stickyId, position) => {
   }
 };
 
+const focusTrilhaStickyEditor = () => {
+  setTimeout(() => {
+    const ta = document.querySelector('.tr-sticky.editing .tr-sticky-edit');
+    ta?.focus();
+    ta?.select();
+  }, 40);
+};
+
+const startTrilhaStickyEdit = (id) => {
+  if (!trilhaStickyById(id)) return;
+  editingTrilhaStickyId = id;
+  selectedTrilhaNodeId = null;
+  selectedTrilhaStickyId = id;
+  renderTrilhaMap();
+  renderTrilhaRail();
+  focusTrilhaStickyEditor();
+};
+
+const cancelTrilhaStickyEdit = async () => {
+  const id = editingTrilhaStickyId;
+  editingTrilhaStickyId = null;
+  if (id && id === newTrilhaStickyDraftId && currentTrilhaDetail) {
+    newTrilhaStickyDraftId = null;
+    try {
+      await fetch(`/trilhas/${currentTrilhaDetail.trilha.id}/stickies/${id}`, {
+        method: 'DELETE',
+      });
+    } catch { /* o sticker vazio some no próximo refresh */ }
+    await refreshCurrentTrilha();
+    return;
+  }
+  newTrilhaStickyDraftId = null;
+  renderTrilhaMap();
+  renderTrilhaRail();
+};
+
+const saveTrilhaStickyInline = async (id) => {
+  if (!currentTrilhaDetail) return;
+  const card = document.querySelector('.tr-sticky.editing');
+  const text = (card?.querySelector('.tr-sticky-edit')?.value || '').trim();
+  const color = card?.querySelector('.tr-sticky-edit-color select')?.value ||
+    'yellow';
+  if (!text) {
+    card?.querySelector('.tr-sticky-edit')?.focus();
+    toast('Escreva o texto do sticker');
+    return;
+  }
+  try {
+    const res = await fetch(
+      `/trilhas/${currentTrilhaDetail.trilha.id}/stickies/${id}`,
+      {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text, color }),
+      },
+    );
+    if (!res.ok) throw new Error(await res.text());
+    editingTrilhaStickyId = null;
+    newTrilhaStickyDraftId = null;
+    await refreshCurrentTrilha();
+    toast('Sticker atualizado');
+  } catch (err) {
+    toast(err.message || 'Falha ao salvar sticker');
+  }
+};
+
+const createTrilhaStickyInline = async () => {
+  if (!currentTrilhaDetail) return;
+  try {
+    const res = await fetch(
+      `/trilhas/${currentTrilhaDetail.trilha.id}/stickies`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: 'Novo sticker' }),
+      },
+    );
+    if (!res.ok) throw new Error(await res.text());
+    const created = await res.json();
+    newTrilhaStickyDraftId = created.id;
+    await refreshCurrentTrilha();
+    startTrilhaStickyEdit(created.id);
+    toast('Sticker criado — edite o texto');
+  } catch (err) {
+    toast(err.message || 'Falha ao criar sticker');
+  }
+};
+
 const bindTrilhaStickies = () => {
   const box = $('trilha-stickies');
   if (!box) return;
@@ -310,6 +402,7 @@ const bindTrilhaStickies = () => {
     });
   });
   box.querySelectorAll('.tr-sticky').forEach((el) => {
+    if (el.classList.contains('editing')) return;
     let startX = 0;
     let startY = 0;
     let baseX = 0;
@@ -317,7 +410,7 @@ const bindTrilhaStickies = () => {
     let dragging = false;
     const id = el.dataset.stickyId;
     el.addEventListener('pointerdown', (e) => {
-      if (e.target.closest('button')) return;
+      if (e.target.closest('button, textarea, select, input')) return;
       dragging = true;
       trDragging = true;
       startX = e.clientX;
@@ -360,12 +453,8 @@ const bindTrilhaStickies = () => {
       }
     });
     el.addEventListener('dblclick', (e) => {
-      if (e.target.closest('button')) return;
-      selectedTrilhaNodeId = null;
-      selectedTrilhaStickyId = id;
-      renderTrilhaMap();
-      renderTrilhaRail();
-      openStickyModal(id);
+      if (e.target.closest('button, textarea, select, input')) return;
+      startTrilhaStickyEdit(id);
     });
   });
 };

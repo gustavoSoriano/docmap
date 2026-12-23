@@ -919,7 +919,8 @@
                       <span class="tr-btn-label">Novo bloco</span>
                     </button>
                     <span class="tr-tool-sep"></span>
-                    <button class="icon-btn" onclick="openStickyModal()"
+                    <button class="icon-btn"
+                      onclick="createTrilhaStickyInline()"
                       title="Novo sticker (nota solta)"
                       data-icon="sticky"></button>
                     <button class="icon-btn" id="trilha-arsenal-btn"
@@ -1051,50 +1052,10 @@
           </form>
         </div>
 
-        <!-- Regra da trilha: criar/editar guardrail próprio -->
-        <div class="app-modal-overlay" id="trilha-guardrail-modal-overlay"
-          onclick="closeGuardrailModal(event)">
-          <form class="app-modal" id="trilha-guardrail-modal-form"
-            onsubmit="saveGuardrailFromModal(event)">
-            <div class="app-modal-head">
-              <span id="trilha-guardrail-title-label">Nova regra</span>
-              <button type="button" onclick="closeGuardrailModal()"
-                title="Fechar" data-icon="x"></button>
-            </div>
-            <div class="app-modal-body">
-              <input id="trilha-guardrail-edit-id" type="hidden" value="">
-              <div class="tr-field-row">
-                <div class="tr-field-text">
-                  <span class="app-field-label">Regra (markdown)</span>
-                </div>
-                <div class="seg" role="tablist" aria-label="Modo da regra">
-                  <button type="button" id="trilha-guardrail-tab-preview"
-                    onclick="setGuardrailMode('preview')">Ler</button>
-                  <button type="button" id="trilha-guardrail-tab-edit"
-                    onclick="setGuardrailMode('edit')">Editar</button>
-                </div>
-              </div>
-              <textarea id="trilha-guardrail-text" rows="8" maxlength="1500"
-                placeholder="Ex: nunca rodar DROP sem backup"
-                oninput="onGuardrailInput()"></textarea>
-              <span id="trilha-guardrail-count" class="tr-field-hint">0 / 1.500 caracteres</span>
-              <div id="trilha-guardrail-preview"></div>
-            </div>
-            <div class="app-modal-actions">
-              <button type="button" class="app-secondary-btn"
-                onclick="closeGuardrailModal()">Cancelar</button>
-              <button type="submit" class="app-primary-btn">
-                <span data-icon="check"></span>
-                <span>Salvar regra</span>
-              </button>
-            </div>
-          </form>
-        </div>
-
-        <!-- Bloco modal: criar/editar nó -->
-        <div class="app-modal-overlay" id="trilha-node-modal-overlay"
+        <!-- Bloco: ficha em folha de tela cheia (criar/editar nó) -->
+        <div class="app-modal-overlay tr-sheet-overlay" id="trilha-node-modal-overlay"
           onclick="closeNodeModal(event)">
-          <form class="app-modal wide" id="trilha-node-modal-form"
+          <form class="app-modal tr-sheet" id="trilha-node-modal-form"
             onsubmit="saveNodeFromModal(event)">
             <div class="app-modal-head">
               <span id="trilha-node-modal-title-label">Novo bloco</span>
@@ -1220,49 +1181,6 @@
           </form>
         </div>
 
-        <!-- Sticker modal: nota solta no mapa -->
-        <div class="app-modal-overlay" id="trilha-sticky-modal-overlay"
-          onclick="closeStickyModal(event)">
-          <form class="app-modal" id="trilha-sticky-modal-form"
-            onsubmit="saveStickyFromModal(event)">
-            <div class="app-modal-head">
-              <span id="trilha-sticky-modal-title-label">Novo sticker</span>
-              <button type="button" onclick="closeStickyModal()"
-                title="Fechar" data-icon="x"></button>
-            </div>
-            <div class="app-modal-body">
-              <input id="trilha-sticky-edit-id" type="hidden" value="">
-              <label>
-                <span>Texto</span>
-                <textarea id="trilha-sticky-text" required rows="5"
-                  maxlength="2000"
-                  placeholder="Lembrete rápido (markdown)"></textarea>
-              </label>
-              <label>
-                <span>Cor</span>
-                <select id="trilha-sticky-color">
-                  <option value="yellow">Amarelo</option>
-                  <option value="pink">Rosa</option>
-                  <option value="green">Verde</option>
-                  <option value="blue">Azul</option>
-                </select>
-              </label>
-            </div>
-            <div class="app-modal-actions">
-              <button type="button" class="app-secondary-btn danger"
-                id="trilha-sticky-delete-btn" onclick="deleteStickyFromModal()"
-                style="display:none">Excluir</button>
-              <span class="tr-spacer"></span>
-              <button type="button" class="app-secondary-btn"
-                onclick="closeStickyModal()">Cancelar</button>
-              <button type="submit" class="app-primary-btn">
-                <span data-icon="check"></span>
-                <span id="trilha-sticky-modal-submit-label">Criar sticker</span>
-              </button>
-            </div>
-          </form>
-        </div>
-
         <!-- Briefing / Memória: editor markdown em tela cheia da trilha -->
         <div class="app-modal-overlay tr-doc-overlay" id="trilha-doc-overlay"
           onclick="closeTrilhaDoc(event)">
@@ -1320,10 +1238,10 @@
           </div>
         </div>
 
-        <!-- Embed: abre nota/skill/macro/podcast do próprio app dentro da trilha -->
-        <div class="app-modal-overlay" id="trilha-embed-modal-overlay"
+        <!-- Embed: abre nota/skill/macro/podcast do próprio app em tela cheia -->
+        <div class="app-modal-overlay tr-sheet-overlay" id="trilha-embed-modal-overlay"
           onclick="closeTrilhaEmbed(event)">
-          <div class="app-modal embed" id="trilha-embed-modal">
+          <div class="app-modal embed tr-sheet" id="trilha-embed-modal">
             <div class="app-modal-head">
               <span id="trilha-embed-title">Artefato</span>
               <div class="tr-embed-actions">
@@ -1339,17 +1257,16 @@
           </div>
         </div>
 
-        <!-- Macro: entrada opcional + saída da execução -->
-        <div class="app-modal-overlay" id="trilha-macro-modal-overlay"
-          onclick="closeTrilhaMacro(event)">
-          <form class="app-modal" id="trilha-macro-modal-form"
+        <!-- Macro: popover ancorado no botão (entrada opcional + saída) -->
+        <div class="tr-macro-pop" id="trilha-macro-pop" hidden>
+          <form id="trilha-macro-modal-form"
             onsubmit="submitTrilhaMacro(event)">
-            <div class="app-modal-head">
+            <div class="tr-macro-pop-head">
               <span id="trilha-macro-title">Macro</span>
               <button type="button" onclick="closeTrilhaMacro()"
-                title="Fechar" data-icon="x"></button>
+                title="Fechar" aria-label="Fechar" data-icon="x"></button>
             </div>
-            <div class="app-modal-body">
+            <div class="tr-macro-pop-body">
               <label id="trilha-macro-input-wrap">
                 <span id="trilha-macro-input-label">Entrada</span>
                 <input id="trilha-macro-input" autocomplete="off">
@@ -1359,7 +1276,7 @@
                 <pre id="trilha-macro-output"></pre>
               </div>
             </div>
-            <div class="app-modal-actions">
+            <div class="tr-macro-pop-actions">
               <button type="button" class="app-secondary-btn"
                 onclick="closeTrilhaMacro()">Fechar</button>
               <button type="submit" class="app-primary-btn"

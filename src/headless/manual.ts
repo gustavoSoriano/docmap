@@ -1,7 +1,7 @@
 // ════ Headless API — manual para agentes externos ════
 // Fonte canônica das instruções que Claude Code, Codex, opencode e outros
 // agentes usam para operar o docmap pela API local sem depender da UI.
-export const HEADLESS_MANUAL_VERSION = '13.9.0';
+export const HEADLESS_MANUAL_VERSION = '13.11.0';
 
 export type HeadlessManualRole = 'orchestrator' | 'executor' | 'reviewer';
 
@@ -429,7 +429,7 @@ Bloqueio: \`blockedReason\` diz o que falta (fila "aguardando humano").
 | GET | \`/trilhas/:id\` | Trilha + \`nodes\` + \`edges\` + \`stickies\` + \`refs\` + \`signals\` + \`attention\` + \`health\` |
 | PUT | \`/trilhas/:id\` | Edita (parcial, inclui \`status\` e \`guardrails?: string[]\` — regras próprias, 1 por linha na UI) |
 | DELETE | \`/trilhas/:id\` | Remove trilha + nós + arestas + stickers + eventos + memória |
-| GET | \`/trilhas/:id/next?by=<nome>\` | Próximo bloco acionável (todo + deps done); com \`by\`, já reserva; 404 \`no_work\` se vazio |
+| GET | \`/trilhas/:id/next?by=<nome>\` | Próximo bloco acionável (todo + deps done); com \`by\`, já reserva; quando há mudanças de status da IA sem registro na memória, inclui \`memoryPending\` (aviso, não bloqueia); 404 \`no_work\` se vazio |
 | GET | \`/trilhas/:id/events?limit=100\` | Log append-only (criações, status, claims, setas) |
 | GET | \`/trilhas/:id/nodes\` | Lista nós da trilha |
 | POST | \`/trilhas/:id/nodes\` | Cria \`{ title, details?, result?, doneCriteria?, blockedReason?, status?, assignee?, group?, position?, dependsOn? }\` |
@@ -447,7 +447,7 @@ Bloqueio: \`blockedReason\` diz o que falta (fila "aguardando humano").
 | GET | \`/trilhas/:id/stickies/:stickyId\` | Sticker avulso |
 | PUT | \`/trilhas/:id/stickies/:stickyId\` | Edita sticker (texto, cor, posição) |
 | DELETE | \`/trilhas/:id/stickies/:stickyId\` | Remove sticker |
-| GET | \`/trilhas/:id/context[?node=<id>][&format=json]\` | **Pacote de contexto** em markdown: objetivo, contexto, memória viva, guardrails, estado, bloco (briefing, critérios, resultado das dependências, refs, sinais) e como operar |
+| GET | \`/trilhas/:id/context[?node=<id>][&by=<nome>][&format=json]\` | **Pacote de contexto** em markdown: objetivo, contexto, memória viva, novidades dos anexos (com \`by\`), mudanças desde a última memória, guardrails, estado, bloco (briefing, critérios, resultado das dependências, refs, sinais) e como operar |
 | GET | \`/trilhas/:id/memory\` | **Memória viva** da trilha: \`{ markdown, updatedAt, updatedBy }\` |
 | PUT | \`/trilhas/:id/memory\` | Substitui o markdown da memória: \`{ markdown, by? }\` (máx 20000 chars; revise e preserve o que segue válido) |
 | GET | \`/trilhas/:id/signals\` | Lista sinais (abertos e resolvidos) |
@@ -492,7 +492,18 @@ A trilha é o quadro compartilhado entre humano e agentes. Comece SEMPRE por
   \`GET .../memory\` (ou no contexto) e revise com \`PUT .../memory { markdown, by }\`
   ao concluir um bloco ou tomar decisão relevante — preserve o que continua
   válido, registre substituições em vez de apagar, seja conciso. O último que
-  salva vence (sem histórico de versões).
+  salva vence (sem histórico de versões). Toda mudança de status de bloco feita
+  pela IA (\`PUT .../nodes/:id\` com \`status\`, incluindo \`next\`) fica pendente
+  de registro: o contexto mostra \`## Mudanças desde a última memória\` e o
+  \`next\` devolve \`memoryPending\` (aviso; não bloqueia) até um \`PUT .../memory\`
+  posterior. Mudanças feitas pela UI humana não entram nessa pendência.
+- **Novidades em anexos**: consultar o contexto com \`&by=<seu-nome>\` devolve
+  \`## Novidades em anexos\` listando refs cujo alvo (nota, skill, macro, podcast,
+  favorito, tema de Fontes) mudou desde o último contexto recebido por aquele
+  \`by\` — e marca como visto na hora (auto-ack: o próximo contexto seu não
+  repete; outro \`by\` ainda vê). A primeira leitura de cada \`by\` é baseline.
+  Sem \`by\`, não há diff de novidades. Anexos removidos aparecem como
+  "removido do acervo".
 
 ### Loop de execução
 

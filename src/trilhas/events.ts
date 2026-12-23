@@ -30,6 +30,8 @@ export type TrilhaEvent = {
   readonly nodeId?: string;
   readonly nodeTitle?: string;
   readonly by?: string;
+  // Lado que originou o evento ('api' = IA externa; ausente em antigos).
+  readonly via?: 'ui' | 'api';
   readonly type: TrilhaEventType;
   readonly detail?: string;
   readonly createdAt: string;
@@ -75,7 +77,13 @@ export const logEvent = async (
   kv: Deno.Kv,
   trilhaId: string,
   type: TrilhaEventType,
-  opts?: { nodeId?: string; nodeTitle?: string; by?: string; detail?: string },
+  opts?: {
+    nodeId?: string;
+    nodeTitle?: string;
+    by?: string;
+    via?: 'ui' | 'api';
+    detail?: string;
+  },
 ): Promise<void> => {
   const now = new Date().toISOString();
   const event: TrilhaEvent = {
@@ -84,6 +92,7 @@ export const logEvent = async (
     ...(opts?.nodeId ? { nodeId: opts.nodeId } : {}),
     ...(opts?.nodeTitle ? { nodeTitle: opts.nodeTitle } : {}),
     ...(opts?.by ? { by: opts.by } : {}),
+    ...(opts?.via ? { via: opts.via } : {}),
     type,
     ...(opts?.detail ? { detail: opts.detail } : {}),
     createdAt: now,

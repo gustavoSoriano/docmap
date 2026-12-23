@@ -598,7 +598,7 @@ document.addEventListener('keydown', (e) => {
   if (!trilhaDoc.open) return;
   if (e.key === 'Escape') {
     const otherModals = document.querySelector(
-      '#modal-overlay.visible, #trilha-embed-modal-overlay.visible, #trilha-macro-modal-overlay.visible',
+      '#modal-overlay.visible, #trilha-embed-modal-overlay.visible',
     );
     if (otherModals) return;
     e.preventDefault();

@@ -54,20 +54,40 @@ const openTrilhaEmbedFull = () => {
   TR_EMBED_OPEN[target.kind]?.(target.id);
 };
 
-// ── Macro: entrada opcional, execução e saída ──
+// ── Macro: popover ancorado no botão (entrada opcional + saída) ──
 
 let trilhaMacroCtx = null;
 
-const runTrilhaMacro = (macroId, nodeId) => {
+const positionTrilhaMacroPop = (anchor) => {
+  const pop = $('trilha-macro-pop');
+  if (!pop) return;
+  const r = anchor?.getBoundingClientRect?.();
+  const pr = pop.getBoundingClientRect();
+  const gap = 8;
+  let left = r ? r.left : (window.innerWidth - pr.width) / 2;
+  let top = r ? r.bottom + gap : 120;
+  if (r && top + pr.height > window.innerHeight - 12) {
+    top = r.top - pr.height - gap;
+  }
+  left = Math.max(12, Math.min(left, window.innerWidth - pr.width - 12));
+  top = Math.max(12, Math.min(top, window.innerHeight - pr.height - 12));
+  pop.style.left = `${left}px`;
+  pop.style.top = `${top}px`;
+};
+
+const runTrilhaMacro = (macroId, nodeId, anchor) => {
   const meta = trilhaFindMacro(macroId);
   trilhaMacroCtx = { id: macroId, nodeId: nodeId || '', ...meta };
+  const pop = $('trilha-macro-pop');
   $('trilha-macro-title').textContent = meta.title;
   $('trilha-macro-input').value = '';
   $('trilha-macro-input-label').textContent = meta.inputLabel || 'Entrada';
   $('trilha-macro-input-wrap').style.display = meta.inputLabel ? '' : 'none';
   $('trilha-macro-result').hidden = true;
   $('trilha-macro-run-label').textContent = 'Executar';
-  $('trilha-macro-modal-overlay').classList.add('visible');
+  $('trilha-macro-run-btn').disabled = false;
+  pop.hidden = false;
+  positionTrilhaMacroPop(anchor);
   if (meta.inputLabel) {
     setTimeout(() => $('trilha-macro-input')?.focus(), 60);
   } else {
@@ -75,11 +95,23 @@ const runTrilhaMacro = (macroId, nodeId) => {
   }
 };
 
-const closeTrilhaMacro = (e) => {
-  if (e && e.target !== $('trilha-macro-modal-overlay')) return;
-  $('trilha-macro-modal-overlay').classList.remove('visible');
+const closeTrilhaMacro = () => {
+  const pop = $('trilha-macro-pop');
+  if (pop) pop.hidden = true;
   trilhaMacroCtx = null;
 };
+
+document.addEventListener('mousedown', (e) => {
+  const pop = $('trilha-macro-pop');
+  if (!pop || pop.hidden) return;
+  if (pop.contains(e.target)) return;
+  closeTrilhaMacro();
+});
+
+document.addEventListener('keydown', (e) => {
+  const pop = $('trilha-macro-pop');
+  if (e.key === 'Escape' && pop && !pop.hidden) closeTrilhaMacro();
+});
 
 const submitTrilhaMacro = async (e) => {
   e?.preventDefault();

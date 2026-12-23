@@ -125,6 +125,8 @@ export type CreateRefInput = {
 export type ResolvedRef = TrilhaRef & {
   readonly title: string;
   readonly tags: readonly string[];
+  // Stamp de mudança do alvo (updatedAt/latest de Fonte). Ausente se missing.
+  readonly updatedAt?: string;
   readonly missing?: true;
   readonly extra?: Readonly<Record<string, string>>;
 };

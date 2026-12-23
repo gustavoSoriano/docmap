@@ -26011,6 +26011,247 @@ select {
   box-shadow: 0 0 0 3px var(--info-dim);
 }
 
+/* ── Folha de trabalho em tela cheia (bloco, embed) ──
+   Mesmo padrão do editor de briefing/memória, para os formulários longos
+   da trilha — sem desperdiçar tela em modal centralizado. */
+.app-modal-overlay.tr-sheet-overlay {
+  z-index: 225;
+  padding: clamp(10px, 2vw, 28px);
+}
+.app-modal-overlay.tr-sheet-overlay .app-modal.tr-sheet {
+  width: min(1040px, 100%);
+  height: 100%;
+  max-height: 100%;
+  border-radius: var(--r-xl);
+  animation: popIn .22s var(--ease);
+}
+.app-modal-overlay.tr-sheet-overlay .app-modal.tr-sheet.embed {
+  width: min(1240px, 100%);
+}
+.app-modal-overlay.tr-sheet-overlay .app-modal.tr-sheet .app-modal-body {
+  flex: 1;
+  min-height: 0;
+}
+.app-modal-overlay.tr-sheet-overlay .app-modal.tr-sheet .app-modal-actions {
+  flex-shrink: 0;
+}
+.app-modal-overlay.tr-sheet-overlay #trilha-node-details {
+  min-height: 220px;
+}
+
+/* ── Sticker: edição inline no próprio cartão do mapa ── */
+.tr-sticky.editing {
+  cursor: default;
+  user-select: auto;
+  touch-action: auto;
+  z-index: 6;
+  box-shadow: var(--sh-md);
+}
+.tr-sticky-edit {
+  width: 100%;
+  min-height: 96px;
+  padding: 8px 9px;
+  border: 1px solid var(--border-mid);
+  border-radius: var(--r-sm);
+  outline: 0;
+  resize: vertical;
+  background: var(--surface);
+  color: var(--text);
+  font-family: inherit;
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+}
+.tr-sticky-edit:focus {
+  border-color: var(--info-line);
+  box-shadow: 0 0 0 3px var(--info-dim);
+}
+.tr-sticky-edit-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+}
+.tr-sticky-edit-color {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+}
+.tr-sticky-edit-color select {
+  height: 28px;
+  padding: 0 6px;
+  border: 1px solid var(--border-mid);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: var(--text);
+  font-size: var(--fs-xs);
+}
+.tr-sticky-edit-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.tr-sticky-edit-actions .ghost-btn,
+.tr-sticky-edit-actions .tool-btn {
+  height: 28px;
+  padding: 0 8px;
+  font-size: var(--fs-xs);
+}
+
+/* ── Regra da trilha: formulário inline no Arsenal ── */
+.tr-guard-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--info-line);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+}
+.tr-guard-editor textarea {
+  width: 100%;
+  min-height: 92px;
+  padding: 8px 10px;
+  border: 1px solid var(--border-mid);
+  border-radius: var(--r-sm);
+  outline: 0;
+  resize: vertical;
+  background: var(--surface);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+}
+.tr-guard-editor textarea:focus {
+  border-color: var(--info-line);
+  box-shadow: 0 0 0 3px var(--info-dim);
+}
+.tr-guard-editor-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.tr-guard-editor-foot .tr-field-hint {
+  min-width: 0;
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+}
+.tr-guard-editor-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.tr-guard-editor-actions .ghost-btn,
+.tr-guard-editor-actions .tool-btn {
+  height: 28px;
+  padding: 0 8px;
+  font-size: var(--fs-xs);
+}
+.tr-guard-editor-preview {
+  padding-top: 6px;
+  border-top: 1px solid var(--border);
+  font-size: var(--fs-xs);
+  color: var(--text-2);
+}
+.tr-guard-editor-preview:empty {
+  display: none;
+}
+
+/* ── Macro: popover ancorado no botão (sem overlay) ── */
+.tr-macro-pop {
+  position: fixed;
+  z-index: 230;
+  width: min(420px, calc(100vw - 24px));
+  border: 1px solid var(--border-mid);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: var(--sh-lg);
+  animation: popIn .16s var(--ease);
+}
+.tr-macro-pop[hidden] {
+  display: none;
+}
+.tr-macro-pop form {
+  display: flex;
+  flex-direction: column;
+}
+.tr-macro-pop-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 10px 8px 14px;
+  border-bottom: 1px solid var(--border);
+  font-size: var(--fs-md);
+  font-weight: 650;
+  color: var(--text);
+}
+.tr-macro-pop-head button {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--text-3);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.tr-macro-pop-head button:hover {
+  background: var(--surface-3);
+  color: var(--text);
+}
+.tr-macro-pop-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  max-height: min(420px, calc(100vh - 160px));
+  overflow-y: auto;
+}
+.tr-macro-pop-body label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.tr-macro-pop-body label > span {
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+.tr-macro-pop-body input {
+  width: 100%;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--border-mid);
+  border-radius: var(--r-sm);
+  outline: 0;
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: var(--fs-sm);
+}
+.tr-macro-pop-body input:focus {
+  border-color: var(--info-line);
+  box-shadow: 0 0 0 3px var(--info-dim);
+}
+.tr-macro-pop-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  padding: 10px 14px;
+  border-top: 1px solid var(--border);
+}
+.tr-macro-pop-actions .app-secondary-btn,
+.tr-macro-pop-actions .app-primary-btn {
+  height: 32px;
+  padding: 0 12px;
+  font-size: var(--fs-sm);
+}
+
 /* ── Editor em tela cheia (briefing / memória) ── */
 .app-modal-overlay.tr-doc-overlay {
   z-index: 225;
@@ -36938,7 +37179,8 @@ body.vfab-dragging { user-select: none; }
                       <span class="tr-btn-label">Novo bloco</span>
                     </button>
                     <span class="tr-tool-sep"></span>
-                    <button class="icon-btn" onclick="openStickyModal()"
+                    <button class="icon-btn"
+                      onclick="createTrilhaStickyInline()"
                       title="Novo sticker (nota solta)"
                       data-icon="sticky"></button>
                     <button class="icon-btn" id="trilha-arsenal-btn"
@@ -37070,50 +37312,10 @@ body.vfab-dragging { user-select: none; }
           </form>
         </div>
 
-        <!-- Regra da trilha: criar/editar guardrail próprio -->
-        <div class="app-modal-overlay" id="trilha-guardrail-modal-overlay"
-          onclick="closeGuardrailModal(event)">
-          <form class="app-modal" id="trilha-guardrail-modal-form"
-            onsubmit="saveGuardrailFromModal(event)">
-            <div class="app-modal-head">
-              <span id="trilha-guardrail-title-label">Nova regra</span>
-              <button type="button" onclick="closeGuardrailModal()"
-                title="Fechar" data-icon="x"></button>
-            </div>
-            <div class="app-modal-body">
-              <input id="trilha-guardrail-edit-id" type="hidden" value="">
-              <div class="tr-field-row">
-                <div class="tr-field-text">
-                  <span class="app-field-label">Regra (markdown)</span>
-                </div>
-                <div class="seg" role="tablist" aria-label="Modo da regra">
-                  <button type="button" id="trilha-guardrail-tab-preview"
-                    onclick="setGuardrailMode('preview')">Ler</button>
-                  <button type="button" id="trilha-guardrail-tab-edit"
-                    onclick="setGuardrailMode('edit')">Editar</button>
-                </div>
-              </div>
-              <textarea id="trilha-guardrail-text" rows="8" maxlength="1500"
-                placeholder="Ex: nunca rodar DROP sem backup"
-                oninput="onGuardrailInput()"></textarea>
-              <span id="trilha-guardrail-count" class="tr-field-hint">0 / 1.500 caracteres</span>
-              <div id="trilha-guardrail-preview"></div>
-            </div>
-            <div class="app-modal-actions">
-              <button type="button" class="app-secondary-btn"
-                onclick="closeGuardrailModal()">Cancelar</button>
-              <button type="submit" class="app-primary-btn">
-                <span data-icon="check"></span>
-                <span>Salvar regra</span>
-              </button>
-            </div>
-          </form>
-        </div>
-
-        <!-- Bloco modal: criar/editar nó -->
-        <div class="app-modal-overlay" id="trilha-node-modal-overlay"
+        <!-- Bloco: ficha em folha de tela cheia (criar/editar nó) -->
+        <div class="app-modal-overlay tr-sheet-overlay" id="trilha-node-modal-overlay"
           onclick="closeNodeModal(event)">
-          <form class="app-modal wide" id="trilha-node-modal-form"
+          <form class="app-modal tr-sheet" id="trilha-node-modal-form"
             onsubmit="saveNodeFromModal(event)">
             <div class="app-modal-head">
               <span id="trilha-node-modal-title-label">Novo bloco</span>
@@ -37239,49 +37441,6 @@ body.vfab-dragging { user-select: none; }
           </form>
         </div>
 
-        <!-- Sticker modal: nota solta no mapa -->
-        <div class="app-modal-overlay" id="trilha-sticky-modal-overlay"
-          onclick="closeStickyModal(event)">
-          <form class="app-modal" id="trilha-sticky-modal-form"
-            onsubmit="saveStickyFromModal(event)">
-            <div class="app-modal-head">
-              <span id="trilha-sticky-modal-title-label">Novo sticker</span>
-              <button type="button" onclick="closeStickyModal()"
-                title="Fechar" data-icon="x"></button>
-            </div>
-            <div class="app-modal-body">
-              <input id="trilha-sticky-edit-id" type="hidden" value="">
-              <label>
-                <span>Texto</span>
-                <textarea id="trilha-sticky-text" required rows="5"
-                  maxlength="2000"
-                  placeholder="Lembrete rápido (markdown)"></textarea>
-              </label>
-              <label>
-                <span>Cor</span>
-                <select id="trilha-sticky-color">
-                  <option value="yellow">Amarelo</option>
-                  <option value="pink">Rosa</option>
-                  <option value="green">Verde</option>
-                  <option value="blue">Azul</option>
-                </select>
-              </label>
-            </div>
-            <div class="app-modal-actions">
-              <button type="button" class="app-secondary-btn danger"
-                id="trilha-sticky-delete-btn" onclick="deleteStickyFromModal()"
-                style="display:none">Excluir</button>
-              <span class="tr-spacer"></span>
-              <button type="button" class="app-secondary-btn"
-                onclick="closeStickyModal()">Cancelar</button>
-              <button type="submit" class="app-primary-btn">
-                <span data-icon="check"></span>
-                <span id="trilha-sticky-modal-submit-label">Criar sticker</span>
-              </button>
-            </div>
-          </form>
-        </div>
-
         <!-- Briefing / Memória: editor markdown em tela cheia da trilha -->
         <div class="app-modal-overlay tr-doc-overlay" id="trilha-doc-overlay"
           onclick="closeTrilhaDoc(event)">
@@ -37339,10 +37498,10 @@ body.vfab-dragging { user-select: none; }
           </div>
         </div>
 
-        <!-- Embed: abre nota/skill/macro/podcast do próprio app dentro da trilha -->
-        <div class="app-modal-overlay" id="trilha-embed-modal-overlay"
+        <!-- Embed: abre nota/skill/macro/podcast do próprio app em tela cheia -->
+        <div class="app-modal-overlay tr-sheet-overlay" id="trilha-embed-modal-overlay"
           onclick="closeTrilhaEmbed(event)">
-          <div class="app-modal embed" id="trilha-embed-modal">
+          <div class="app-modal embed tr-sheet" id="trilha-embed-modal">
             <div class="app-modal-head">
               <span id="trilha-embed-title">Artefato</span>
               <div class="tr-embed-actions">
@@ -37358,17 +37517,16 @@ body.vfab-dragging { user-select: none; }
           </div>
         </div>
 
-        <!-- Macro: entrada opcional + saída da execução -->
-        <div class="app-modal-overlay" id="trilha-macro-modal-overlay"
-          onclick="closeTrilhaMacro(event)">
-          <form class="app-modal" id="trilha-macro-modal-form"
+        <!-- Macro: popover ancorado no botão (entrada opcional + saída) -->
+        <div class="tr-macro-pop" id="trilha-macro-pop" hidden>
+          <form id="trilha-macro-modal-form"
             onsubmit="submitTrilhaMacro(event)">
-            <div class="app-modal-head">
+            <div class="tr-macro-pop-head">
               <span id="trilha-macro-title">Macro</span>
               <button type="button" onclick="closeTrilhaMacro()"
-                title="Fechar" data-icon="x"></button>
+                title="Fechar" aria-label="Fechar" data-icon="x"></button>
             </div>
-            <div class="app-modal-body">
+            <div class="tr-macro-pop-body">
               <label id="trilha-macro-input-wrap">
                 <span id="trilha-macro-input-label">Entrada</span>
                 <input id="trilha-macro-input" autocomplete="off">
@@ -37378,7 +37536,7 @@ body.vfab-dragging { user-select: none; }
                 <pre id="trilha-macro-output"></pre>
               </div>
             </div>
-            <div class="app-modal-actions">
+            <div class="tr-macro-pop-actions">
               <button type="button" class="app-secondary-btn"
                 onclick="closeTrilhaMacro()">Fechar</button>
               <button type="submit" class="app-primary-btn"
@@ -42731,9 +42889,9 @@ const copyTrilhaPrompt = () => {
     \`Você vai trabalhar na TRILHA "\${trilha.title}" do docmap (API local \${TRILHA_API}).\`,
     \`Objetivo: \${trilha.objective}\`,
     \`\`,
-    \`1. Leia o contexto (guardrails, memória viva, estado, como operar): GET \${base}/context\`,
+    \`1. Leia o contexto (guardrails, memória viva, novidades, como operar): GET \${base}/context?by=<seu-nome>\`,
     \`2. Pegue o próximo bloco: GET \${base}/next?by=<seu-nome>  (já reserva)\`,
-    \`3. Contexto do bloco: GET \${base}/context?node=<id>\`,
+    \`3. Contexto do bloco: GET \${base}/context?node=<id>&by=<seu-nome>\`,
     \`4. Heartbeat a cada ~2min; entregue em 'result' e marque done.\`,
     \`5. Memória viva: leia GET \${base}/memory e revise com PUT \${base}/memory {"markdown":"…","by":"<seu-nome>"} ao concluir bloco ou tomar decisão relevante.\`,
     \`6. Travou ou precisa de decisão? POST \${base}/signals {"kind":"blocker|warning|question|pending","text":"…","nodeId":"<id>","by":"<seu-nome>"}\`,
@@ -42750,7 +42908,7 @@ const copyTrilhaNodePackage = (nodeId) => {
     \`Execute UM BLOCO da TRILHA "\${trilha.title}" do docmap (API local \${TRILHA_API}).\`,
     \`Bloco: \${node?.title || nodeId} (id: \${nodeId})\`,
     \`\`,
-    \`Leia tudo em: GET \${base}/context?node=\${nodeId}\`,
+    \`Leia tudo em: GET \${base}/context?node=\${nodeId}&by=<seu-nome>\`,
     \`(guardrails obrigatórios, briefing, critérios, resultado das dependências, referências e como operar).\`,
     \`Faça claim com seu nome, heartbeat a cada ~2min, relate em 'result' e conclua. Travou? POST \${base}/signals.\`,
   ].join('\\n'), 'Pacote do bloco copiado');
@@ -43385,9 +43543,49 @@ const renderTrilhaEdges = () => {
     </defs>\${edges}\`;
 };
 
+// Sticker em edição inline (mapa) e id do recém-criado (para descartar no cancelar).
+let editingTrilhaStickyId = null;
+let newTrilhaStickyDraftId = null;
+
+const TR_STICKY_COLORS = [
+  ['yellow', 'Amarelo'],
+  ['pink', 'Rosa'],
+  ['green', 'Verde'],
+  ['blue', 'Azul'],
+];
+
+const renderTrilhaStickyEdit = (s) => \`<div class="tr-sticky c-\${
+  escHtml(s.color || 'yellow')
+} editing selected" data-sticky-id="\${s.id}"
+  style="left:\${s.position.x}px;top:\${s.position.y}px">
+  <textarea class="tr-sticky-edit" maxlength="2000"
+    placeholder="Lembrete rápido (markdown)" aria-label="Texto do sticker">\${
+  escHtml(s.text || '')
+}</textarea>
+  <div class="tr-sticky-edit-row">
+    <label class="tr-sticky-edit-color">
+      <span>Cor</span>
+      <select aria-label="Cor do sticker">\${
+  TR_STICKY_COLORS.map(([color, label]) =>
+    \`<option value="\${color}"\${
+      (s.color || 'yellow') === color ? ' selected' : ''
+    }>\${label}</option>\`
+  ).join('')
+}</select>
+    </label>
+    <div class="tr-sticky-edit-actions">
+      <button type="button" class="ghost-btn"
+        onclick="cancelTrilhaStickyEdit()">Cancelar</button>
+      <button type="button" class="tool-btn primary"
+        onclick="saveTrilhaStickyInline('\${s.id}')">\${ICON('check')} Salvar</button>
+    </div>
+  </div>
+</div>\`;
+
 const renderTrilhaStickies = () => {
   const el = $('trilha-stickies');
   el.innerHTML = currentTrilhaDetail.stickies.map((s) => {
+    if (s.id === editingTrilhaStickyId) return renderTrilhaStickyEdit(s);
     const selected = s.id === selectedTrilhaStickyId;
     return \`<div class="tr-sticky c-\${escHtml(s.color || 'yellow')}\${selected ? ' selected' : ''}"
       data-sticky-id="\${s.id}" title="Duplo clique para editar"
@@ -43601,7 +43799,11 @@ const bindTrilhaMap = () => {
   nodesEl.querySelectorAll('[data-run-macro]').forEach((btn) => {
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
-      runTrilhaMacro(btn.dataset.runMacro, btn.closest('.tr-node')?.dataset.nodeId);
+      runTrilhaMacro(
+        btn.dataset.runMacro,
+        btn.closest('.tr-node')?.dataset.nodeId,
+        btn,
+      );
     });
   });
   nodesEl.querySelectorAll('[data-copy-id]').forEach((btn) => {
@@ -43758,6 +43960,94 @@ const saveTrilhaStickyPosition = async (stickyId, position) => {
   }
 };
 
+const focusTrilhaStickyEditor = () => {
+  setTimeout(() => {
+    const ta = document.querySelector('.tr-sticky.editing .tr-sticky-edit');
+    ta?.focus();
+    ta?.select();
+  }, 40);
+};
+
+const startTrilhaStickyEdit = (id) => {
+  if (!trilhaStickyById(id)) return;
+  editingTrilhaStickyId = id;
+  selectedTrilhaNodeId = null;
+  selectedTrilhaStickyId = id;
+  renderTrilhaMap();
+  renderTrilhaRail();
+  focusTrilhaStickyEditor();
+};
+
+const cancelTrilhaStickyEdit = async () => {
+  const id = editingTrilhaStickyId;
+  editingTrilhaStickyId = null;
+  if (id && id === newTrilhaStickyDraftId && currentTrilhaDetail) {
+    newTrilhaStickyDraftId = null;
+    try {
+      await fetch(\`/trilhas/\${currentTrilhaDetail.trilha.id}/stickies/\${id}\`, {
+        method: 'DELETE',
+      });
+    } catch { /* o sticker vazio some no próximo refresh */ }
+    await refreshCurrentTrilha();
+    return;
+  }
+  newTrilhaStickyDraftId = null;
+  renderTrilhaMap();
+  renderTrilhaRail();
+};
+
+const saveTrilhaStickyInline = async (id) => {
+  if (!currentTrilhaDetail) return;
+  const card = document.querySelector('.tr-sticky.editing');
+  const text = (card?.querySelector('.tr-sticky-edit')?.value || '').trim();
+  const color = card?.querySelector('.tr-sticky-edit-color select')?.value ||
+    'yellow';
+  if (!text) {
+    card?.querySelector('.tr-sticky-edit')?.focus();
+    toast('Escreva o texto do sticker');
+    return;
+  }
+  try {
+    const res = await fetch(
+      \`/trilhas/\${currentTrilhaDetail.trilha.id}/stickies/\${id}\`,
+      {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text, color }),
+      },
+    );
+    if (!res.ok) throw new Error(await res.text());
+    editingTrilhaStickyId = null;
+    newTrilhaStickyDraftId = null;
+    await refreshCurrentTrilha();
+    toast('Sticker atualizado');
+  } catch (err) {
+    toast(err.message || 'Falha ao salvar sticker');
+  }
+};
+
+const createTrilhaStickyInline = async () => {
+  if (!currentTrilhaDetail) return;
+  try {
+    const res = await fetch(
+      \`/trilhas/\${currentTrilhaDetail.trilha.id}/stickies\`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: 'Novo sticker' }),
+      },
+    );
+    if (!res.ok) throw new Error(await res.text());
+    const created = await res.json();
+    newTrilhaStickyDraftId = created.id;
+    await refreshCurrentTrilha();
+    startTrilhaStickyEdit(created.id);
+    toast('Sticker criado — edite o texto');
+  } catch (err) {
+    toast(err.message || 'Falha ao criar sticker');
+  }
+};
+
 const bindTrilhaStickies = () => {
   const box = $('trilha-stickies');
   if (!box) return;
@@ -43768,6 +44058,7 @@ const bindTrilhaStickies = () => {
     });
   });
   box.querySelectorAll('.tr-sticky').forEach((el) => {
+    if (el.classList.contains('editing')) return;
     let startX = 0;
     let startY = 0;
     let baseX = 0;
@@ -43775,7 +44066,7 @@ const bindTrilhaStickies = () => {
     let dragging = false;
     const id = el.dataset.stickyId;
     el.addEventListener('pointerdown', (e) => {
-      if (e.target.closest('button')) return;
+      if (e.target.closest('button, textarea, select, input')) return;
       dragging = true;
       trDragging = true;
       startX = e.clientX;
@@ -43818,79 +44109,15 @@ const bindTrilhaStickies = () => {
       }
     });
     el.addEventListener('dblclick', (e) => {
-      if (e.target.closest('button')) return;
-      selectedTrilhaNodeId = null;
-      selectedTrilhaStickyId = id;
-      renderTrilhaMap();
-      renderTrilhaRail();
-      openStickyModal(id);
+      if (e.target.closest('button, textarea, select, input')) return;
+      startTrilhaStickyEdit(id);
     });
   });
 };
 
 </script>
     <script>
-// ════ Trilhas — blocos e stickers: modais e ações ════
-
-const openStickyModal = (id) => {
-  if (!currentTrilhaDetail) return;
-  const s = id ? trilhaStickyById(id) : null;
-  $('trilha-sticky-edit-id').value = s?.id || '';
-  $('trilha-sticky-text').value = s?.text || '';
-  $('trilha-sticky-color').value = s?.color || 'yellow';
-  $('trilha-sticky-modal-title-label').textContent = s
-    ? 'Editar sticker'
-    : 'Novo sticker';
-  $('trilha-sticky-modal-submit-label').textContent = s ? 'Salvar' : 'Criar sticker';
-  $('trilha-sticky-delete-btn').style.display = s ? '' : 'none';
-  $('trilha-sticky-modal-overlay').classList.add('visible');
-  setTimeout(() => $('trilha-sticky-text')?.focus(), 60);
-};
-
-const closeStickyModal = (e) => {
-  if (e && e.target !== $('trilha-sticky-modal-overlay')) return;
-  $('trilha-sticky-modal-overlay').classList.remove('visible');
-};
-
-const saveStickyFromModal = async (e) => {
-  e.preventDefault();
-  if (!currentTrilhaDetail) return;
-  const { trilha } = currentTrilhaDetail;
-  const id = $('trilha-sticky-edit-id').value;
-  const body = {
-    text: $('trilha-sticky-text').value.trim(),
-    color: $('trilha-sticky-color').value,
-  };
-  if (!body.text) {
-    toast('Escreva o texto do sticker');
-    return;
-  }
-  try {
-    const res = await fetch(
-      id ? \`/trilhas/\${trilha.id}/stickies/\${id}\` : \`/trilhas/\${trilha.id}/stickies\`,
-      {
-        method: id ? 'PUT' : 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body),
-      },
-    );
-    if (!res.ok) throw new Error(await res.text());
-    const saved = await res.json();
-    $('trilha-sticky-modal-overlay').classList.remove('visible');
-    selectedTrilhaNodeId = null;
-    selectedTrilhaStickyId = saved.id || id;
-    await refreshCurrentTrilha();
-  } catch (err) {
-    toast(err.message || 'Falha ao salvar sticker');
-  }
-};
-
-const deleteStickyFromModal = async () => {
-  const id = $('trilha-sticky-edit-id').value;
-  if (!id) return;
-  $('trilha-sticky-modal-overlay').classList.remove('visible');
-  await deleteTrilhaSticky(id);
-};
+// ════ Trilhas — blocos e stickers: ações ════
 
 const deleteTrilhaSticky = async (id) => {
   if (!currentTrilhaDetail || !id) return;
@@ -44839,7 +45066,7 @@ const trilhaDockItem = (item) => {
     ? '<span class="tr-guard-badge" title="Ativo pela tag da trilha (i-guardrail)">por tag</span>'
     : '';
   const run = item.kind === 'macro' && !item.missing
-    ? \`<button type="button" class="icon-btn" onclick="runTrilhaMacro('\${item.id}')" title="Executar macro">\${ICON('play')}</button>\`
+    ? \`<button type="button" class="icon-btn" onclick="runTrilhaMacro('\${item.id}', '', this)" title="Executar macro">\${ICON('play')}</button>\`
     : '';
   if (item.missing) {
     return \`<div class="tr-dock-item missing"><div class="tr-dock-line"><span class="tr-dock-open">\${ICON('alert-triangle')}<span>\${escHtml(item.title)}</span></span></div>
@@ -44882,9 +45109,10 @@ const trilhaLinkedHtml = (node) => {
   const { trilha } = currentTrilhaDetail;
   const refs = currentTrilhaDetail.refs;
   const own = (trilha.guardrails || []).map((g) =>
-    \`<div class="tr-dock-item"><div class="tr-dock-line"><button type="button" class="tr-dock-open" onclick="openGuardrailModal('\${g.id}')" title="Editar regra">\${ICON('shield')}<span>\${escHtml(g.text.slice(0, 120))}</span></button><button type="button" class="icon-btn danger" onclick="deleteTrilhaGuardrail('\${g.id}')" title="Apagar regra">\${ICON('x')}</button></div></div>\`
+    \`<div class="tr-dock-item"><div class="tr-dock-line"><button type="button" class="tr-dock-open" onclick="openGuardrailEditor('\${g.id}')" title="Editar regra">\${ICON('shield')}<span>\${escHtml(g.text.slice(0, 120))}</span></button><button type="button" class="icon-btn danger" onclick="deleteTrilhaGuardrail('\${g.id}')" title="Apagar regra">\${ICON('x')}</button></div></div>\`
   ).join('');
-  const ownSec = \`<section class="tr-dock-sec"><div class="tr-dock-sec-h">\${ICON('shield')}<span>Regras da trilha</span><span class="chip">\${(trilha.guardrails || []).length}</span><button type="button" class="ghost-btn" onclick="openGuardrailModal()">+ nova regra</button></div>\${own || '<div class="tr-dock-hint">Sem regras próprias — crie a primeira.</div>'}</section>\`;
+  const ownForm = trilhaGuardrailDraft ? renderGuardrailInlineForm() : '';
+  const ownSec = \`<section class="tr-dock-sec"><div class="tr-dock-sec-h">\${ICON('shield')}<span>Regras da trilha</span><span class="chip">\${(trilha.guardrails || []).length}</span><button type="button" class="ghost-btn" onclick="openGuardrailEditor()">+ nova regra</button></div>\${ownForm}\${own || '<div class="tr-dock-hint">Sem regras próprias — crie a primeira.</div>'}</section>\`;
   const pinned = refs.filter((r) => !r.nodeId).map(trilhaItemFromRef);
   const here = node ? refs.filter((r) => r.nodeId === node.id).map(trilhaItemFromRef) : [];
   const byTag = (trilhaArsenalData?.guardrails || []).filter((g) => g.via === 'tag' && !g.pinned);
@@ -44961,65 +45189,72 @@ const unlinkTrilhaRef = async (refId, scope) => {
   toast(\`Vínculo removido d\${scope}\`);
 };
 
-// ── Guardrails próprios: modal com markdown, lista no arsenal ──
+// ── Guardrails próprios: formulário inline no Arsenal ──
 
-let guardrailMode = 'edit';
+// Draft aberto no painel (um por vez). null = nenhum editor inline aberto.
+let trilhaGuardrailDraft = null;
 
-const renderGuardrailPreview = () => {
-  const ta = $('trilha-guardrail-text');
-  const pv = $('trilha-guardrail-preview');
-  if (!ta || !pv) return;
-  pv.innerHTML = renderMarkdown(ta.value);
+const renderGuardrailInlineForm = () => {
+  const d = trilhaGuardrailDraft;
+  if (!d) return '';
+  return \`<div class="tr-guard-editor">
+    <textarea id="trilha-guardrail-inline-text" rows="4" maxlength="1500"
+      placeholder="Ex: nunca rodar DROP sem backup (markdown)"
+      aria-label="Texto da regra"
+      oninput="onGuardrailInlineInput(this.value)">\${escHtml(d.text)}</textarea>
+    <div class="tr-guard-editor-preview note-prose"
+      id="trilha-guardrail-inline-preview">\${renderMarkdown(d.text)}</div>
+    <div class="tr-guard-editor-foot">
+      <span class="tr-field-hint"
+        id="trilha-guardrail-inline-count">\${d.text.length.toLocaleString('pt-BR')} / 1.500 caracteres</span>
+      <div class="tr-guard-editor-actions">
+        <button type="button" class="ghost-btn"
+          onclick="cancelGuardrailEditor()">Cancelar</button>
+        <button type="button" class="tool-btn primary"
+          onclick="saveGuardrailInline()">\${ICON('check')} Salvar</button>
+      </div>
+    </div>
+  </div>\`;
 };
 
-const setGuardrailMode = (mode) => {
-  guardrailMode = mode === 'preview' ? 'preview' : 'edit';
-  const ta = $('trilha-guardrail-text');
-  const pv = $('trilha-guardrail-preview');
-  if (!ta || !pv) return;
-  const edit = guardrailMode === 'edit';
-  ta.style.display = edit ? '' : 'none';
-  pv.classList.toggle('visible', !edit);
-  $('trilha-guardrail-tab-preview')?.classList.toggle('on', !edit);
-  $('trilha-guardrail-tab-edit')?.classList.toggle('on', edit);
-  if (!edit) renderGuardrailPreview();
+const openGuardrailEditor = (gid) => {
+  const g = gid
+    ? (currentTrilhaDetail?.trilha.guardrails || []).find((x) => x.id === gid)
+    : null;
+  trilhaGuardrailDraft = { id: g?.id || '', text: g?.text || '' };
+  renderTrilhaArsenal();
+  setTimeout(() => $('trilha-guardrail-inline-text')?.focus(), 40);
 };
 
-const onGuardrailInput = () => {
-  $('trilha-guardrail-count').textContent = \`\${$('trilha-guardrail-text').value.length.toLocaleString('pt-BR')} / 1.500 caracteres\`;
-  if (guardrailMode === 'edit') renderGuardrailPreview();
+const cancelGuardrailEditor = () => {
+  trilhaGuardrailDraft = null;
+  renderTrilhaArsenal();
 };
 
-const openGuardrailModal = (gid) => {
-  const g = gid ? (currentTrilhaDetail?.trilha.guardrails || []).find((x) => x.id === gid) : null;
-  $('trilha-guardrail-edit-id').value = g?.id || '';
-  $('trilha-guardrail-text').value = g?.text || '';
-  onGuardrailInput();
-  $('trilha-guardrail-title-label').textContent = g ? 'Editar regra' : 'Nova regra';
-  $('trilha-guardrail-modal-overlay').classList.add('visible');
-  setGuardrailMode(g ? 'preview' : 'edit');
-  setTimeout(() => $('trilha-guardrail-text')?.focus(), 60);
-};
-
-const closeGuardrailModal = (e) => {
-  if (e && e.target !== $('trilha-guardrail-modal-overlay')) return;
-  $('trilha-guardrail-modal-overlay').classList.remove('visible');
-};
-
-const saveGuardrailFromModal = async (e) => {
-  e.preventDefault();
-  if (!currentTrilhaDetail) return;
-  const gid = $('trilha-guardrail-edit-id').value;
-  const text = $('trilha-guardrail-text').value.trim();
-  if (!text) { $('trilha-guardrail-text').focus(); return; }
-  const cur = (currentTrilhaDetail.trilha.guardrails || []).map((g) => g.text);
-  let next;
-  if (gid) {
-    next = (currentTrilhaDetail.trilha.guardrails || []).map((g) =>
-      g.id === gid ? text : g.text);
-  } else {
-    next = [...cur, text];
+const onGuardrailInlineInput = (value) => {
+  if (trilhaGuardrailDraft) trilhaGuardrailDraft.text = value;
+  const count = $('trilha-guardrail-inline-count');
+  if (count) {
+    count.textContent = \`\${value.length.toLocaleString('pt-BR')} / 1.500 caracteres\`;
   }
+  const pv = $('trilha-guardrail-inline-preview');
+  if (pv) pv.innerHTML = renderMarkdown(value);
+};
+
+const saveGuardrailInline = async () => {
+  if (!currentTrilhaDetail || !trilhaGuardrailDraft) return;
+  const gid = trilhaGuardrailDraft.id;
+  const text = trilhaGuardrailDraft.text.trim();
+  if (!text) {
+    $('trilha-guardrail-inline-text')?.focus();
+    return;
+  }
+  const cur = (currentTrilhaDetail.trilha.guardrails || []).map((g) => g.text);
+  const next = gid
+    ? (currentTrilhaDetail.trilha.guardrails || []).map((g) =>
+      g.id === gid ? text : g.text
+    )
+    : [...cur, text];
   try {
     const res = await fetch(\`/trilhas/\${currentTrilhaDetail.trilha.id}\`, {
       method: 'PUT',
@@ -45027,7 +45262,7 @@ const saveGuardrailFromModal = async (e) => {
       body: JSON.stringify({ guardrails: next }),
     });
     if (!res.ok) throw new Error(await res.text());
-    $('trilha-guardrail-modal-overlay').classList.remove('visible');
+    trilhaGuardrailDraft = null;
     await refreshCurrentTrilha();
     toast(gid ? 'Regra atualizada' : 'Regra criada');
   } catch (err) {
@@ -45047,6 +45282,7 @@ const deleteTrilhaGuardrail = async (gid) => {
     body: JSON.stringify({ guardrails: next }),
   });
   if (!res.ok) return toast('Falha ao apagar');
+  if (trilhaGuardrailDraft?.id === gid) trilhaGuardrailDraft = null;
   await refreshCurrentTrilha();
   toast('Regra apagada');
 };
@@ -45057,7 +45293,7 @@ const trilhaRefRow = (ref, inherited = false) => \`
     <button type="button" class="tr-dock-open" \${ref.missing ? 'disabled' : \`onclick="openTrilhaArtifact('\${ref.kind}','\${ref.targetId}')"\`} title="\${escHtml(ref.title)}">
       \${ICON(ref.role === 'guardrail' ? 'shield' : TR_REF_ICON[ref.kind])}<span>\${escHtml(ref.title)}</span>
     </button>
-    \${ref.kind === 'macro' && !ref.missing ? \`<button type="button" class="icon-btn" onclick="runTrilhaMacro('\${ref.targetId}','\${ref.nodeId || ''}')" title="Executar macro">\${ICON('play')}</button>\` : ''}
+    \${ref.kind === 'macro' && !ref.missing ? \`<button type="button" class="icon-btn" onclick="runTrilhaMacro('\${ref.targetId}','\${ref.nodeId || ''}', this)" title="Executar macro">\${ICON('play')}</button>\` : ''}
     <button type="button" class="icon-btn danger" onclick="unlinkTrilhaRef('\${ref.id}','\${inherited ? 'a trilha' : 'o bloco'}')" title="\${inherited ? 'Remover da trilha inteira' : 'Remover do bloco'}">\${ICON('x')}</button>
   </div>\`;
 
@@ -45127,20 +45363,40 @@ const openTrilhaEmbedFull = () => {
   TR_EMBED_OPEN[target.kind]?.(target.id);
 };
 
-// ── Macro: entrada opcional, execução e saída ──
+// ── Macro: popover ancorado no botão (entrada opcional + saída) ──
 
 let trilhaMacroCtx = null;
 
-const runTrilhaMacro = (macroId, nodeId) => {
+const positionTrilhaMacroPop = (anchor) => {
+  const pop = $('trilha-macro-pop');
+  if (!pop) return;
+  const r = anchor?.getBoundingClientRect?.();
+  const pr = pop.getBoundingClientRect();
+  const gap = 8;
+  let left = r ? r.left : (window.innerWidth - pr.width) / 2;
+  let top = r ? r.bottom + gap : 120;
+  if (r && top + pr.height > window.innerHeight - 12) {
+    top = r.top - pr.height - gap;
+  }
+  left = Math.max(12, Math.min(left, window.innerWidth - pr.width - 12));
+  top = Math.max(12, Math.min(top, window.innerHeight - pr.height - 12));
+  pop.style.left = \`\${left}px\`;
+  pop.style.top = \`\${top}px\`;
+};
+
+const runTrilhaMacro = (macroId, nodeId, anchor) => {
   const meta = trilhaFindMacro(macroId);
   trilhaMacroCtx = { id: macroId, nodeId: nodeId || '', ...meta };
+  const pop = $('trilha-macro-pop');
   $('trilha-macro-title').textContent = meta.title;
   $('trilha-macro-input').value = '';
   $('trilha-macro-input-label').textContent = meta.inputLabel || 'Entrada';
   $('trilha-macro-input-wrap').style.display = meta.inputLabel ? '' : 'none';
   $('trilha-macro-result').hidden = true;
   $('trilha-macro-run-label').textContent = 'Executar';
-  $('trilha-macro-modal-overlay').classList.add('visible');
+  $('trilha-macro-run-btn').disabled = false;
+  pop.hidden = false;
+  positionTrilhaMacroPop(anchor);
   if (meta.inputLabel) {
     setTimeout(() => $('trilha-macro-input')?.focus(), 60);
   } else {
@@ -45148,11 +45404,23 @@ const runTrilhaMacro = (macroId, nodeId) => {
   }
 };
 
-const closeTrilhaMacro = (e) => {
-  if (e && e.target !== $('trilha-macro-modal-overlay')) return;
-  $('trilha-macro-modal-overlay').classList.remove('visible');
+const closeTrilhaMacro = () => {
+  const pop = $('trilha-macro-pop');
+  if (pop) pop.hidden = true;
   trilhaMacroCtx = null;
 };
+
+document.addEventListener('mousedown', (e) => {
+  const pop = $('trilha-macro-pop');
+  if (!pop || pop.hidden) return;
+  if (pop.contains(e.target)) return;
+  closeTrilhaMacro();
+});
+
+document.addEventListener('keydown', (e) => {
+  const pop = $('trilha-macro-pop');
+  if (e.key === 'Escape' && pop && !pop.hidden) closeTrilhaMacro();
+});
 
 const submitTrilhaMacro = async (e) => {
   e?.preventDefault();
@@ -45794,7 +46062,7 @@ document.addEventListener('keydown', (e) => {
   if (!trilhaDoc.open) return;
   if (e.key === 'Escape') {
     const otherModals = document.querySelector(
-      '#modal-overlay.visible, #trilha-embed-modal-overlay.visible, #trilha-macro-modal-overlay.visible',
+      '#modal-overlay.visible, #trilha-embed-modal-overlay.visible',
     );
     if (otherModals) return;
     e.preventDefault();
@@ -45853,7 +46121,7 @@ if (trDocSurfaceEl) {
 // Nunca redesenha durante arrasto, modal aberto, digitação ou requisição em voo.
 
 const TR_FALLBACK_POLL_MS = 15000;
-const TR_EDITING_FORMS = '#trilha-modal-form, #trilha-node-modal-form, #trilha-sticky-modal-form, #trilha-rail-body, #trilha-arsenal, #trilha-objective, #trilha-doc-overlay';
+const TR_EDITING_FORMS = '#trilha-modal-form, #trilha-node-modal-form, #trilha-rail-body, #trilha-arsenal, #trilha-stickies, #trilha-objective, #trilha-doc-overlay';
 
 let trilhaStream = null;
 let trilhaFallbackTimer = null;
@@ -45873,7 +46141,7 @@ const trilhaSignature = (detail) => JSON.stringify({
 });
 
 const trilhaModalOpen = () => !!document.querySelector(
-  '#trilha-modal-overlay.visible, #trilha-node-modal-overlay.visible, #trilha-sticky-modal-overlay.visible, #trilha-embed-modal-overlay.visible, #trilha-macro-modal-overlay.visible, #trilha-doc-overlay.visible, #modal-overlay.visible, #fav-modal-overlay.visible',
+  '#trilha-modal-overlay.visible, #trilha-node-modal-overlay.visible, #trilha-embed-modal-overlay.visible, #trilha-doc-overlay.visible, #modal-overlay.visible, #fav-modal-overlay.visible',
 );
 
 const trilhaMemorySig = (m) =>
@@ -45887,7 +46155,10 @@ const trilhaTypingNow = () => {
 // Devolve true se atualizou (ou não havia nada novo); false se adiou.
 const pollTrilhaOnce = async () => {
   if (!currentTrilhaDetail || currentMode !== 'trilhas') return true;
-  if (trBusy || trDragging || trilhaModalOpen() || trilhaTypingNow()) return false;
+  if (
+    trBusy || trDragging || trilhaModalOpen() || trilhaTypingNow() ||
+    editingTrilhaStickyId !== null || trilhaGuardrailDraft !== null
+  ) return false;
   trBusy = true;
   try {
     const id = currentTrilhaDetail.trilha.id;

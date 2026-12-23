@@ -1,6 +1,6 @@
 ---
 name: docmap
-version: 13.9.0
+version: 13.11.0
 description: >
   Bootstrap da Headless API local do docmap desktop. Use para descobrir as
   instruções atualizadas via GET /headless/capabilities e /headless/manual,

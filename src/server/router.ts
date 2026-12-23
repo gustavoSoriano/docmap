@@ -36,7 +36,7 @@ export const createRouter = (deps: HandlerDeps) => {
   const favorites = favoritesHandler(deps.kv);
   const podcasts = podcastsHandler(deps.kv);
   const canvas = createCanvasHandler(deps, 'ui');
-  const trilhas = trilhasHandler(deps.kv);
+  const trilhas = trilhasHandler(deps.kv, 'ui');
   const monitors = monitorsHandler(deps.kv, 'ui');
   const sources = sourcesHandler(deps.kv, 'ui');
   const voice = voiceHandler('ui');

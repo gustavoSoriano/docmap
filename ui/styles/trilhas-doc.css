@@ -38,6 +38,247 @@
   box-shadow: 0 0 0 3px var(--info-dim);
 }
 
+/* ── Folha de trabalho em tela cheia (bloco, embed) ──
+   Mesmo padrão do editor de briefing/memória, para os formulários longos
+   da trilha — sem desperdiçar tela em modal centralizado. */
+.app-modal-overlay.tr-sheet-overlay {
+  z-index: 225;
+  padding: clamp(10px, 2vw, 28px);
+}
+.app-modal-overlay.tr-sheet-overlay .app-modal.tr-sheet {
+  width: min(1040px, 100%);
+  height: 100%;
+  max-height: 100%;
+  border-radius: var(--r-xl);
+  animation: popIn .22s var(--ease);
+}
+.app-modal-overlay.tr-sheet-overlay .app-modal.tr-sheet.embed {
+  width: min(1240px, 100%);
+}
+.app-modal-overlay.tr-sheet-overlay .app-modal.tr-sheet .app-modal-body {
+  flex: 1;
+  min-height: 0;
+}
+.app-modal-overlay.tr-sheet-overlay .app-modal.tr-sheet .app-modal-actions {
+  flex-shrink: 0;
+}
+.app-modal-overlay.tr-sheet-overlay #trilha-node-details {
+  min-height: 220px;
+}
+
+/* ── Sticker: edição inline no próprio cartão do mapa ── */
+.tr-sticky.editing {
+  cursor: default;
+  user-select: auto;
+  touch-action: auto;
+  z-index: 6;
+  box-shadow: var(--sh-md);
+}
+.tr-sticky-edit {
+  width: 100%;
+  min-height: 96px;
+  padding: 8px 9px;
+  border: 1px solid var(--border-mid);
+  border-radius: var(--r-sm);
+  outline: 0;
+  resize: vertical;
+  background: var(--surface);
+  color: var(--text);
+  font-family: inherit;
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+}
+.tr-sticky-edit:focus {
+  border-color: var(--info-line);
+  box-shadow: 0 0 0 3px var(--info-dim);
+}
+.tr-sticky-edit-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+}
+.tr-sticky-edit-color {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+}
+.tr-sticky-edit-color select {
+  height: 28px;
+  padding: 0 6px;
+  border: 1px solid var(--border-mid);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: var(--text);
+  font-size: var(--fs-xs);
+}
+.tr-sticky-edit-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.tr-sticky-edit-actions .ghost-btn,
+.tr-sticky-edit-actions .tool-btn {
+  height: 28px;
+  padding: 0 8px;
+  font-size: var(--fs-xs);
+}
+
+/* ── Regra da trilha: formulário inline no Arsenal ── */
+.tr-guard-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--info-line);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+}
+.tr-guard-editor textarea {
+  width: 100%;
+  min-height: 92px;
+  padding: 8px 10px;
+  border: 1px solid var(--border-mid);
+  border-radius: var(--r-sm);
+  outline: 0;
+  resize: vertical;
+  background: var(--surface);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+}
+.tr-guard-editor textarea:focus {
+  border-color: var(--info-line);
+  box-shadow: 0 0 0 3px var(--info-dim);
+}
+.tr-guard-editor-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.tr-guard-editor-foot .tr-field-hint {
+  min-width: 0;
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+}
+.tr-guard-editor-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.tr-guard-editor-actions .ghost-btn,
+.tr-guard-editor-actions .tool-btn {
+  height: 28px;
+  padding: 0 8px;
+  font-size: var(--fs-xs);
+}
+.tr-guard-editor-preview {
+  padding-top: 6px;
+  border-top: 1px solid var(--border);
+  font-size: var(--fs-xs);
+  color: var(--text-2);
+}
+.tr-guard-editor-preview:empty {
+  display: none;
+}
+
+/* ── Macro: popover ancorado no botão (sem overlay) ── */
+.tr-macro-pop {
+  position: fixed;
+  z-index: 230;
+  width: min(420px, calc(100vw - 24px));
+  border: 1px solid var(--border-mid);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: var(--sh-lg);
+  animation: popIn .16s var(--ease);
+}
+.tr-macro-pop[hidden] {
+  display: none;
+}
+.tr-macro-pop form {
+  display: flex;
+  flex-direction: column;
+}
+.tr-macro-pop-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 10px 8px 14px;
+  border-bottom: 1px solid var(--border);
+  font-size: var(--fs-md);
+  font-weight: 650;
+  color: var(--text);
+}
+.tr-macro-pop-head button {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--text-3);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.tr-macro-pop-head button:hover {
+  background: var(--surface-3);
+  color: var(--text);
+}
+.tr-macro-pop-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  max-height: min(420px, calc(100vh - 160px));
+  overflow-y: auto;
+}
+.tr-macro-pop-body label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.tr-macro-pop-body label > span {
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+.tr-macro-pop-body input {
+  width: 100%;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--border-mid);
+  border-radius: var(--r-sm);
+  outline: 0;
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: var(--fs-sm);
+}
+.tr-macro-pop-body input:focus {
+  border-color: var(--info-line);
+  box-shadow: 0 0 0 3px var(--info-dim);
+}
+.tr-macro-pop-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  padding: 10px 14px;
+  border-top: 1px solid var(--border);
+}
+.tr-macro-pop-actions .app-secondary-btn,
+.tr-macro-pop-actions .app-primary-btn {
+  height: 32px;
+  padding: 0 12px;
+  font-size: var(--fs-sm);
+}
+
 /* ── Editor em tela cheia (briefing / memória) ── */
 .app-modal-overlay.tr-doc-overlay {
   z-index: 225;

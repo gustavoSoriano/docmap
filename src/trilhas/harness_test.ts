@@ -5,7 +5,7 @@ import { ensureTags } from '../tags/store.ts';
 import { buildAttention, buildHealth } from './attention.ts';
 import { autoLayout, LAYOUT } from './layout.ts';
 import { trilhasHandler } from './handler.ts';
-import { createNote } from '../notes/store.ts';
+import { createNote, deleteNote, updateNote } from '../notes/store.ts';
 import { createSkill } from '../skills/store.ts';
 import type { TrilhaNode } from './types.ts';
 
@@ -20,13 +20,14 @@ type Json = Record<string, unknown>;
 
 const withApi = async (
   run: (call: Call, kv: Deno.Kv) => Promise<void>,
+  side: 'ui' | 'api' = 'ui',
 ): Promise<void> => {
   const dir = await Deno.makeTempDir({ prefix: 'docmap-harness-' });
   const kv = await Deno.openKv(`${dir}/test.sqlite3`);
   try {
     // O vocabulário de tags é gerenciado: registra antes dos POSTs.
     await ensureTags(kv, ['focal', 'i-guardrail'], 'human');
-    const handler = trilhasHandler(kv);
+    const handler = trilhasHandler(kv, side);
     const call: Call = async (method, path, body) => {
       const url = new URL(`http://127.0.0.1:3333${path}`);
       const res = await handler(
@@ -357,6 +358,111 @@ Deno.test('memória viva: GET/PUT, entra no contexto e some com a trilha', async
       'memória some junto com a trilha',
     );
   });
+});
+
+Deno.test('novidades em anexos: por by, uma vez, com baseline e remoção', async () => {
+  await withApi(async (call, kv) => {
+    const { id } = await setup(call);
+    const note = await createNote(kv, {
+      title: 'Nota anexa',
+      content: 'v1',
+      tags: ['focal'],
+    });
+    const ref = await call('POST', `/trilhas/${id}/refs`, {
+      kind: 'note',
+      targetId: note.id,
+    });
+    assert(ref.status === 201, 'ref anexado');
+    const codex0 = await call('GET', `/trilhas/${id}/context?by=codex`);
+    assert(!codex0.text.includes('Novidades em anexos'), 'baseline sem novidade');
+    const claude0 = await call('GET', `/trilhas/${id}/context?by=claude`);
+    assert(!claude0.text.includes('Novidades em anexos'), 'outro by baseline');
+    await new Promise((r) => setTimeout(r, 3));
+    await updateNote(kv, note.id, { title: 'Nota revisada', content: 'v2' });
+    const codex1 = await call('GET', `/trilhas/${id}/context?by=codex`);
+    assert(
+      codex1.text.includes('## Novidades em anexos') &&
+        codex1.text.includes('Nota revisada') &&
+        codex1.text.includes(`GET /notes/${note.id}`),
+      'codex vê a nota atualizada com hint',
+    );
+    const codex2 = await call('GET', `/trilhas/${id}/context?by=codex`);
+    assert(
+      !codex2.text.includes('Novidades em anexos'),
+      'auto-ack: não repete para o mesmo by',
+    );
+    const claude1 = await call('GET', `/trilhas/${id}/context?by=claude`);
+    assert(
+      claude1.text.includes('## Novidades em anexos') &&
+        claude1.text.includes('Nota revisada'),
+      'outro by ainda vê a novidade',
+    );
+    const noBy = await call('GET', `/trilhas/${id}/context`);
+    assert(!noBy.text.includes('Novidades em anexos'), 'sem by não há diff');
+    const jsonCtx = await call('GET', `/trilhas/${id}/context?by=codex&format=json`);
+    const jdata = jsonCtx.data as Json;
+    assert(Array.isArray(jdata.novelties), 'json expõe novelties');
+    await new Promise((r) => setTimeout(r, 3));
+    await deleteNote(kv, note.id);
+    const removed = await call('GET', `/trilhas/${id}/context?by=codex`);
+    assert(
+      removed.text.includes('removido do acervo') &&
+        removed.text.includes(note.id.slice(0, 8)),
+      'alvo removido aparece como novidade',
+    );
+  });
+});
+
+Deno.test('memória pendente: só status alterado pela IA API avisa', async () => {
+  await withApi(async (call) => {
+    const { id, a, b } = await setup(call);
+    await call('POST', `/trilhas/${id}/nodes`, { title: 'C' });
+    const base = await call('GET', `/trilhas/${id}/context`);
+    assert(
+      !base.text.includes('Mudanças desde a última memória'),
+      'sem pendência no início',
+    );
+    const put = await call('PUT', `/trilhas/${id}/nodes/${a}`, {
+      status: 'doing',
+      by: 'codex',
+    });
+    assert(put.status === 200, 'status salvo');
+    const ctx = await call('GET', `/trilhas/${id}/context`);
+    assert(
+      ctx.text.includes('## Mudanças desde a última memória') &&
+        ctx.text.includes('todo → doing') &&
+        ctx.text.includes('por codex'),
+      'contexto mostra a mudança pendente',
+    );
+    assert(b, 'nó B existe');
+    const next = await call('GET', `/trilhas/${id}/next?by=codex`);
+    const nd = next.data as Json;
+    assert(next.status === 200, 'next 200');
+    assert(
+      (nd.memoryPending as { pending: unknown[] } | undefined)?.pending
+          .length === 1,
+      'next avisa memoryPending',
+    );
+    const savedMem = await call('PUT', `/trilhas/${id}/memory`, {
+      markdown: '## Estado atual\n- A em andamento',
+      by: 'codex',
+    });
+    assert(savedMem.status === 200, 'memória salva');
+    const after = await call('GET', `/trilhas/${id}/context`);
+    assert(
+      !after.text.includes('Mudanças desde a última memória'),
+      'memória atualizada limpa a pendência',
+    );
+  }, 'api');
+  await withApi(async (call) => {
+    const { id, a } = await setup(call);
+    await call('PUT', `/trilhas/${id}/nodes/${a}`, { status: 'done', result: 'ok' });
+    const ctx = await call('GET', `/trilhas/${id}/context`);
+    assert(
+      !ctx.text.includes('Mudanças desde a última memória'),
+      'mudança pela UI não gera pendência de memória',
+    );
+  }, 'ui');
 });
 
 Deno.test('macro bloqueada não executa e rota exige trilha', async () => {
