@@ -26011,6 +26011,20 @@ select {
   box-shadow: 0 0 0 3px var(--info-dim);
 }
 
+/* ── Modal de criar/editar trilha: mais larga e com objetivo confortável ── */
+.app-modal.tr-form-modal {
+  width: min(720px, 100%);
+}
+.app-modal.tr-form-modal .app-modal-body {
+  gap: 18px;
+  padding-bottom: 24px;
+}
+.app-modal.tr-form-modal .tr-form-objective {
+  min-height: 116px;
+  line-height: 1.6;
+  resize: vertical;
+}
+
 /* ── Folha de trabalho em tela cheia (bloco, embed) ──
    Mesmo padrão do editor de briefing/memória, para os formulários longos
    da trilha — sem desperdiçar tela em modal centralizado. */
@@ -37261,7 +37275,7 @@ body.vfab-dragging { user-select: none; }
         <!-- Trilha modal: criar/editar objetivo -->
         <div class="app-modal-overlay" id="trilha-modal-overlay"
           onclick="closeTrilhaModal(event)">
-          <form class="app-modal" id="trilha-modal-form"
+          <form class="app-modal tr-form-modal" id="trilha-modal-form"
             onsubmit="saveTrilhaFromModal(event)">
             <div class="app-modal-head">
               <span id="trilha-modal-title-label">Nova trilha</span>
@@ -37277,10 +37291,11 @@ body.vfab-dragging { user-select: none; }
               </label>
               <label>
                 <span>Objetivo</span>
-                <textarea id="trilha-modal-objective" required rows="2"
-                  placeholder="Uma frase: o que precisa sair pronto no fim"></textarea>
-                <span class="tr-field-hint">O contexto e o briefing em
-                  markdown ficam no editor da trilha.</span>
+                <textarea id="trilha-modal-objective" class="tr-form-objective"
+                  required rows="4"
+                  placeholder="O que precisa sair pronto no fim — uma frase ou um parágrafo curto"></textarea>
+                <span class="tr-field-hint">Resumo do resultado esperado.
+                  O contexto detalhado em markdown fica no Briefing da trilha.</span>
               </label>
               <div class="app-form-grid">
                 <label>

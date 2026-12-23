@@ -1001,7 +1001,7 @@
         <!-- Trilha modal: criar/editar objetivo -->
         <div class="app-modal-overlay" id="trilha-modal-overlay"
           onclick="closeTrilhaModal(event)">
-          <form class="app-modal" id="trilha-modal-form"
+          <form class="app-modal tr-form-modal" id="trilha-modal-form"
             onsubmit="saveTrilhaFromModal(event)">
             <div class="app-modal-head">
               <span id="trilha-modal-title-label">Nova trilha</span>
@@ -1017,10 +1017,11 @@
               </label>
               <label>
                 <span>Objetivo</span>
-                <textarea id="trilha-modal-objective" required rows="2"
-                  placeholder="Uma frase: o que precisa sair pronto no fim"></textarea>
-                <span class="tr-field-hint">O contexto e o briefing em
-                  markdown ficam no editor da trilha.</span>
+                <textarea id="trilha-modal-objective" class="tr-form-objective"
+                  required rows="4"
+                  placeholder="O que precisa sair pronto no fim — uma frase ou um parágrafo curto"></textarea>
+                <span class="tr-field-hint">Resumo do resultado esperado.
+                  O contexto detalhado em markdown fica no Briefing da trilha.</span>
               </label>
               <div class="app-form-grid">
                 <label>

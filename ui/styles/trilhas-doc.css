@@ -38,6 +38,20 @@
   box-shadow: 0 0 0 3px var(--info-dim);
 }
 
+/* ── Modal de criar/editar trilha: mais larga e com objetivo confortável ── */
+.app-modal.tr-form-modal {
+  width: min(720px, 100%);
+}
+.app-modal.tr-form-modal .app-modal-body {
+  gap: 18px;
+  padding-bottom: 24px;
+}
+.app-modal.tr-form-modal .tr-form-objective {
+  min-height: 116px;
+  line-height: 1.6;
+  resize: vertical;
+}
+
 /* ── Folha de trabalho em tela cheia (bloco, embed) ──
    Mesmo padrão do editor de briefing/memória, para os formulários longos
    da trilha — sem desperdiçar tela em modal centralizado. */
@@ -68,6 +82,7 @@
 
 /* ── Sticker: edição inline no próprio cartão do mapa ── */
 .tr-sticky.editing {
+  width: 300px;
   cursor: default;
   user-select: auto;
   touch-action: auto;
@@ -96,6 +111,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 8px;
   margin-top: 8px;
 }
@@ -119,6 +135,7 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
+  margin-left: auto;
 }
 .tr-sticky-edit-actions .ghost-btn,
 .tr-sticky-edit-actions .tool-btn {
