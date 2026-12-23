@@ -37080,6 +37080,12 @@ body.vfab-dragging { user-select: none; }
           <button class="nav-btn active" id="nav-canvas" onclick="setMode('canvas')" data-tip="Blueprint" aria-label="Blueprint">
             <span class="nav-ico" data-icon="canvas"></span><span class="nav-lbl">Blueprint</span>
           </button>
+          <button class="nav-btn" id="nav-trilhas" onclick="setMode('trilhas')" data-tip="Trilhas" aria-label="Trilhas">
+            <span class="nav-ico" data-icon="route"></span><span class="nav-lbl">Trilhas</span>
+          </button>
+          <button class="nav-btn" id="nav-tasks" onclick="setMode('tasks')" data-tip="Tasks" aria-label="Tasks">
+            <span class="nav-ico" data-icon="kanban"></span><span class="nav-lbl">Tasks</span>
+          </button>
           <button class="nav-btn" id="nav-graph" onclick="setMode('graph')" data-tip="Grafo" aria-label="Grafo">
             <span class="nav-ico" data-icon="waypoints"></span><span class="nav-lbl">Grafo</span>
           </button>
@@ -37088,6 +37094,9 @@ body.vfab-dragging { user-select: none; }
           <div class="nav-group">
           <button class="nav-btn" id="nav-notes" onclick="setMode('notes')" data-tip="Notas" aria-label="Notas">
             <span class="nav-ico" data-icon="notebook"></span><span class="nav-lbl">Notas</span>
+          </button>
+          <button class="nav-btn" id="nav-sources" onclick="setMode('sources')" data-tip="Fontes" aria-label="Fontes">
+            <span class="nav-ico" data-icon="rss"></span><span class="nav-lbl">Fontes</span>
           </button>
           <button class="nav-btn" id="nav-favorites" onclick="setMode('favorites')" data-tip="Favoritos" aria-label="Favoritos">
             <span class="nav-ico" data-icon="bookmark"></span><span class="nav-lbl">Favoritos</span>
@@ -37098,20 +37107,11 @@ body.vfab-dragging { user-select: none; }
           </div>
           <span class="nav-sep" aria-hidden="true"></span>
           <div class="nav-group">
-          <button class="nav-btn" id="nav-tasks" onclick="setMode('tasks')" data-tip="Tasks" aria-label="Tasks">
-            <span class="nav-ico" data-icon="kanban"></span><span class="nav-lbl">Tasks</span>
-          </button>
-          <button class="nav-btn" id="nav-trilhas" onclick="setMode('trilhas')" data-tip="Trilhas" aria-label="Trilhas">
-            <span class="nav-ico" data-icon="route"></span><span class="nav-lbl">Trilhas</span>
-          </button>
           <button class="nav-btn" id="nav-agentchats" onclick="setMode('agentchats')" data-tip="Chats" aria-label="Chats">
             <span class="nav-ico" data-icon="message-square"></span><span class="nav-lbl">Chats</span>
           </button>
           <button class="nav-btn" id="nav-monitors" onclick="setMode('monitors')" data-tip="Monitores" aria-label="Monitores">
             <span class="nav-ico" data-icon="clock"></span><span class="nav-lbl">Monitores</span>
-          </button>
-          <button class="nav-btn" id="nav-sources" onclick="setMode('sources')" data-tip="Fontes" aria-label="Fontes">
-            <span class="nav-ico" data-icon="rss"></span><span class="nav-lbl">Fontes</span>
           </button>
           </div>
           <span class="nav-sep" aria-hidden="true"></span>
