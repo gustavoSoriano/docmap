@@ -80,8 +80,20 @@ const trilhaEdgeD = (a, b) => {
 
 const trilhaAssigneeBadge = (node) => {
   const a = node.assignee || { kind: 'ai', label: 'IA' };
-  const icon = a.kind === 'ai' ? ICON('bot') : ICON('user');
-  return `<span class="tr-node-assignee ${a.kind}">${icon}<span>${escHtml(a.label)}</span></span>`;
+  const human = a.kind === 'human';
+  const info = trAuthorInfo(
+    a.label || (human ? TR_HUMAN_NAME : 'IA'),
+    human ? 'human' : 'agent',
+  );
+  const style = info.kind === 'agent' ? ` style="--au-h:${info.hue}"` : '';
+  // Agente genérico "IA": ícone no lugar das iniciais (evita "IA IA").
+  const face = info.kind === 'agent' && info.name.toUpperCase() === 'IA'
+    ? `<span class="tr-assignee-bot">${ICON('bot')}</span>`
+    : trAvatar(info.name, { kind: info.kind, cls: 'tr-assignee-face' });
+  return `<span class="tr-node-assignee k-${info.kind}"${style}
+    title="Responsável: ${escHtml(info.name)}">${face}<span class="tr-assignee-name">${
+    escHtml(info.name)
+  }</span></span>`;
 };
 
 // ── Cartão do bloco ──
@@ -135,13 +147,17 @@ const trilhaNodeCard = (node, focusIds) => {
   const dim = focusIds && !focusIds.has(node.id);
   const meta = trilhaCritMini(node) + trilhaRefChips(refs);
   return `<div class="tr-node st-${node.status}${selected ? ' selected' : ''}${stale ? ' has-stale' : ''}${dim ? ' dim' : ''}"
-    data-node-id="${node.id}" title="Duplo clique para editar"
+    data-node-id="${node.id}"
+    title="Clique para abrir no painel · arraste para mover · duplo clique edita"
     style="left:${node.position.x}px;top:${node.position.y}px">
-    <i class="tr-port l"></i><i class="tr-port r"></i><i class="tr-port t"></i><i class="tr-port b"></i>
+    <button type="button" class="tr-port l" data-port="l" title="Arraste até outro bloco para criar dependência" aria-label="Ligar a partir da esquerda"></button>
+    <button type="button" class="tr-port r" data-port="r" title="Arraste até outro bloco para criar dependência" aria-label="Ligar a partir da direita"></button>
+    <button type="button" class="tr-port t" data-port="t" title="Arraste até outro bloco para criar dependência" aria-label="Ligar a partir do topo"></button>
+    <button type="button" class="tr-port b" data-port="b" title="Arraste até outro bloco para criar dependência" aria-label="Ligar a partir da base"></button>
     <div class="tr-node-head">
       <span class="status ${TR_NODE_STATUS_CLS[node.status] || ''}">${escHtml(TR_NODE_STATUS_LABEL[node.status] || node.status)}</span>
       ${trilhaSignalBadges(trilhaNodeSignals(node.id))}
-      ${node.claimedBy ? `<span class="tr-node-claim${stale ? ' stale' : ''}" title="Reservado por ${escHtml(node.claimedBy)}${stale ? `: sem sinal ${stale}` : ''}">${ICON('lock')}<span>${escHtml(node.claimedBy)}</span>${stale ? `<span class="tr-stale">${stale}</span>` : ''}</span>` : ''}
+      ${node.claimedBy ? trClaimPill(node.claimedBy, stale) : ''}
       <button class="tr-node-icon" data-copy-id="${node.id}" title="Copiar ID do bloco">${ICON('copy')}</button>
     </div>
     <div class="tr-node-title">${escHtml(node.title)}</div>
@@ -369,6 +385,7 @@ const renderTrilhaMap = () => {
   renderTrilhaEdges();
 
   bindTrilhaMap();
+  bindTrilhaPorts();
   bindTrilhaStickies();
   bindTrilhaPan();
   trilhaApplyZoom();

@@ -1,5 +1,5 @@
 /* ════════════════════════════════════════════════════════════════
-   Trilhas — mapa: cartões compactos, grupos e níveis de zoom.
+   Trilhas — mapa: cartões compactos, autoria, grupos e níveis de zoom.
    O nível de zoom só esconde (visibility): nunca muda a altura do
    cartão, porque as setas e molduras usam a altura medida em zoom 1.
    ════════════════════════════════════════════════════════════════ */
@@ -21,27 +21,59 @@
   outline: 2px dashed var(--info);
   outline-offset: 2px;
 }
+
+/* ── Ports: pontos de conexão funcionais ── */
 .tr-port.t,
 .tr-port.b {
   left: 50%;
-  margin: 0 0 0 -4.5px;
+  margin: 0 0 0 -6px;
 }
-.tr-port.t { top: -5px; }
-.tr-port.b { top: auto; bottom: -5px; }
+.tr-port.t { top: -6px; }
+.tr-port.b { top: auto; bottom: -6px; }
+.tr-port:hover {
+  background: var(--info);
+  border-color: var(--info);
+  transform: scale(1.25);
+}
+.tr-node.link-source .tr-port {
+  border-color: var(--info);
+}
+.tr-node.link-target {
+  border-color: var(--info);
+  outline: 2px dashed var(--info);
+  outline-offset: 2px;
+}
+#trilha-stage.tr-linking .tr-node {
+  cursor: crosshair;
+}
+.tr-link-draft {
+  fill: none;
+  stroke: var(--info);
+  stroke-width: 1.6;
+  stroke-dasharray: 5 4;
+  stroke-linecap: round;
+  pointer-events: none;
+}
 
+/* ── Cabeçalho do cartão: status, sinais, reserva e copiar ID ── */
 .tr-node-head {
   position: relative;
-  gap: 8px;
+  gap: 6px;
   flex-wrap: nowrap;
   overflow: hidden;
+  padding-right: 20px;
 }
 .tr-node-head .tr-node-icon {
   position: absolute;
-  right: 0;
+  right: -2px;
+  top: 50%;
+  transform: translateY(-50%);
   background: var(--tr-card);
 }
-.tr-node-claim {
-  max-width: 104px;
+.tr-node-head .tr-claim {
+  flex-shrink: 1;
+  min-width: 0;
+  max-width: 108px;
 }
 .tr-node-title {
   display: -webkit-box;
@@ -161,6 +193,70 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* ── Sticker: edição inline no próprio cartão do mapa ── */
+.tr-sticky.editing {
+  width: 300px;
+  cursor: default;
+  user-select: auto;
+  touch-action: auto;
+  z-index: 6;
+  box-shadow: var(--sh-md);
+}
+.tr-sticky-edit {
+  width: 100%;
+  min-height: 96px;
+  padding: 8px 9px;
+  border: 1px solid var(--border-mid);
+  border-radius: var(--r-sm);
+  outline: 0;
+  resize: vertical;
+  background: var(--surface);
+  color: var(--text);
+  font-family: inherit;
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+}
+.tr-sticky-edit:focus {
+  border-color: var(--info-line);
+  box-shadow: 0 0 0 3px var(--info-dim);
+}
+.tr-sticky-edit-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+.tr-sticky-edit-color {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+}
+.tr-sticky-edit-color select {
+  height: 28px;
+  padding: 0 22px 0 6px;
+  border: 1px solid var(--border-mid);
+  border-radius: var(--r-sm);
+  background-color: var(--surface);
+  color: var(--text);
+  font-size: var(--fs-xs);
+}
+.tr-sticky-edit-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+}
+.tr-sticky-edit-actions .ghost-btn,
+.tr-sticky-edit-actions .tool-btn {
+  height: 28px;
+  padding: 0 8px;
+  font-size: var(--fs-xs);
 }
 
 /* ── Grupos ── */

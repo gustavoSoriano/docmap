@@ -164,7 +164,7 @@ const trilhaScopeBar = (node) => `
     <div class="tr-scope-row"><span class="tr-scope-pill">Trilha</span><span>vale para todos os blocos</span></div>
     <div class="tr-scope-row ${node ? 'on' : ''}"><span class="tr-scope-pill">Bloco</span>
       ${node
-        ? `<span class="tr-scope-node" title="${escHtml(node.title)}">${escHtml(node.title)}</span><button type="button" class="icon-btn" onclick="closeTrilhaInspector()" title="Soltar bloco">${ICON('x')}</button>`
+        ? `<span class="tr-scope-node" title="${escHtml(node.title)}">${escHtml(node.title)}</span><button type="button" class="icon-btn" onclick="clearTrilhaSelection()" title="Soltar bloco">${ICON('x')}</button>`
         : '<span>selecione um bloco no mapa</span>'}
     </div>
   </div>`;
@@ -351,16 +351,6 @@ const deleteTrilhaGuardrail = async (gid) => {
   await refreshCurrentTrilha();
   toast('Regra apagada');
 };
-
-// Linha de vínculo no painel do bloco (herdado = vem da trilha inteira).
-const trilhaRefRow = (ref, inherited = false) => `
-  <div class="tr-ref-row${ref.missing ? ' missing' : ''}${inherited ? ' inherited' : ''}">
-    <button type="button" class="tr-dock-open" ${ref.missing ? 'disabled' : `onclick="openTrilhaArtifact('${ref.kind}','${ref.targetId}')"`} title="${escHtml(ref.title)}">
-      ${ICON(ref.role === 'guardrail' ? 'shield' : TR_REF_ICON[ref.kind])}<span>${escHtml(ref.title)}</span>
-    </button>
-    ${ref.kind === 'macro' && !ref.missing ? `<button type="button" class="icon-btn" onclick="runTrilhaMacro('${ref.targetId}','${ref.nodeId || ''}', this)" title="Executar macro">${ICON('play')}</button>` : ''}
-    <button type="button" class="icon-btn danger" onclick="unlinkTrilhaRef('${ref.id}','${inherited ? 'a trilha' : 'o bloco'}')" title="${inherited ? 'Remover da trilha inteira' : 'Remover do bloco'}">${ICON('x')}</button>
-  </div>`;
 
 const trilhaFindMacro = (id) => {
   const pool = Object.values(trilhaArsenalData || {}).flat();

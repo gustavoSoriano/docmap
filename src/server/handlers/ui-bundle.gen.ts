@@ -25972,16 +25972,17 @@ select {
 </style>
     <style>
 /* ════════════════════════════════════════════════════════════════
-   Trilhas — briefing e memória viva: editor markdown em tela cheia,
-   cards de leitura no painel lateral e edição inline do objetivo.
-   Cores só por tokens; prosa reaproveita .note-prose (notes.css).
+   Trilhas — objetivo inline no cabeçalho, regra da trilha (Arsenal)
+   e popover de macro. O palco de documento vive em trilhas-stage.css;
+   memória no painel, em trilhas-rail.css; sticker no mapa, em
+   trilhas-map.css. Cores só por tokens.
    ════════════════════════════════════════════════════════════════ */
 
 /* ── Objetivo inline no cabeçalho ── */
 #trilha-objective .tr-obj-pencil {
+  flex-shrink: 0;
   opacity: 0;
   transition: opacity var(--dur);
-  flex-shrink: 0;
 }
 #trilha-objective:hover .tr-obj-pencil,
 #trilha-objective:focus-visible .tr-obj-pencil {
@@ -25990,8 +25991,8 @@ select {
 #trilha-objective.editing {
   width: 100%;
   align-items: center;
-  cursor: default;
   color: var(--text);
+  cursor: default;
 }
 #trilha-objective.editing .ico {
   margin-top: 0;
@@ -26006,115 +26007,10 @@ select {
   outline: 0;
   background: var(--surface-2);
   color: var(--text);
-  font-size: var(--fs-sm);
-  line-height: 1.5;
-  box-shadow: 0 0 0 3px var(--info-dim);
-}
-
-/* ── Modal de criar/editar trilha: mais larga e com objetivo confortável ── */
-.app-modal.tr-form-modal {
-  width: min(720px, 100%);
-}
-.app-modal.tr-form-modal .app-modal-body {
-  gap: 18px;
-  padding-bottom: 24px;
-}
-.app-modal.tr-form-modal .tr-form-objective {
-  min-height: 116px;
-  line-height: 1.6;
-  resize: vertical;
-}
-
-/* ── Folha de trabalho em tela cheia (bloco, embed) ──
-   Mesmo padrão do editor de briefing/memória, para os formulários longos
-   da trilha — sem desperdiçar tela em modal centralizado. */
-.app-modal-overlay.tr-sheet-overlay {
-  z-index: 225;
-  padding: clamp(10px, 2vw, 28px);
-}
-.app-modal-overlay.tr-sheet-overlay .app-modal.tr-sheet {
-  width: min(1040px, 100%);
-  height: 100%;
-  max-height: 100%;
-  border-radius: var(--r-xl);
-  animation: popIn .22s var(--ease);
-}
-.app-modal-overlay.tr-sheet-overlay .app-modal.tr-sheet.embed {
-  width: min(1240px, 100%);
-}
-.app-modal-overlay.tr-sheet-overlay .app-modal.tr-sheet .app-modal-body {
-  flex: 1;
-  min-height: 0;
-}
-.app-modal-overlay.tr-sheet-overlay .app-modal.tr-sheet .app-modal-actions {
-  flex-shrink: 0;
-}
-.app-modal-overlay.tr-sheet-overlay #trilha-node-details {
-  min-height: 220px;
-}
-
-/* ── Sticker: edição inline no próprio cartão do mapa ── */
-.tr-sticky.editing {
-  width: 300px;
-  cursor: default;
-  user-select: auto;
-  touch-action: auto;
-  z-index: 6;
-  box-shadow: var(--sh-md);
-}
-.tr-sticky-edit {
-  width: 100%;
-  min-height: 96px;
-  padding: 8px 9px;
-  border: 1px solid var(--border-mid);
-  border-radius: var(--r-sm);
-  outline: 0;
-  resize: vertical;
-  background: var(--surface);
-  color: var(--text);
   font-family: inherit;
   font-size: var(--fs-sm);
   line-height: 1.5;
-}
-.tr-sticky-edit:focus {
-  border-color: var(--info-line);
   box-shadow: 0 0 0 3px var(--info-dim);
-}
-.tr-sticky-edit-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 8px;
-}
-.tr-sticky-edit-color {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--text-3);
-  font-size: var(--fs-xs);
-}
-.tr-sticky-edit-color select {
-  height: 28px;
-  padding: 0 6px;
-  border: 1px solid var(--border-mid);
-  border-radius: var(--r-sm);
-  background: var(--surface);
-  color: var(--text);
-  font-size: var(--fs-xs);
-}
-.tr-sticky-edit-actions {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  margin-left: auto;
-}
-.tr-sticky-edit-actions .ghost-btn,
-.tr-sticky-edit-actions .tool-btn {
-  height: 28px;
-  padding: 0 8px;
-  font-size: var(--fs-xs);
 }
 
 /* ── Regra da trilha: formulário inline no Arsenal ── */
@@ -26137,6 +26033,7 @@ select {
   resize: vertical;
   background: var(--surface);
   color: var(--text);
+  font-family: inherit;
   font-size: var(--fs-sm);
   line-height: 1.5;
 }
@@ -26148,6 +26045,7 @@ select {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 8px;
 }
 .tr-guard-editor-foot .tr-field-hint {
@@ -26158,8 +26056,9 @@ select {
 .tr-guard-editor-actions {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
   flex-shrink: 0;
+  gap: 4px;
+  margin-left: auto;
 }
 .tr-guard-editor-actions .ghost-btn,
 .tr-guard-editor-actions .tool-btn {
@@ -26170,8 +26069,8 @@ select {
 .tr-guard-editor-preview {
   padding-top: 6px;
   border-top: 1px solid var(--border);
-  font-size: var(--fs-xs);
   color: var(--text-2);
+  font-size: var(--fs-xs);
 }
 .tr-guard-editor-preview:empty {
   display: none;
@@ -26202,9 +26101,9 @@ select {
   gap: 8px;
   padding: 10px 10px 8px 14px;
   border-bottom: 1px solid var(--border);
+  color: var(--text);
   font-size: var(--fs-md);
   font-weight: 650;
-  color: var(--text);
 }
 .tr-macro-pop-head button {
   width: 28px;
@@ -26225,8 +26124,8 @@ select {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 12px 14px;
   max-height: min(420px, calc(100vh - 160px));
+  padding: 12px 14px;
   overflow-y: auto;
 }
 .tr-macro-pop-body label {
@@ -26248,6 +26147,7 @@ select {
   outline: 0;
   background: var(--surface-2);
   color: var(--text);
+  font-family: inherit;
   font-size: var(--fs-sm);
 }
 .tr-macro-pop-body input:focus {
@@ -26267,246 +26167,6 @@ select {
   height: 32px;
   padding: 0 12px;
   font-size: var(--fs-sm);
-}
-
-/* ── Editor em tela cheia (briefing / memória) ── */
-.app-modal-overlay.tr-doc-overlay {
-  z-index: 225;
-  padding: clamp(10px, 2vw, 28px);
-}
-.tr-doc-sheet {
-  --doc-pad: max(28px, calc((100% - 760px) / 2));
-  width: min(1040px, 100%);
-  height: 100%;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  border: 1px solid var(--border-mid);
-  border-radius: var(--r-xl);
-  background: var(--surface);
-  box-shadow: var(--sh-lg);
-  animation: popIn .22s var(--ease);
-}
-.tr-doc-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 16px 18px 14px 22px;
-  border-bottom: 1px solid var(--border);
-  flex-shrink: 0;
-}
-.tr-doc-titles {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.tr-doc-kicker {
-  color: var(--text-3);
-  font-size: var(--fs-xs);
-  font-weight: 600;
-  letter-spacing: .01em;
-}
-.tr-doc-titles h2 {
-  margin: 0;
-  font-size: var(--fs-xl);
-  line-height: 1.3;
-  color: var(--text);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.tr-doc-meta {
-  color: var(--text-3);
-  font-size: var(--fs-xs);
-}
-.tr-doc-actions {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-shrink: 0;
-}
-#trilha-doc-save-btn.dirty {
-  box-shadow: 0 0 0 3px var(--accent-dim, var(--info-dim));
-}
-
-/* ── Barra de formatação (pílula como a das notas) ── */
-#trilha-doc-fmt-bar {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 2px;
-  margin: 10px 22px 0;
-  padding: 3px;
-  flex-shrink: 0;
-  align-self: flex-start;
-  border: 1px solid var(--border);
-  border-radius: var(--r-md);
-  background: var(--surface-2);
-}
-#trilha-doc-fmt-bar button {
-  width: 30px;
-  height: 30px;
-  border: 0;
-  border-radius: var(--r-sm);
-  background: transparent;
-  color: var(--text-2);
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-  transition: background var(--dur), color var(--dur);
-}
-#trilha-doc-fmt-bar button:hover {
-  background: var(--surface-3);
-  color: var(--text);
-}
-#trilha-doc-fmt-bar button.on {
-  background: var(--info-dim);
-  color: var(--info);
-}
-#trilha-doc-fmt-bar .ico {
-  width: 17px;
-  height: 17px;
-}
-#trilha-doc-fmt-bar .fmt-txt {
-  font-size: var(--fs-xs);
-  font-weight: 700;
-  letter-spacing: -.01em;
-}
-#trilha-doc-fmt-bar .fmt-sep {
-  width: 1px;
-  height: 16px;
-  margin: 0 5px;
-  background: var(--border-mid);
-}
-.tr-doc-body.source #trilha-doc-fmt-bar {
-  visibility: hidden;
-}
-
-/* ── Corpo: superfície WYSIWYG ou textarea markdown ── */
-.tr-doc-body {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  display: block;
-  padding: 0 var(--doc-pad);
-}
-#trilha-doc-surface {
-  position: relative;
-  min-height: 100%;
-  padding: 18px 0 120px;
-  outline: none;
-  caret-color: var(--info);
-}
-#trilha-doc-surface.is-empty::before {
-  content: attr(data-placeholder);
-  position: absolute;
-  top: 18px;
-  left: 0;
-  right: 0;
-  color: var(--text-4);
-  pointer-events: none;
-}
-#trilha-doc-surface:focus-visible {
-  box-shadow: none;
-}
-#trilha-doc-surface pre {
-  white-space: pre-wrap;
-  tab-size: 2;
-}
-.tr-doc-body.source #trilha-doc-surface {
-  display: none;
-}
-.tr-doc-body:not(.source) #trilha-doc-textarea {
-  display: none;
-}
-#trilha-doc-textarea {
-  width: 100%;
-  min-height: 100%;
-  padding: 18px 0 80px;
-  border: 0;
-  outline: 0;
-  resize: none;
-  background: transparent;
-  color: var(--text);
-  font-family: var(--font-mono);
-  font-size: var(--fs-md);
-  line-height: 1.8;
-  tab-size: 2;
-  caret-color: var(--info);
-}
-#trilha-doc-textarea::placeholder {
-  color: var(--text-4);
-}
-
-/* ── Painel lateral: memória viva e briefing ── */
-.tr-mem {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding-bottom: 14px;
-}
-.tr-mem-card {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 12px;
-  border: 1px solid var(--border);
-  border-radius: var(--r-md);
-  background: var(--surface-2);
-}
-.tr-mem-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-.tr-mem-title {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  min-width: 0;
-  color: var(--text);
-  font-size: var(--fs-sm);
-  font-weight: 600;
-}
-.tr-mem-title .ico {
-  width: 15px;
-  height: 15px;
-  color: var(--text-3);
-  flex-shrink: 0;
-}
-.tr-mem-head .ghost-btn {
-  flex-shrink: 0;
-}
-.tr-mem-meta {
-  color: var(--text-3);
-  font-size: var(--fs-xs);
-}
-.tr-mem-preview {
-  max-height: 420px;
-  overflow-y: auto;
-  padding-top: 4px;
-  border-top: 1px solid var(--border);
-  font-size: var(--fs-sm);
-}
-
-@media (max-width: 700px) {
-  .tr-doc-head {
-    flex-wrap: wrap;
-  }
-  .tr-doc-actions {
-    width: 100%;
-    justify-content: flex-end;
-  }
-  #trilha-doc-fmt-bar {
-    margin: 10px 16px 0;
-  }
-  .tr-doc-sheet {
-    --doc-pad: 18px;
-  }
 }
 
 </style>
@@ -28403,10 +28063,11 @@ select {
 </style>
     <style>
 /* ════════════════════════════════════════════════════════════════
-   Trilhas — mapa de blocos e dependências.
-   Sidebar (ilha) + workspace (ilha) com o mapa em tela cheia.
-   Cabeçalho, zoom, dica e inspetor flutuam sobre o mapa.
-   Botões, chips, status, seg e modal vêm de components.css.
+   Trilhas — base do modo: variáveis, lista lateral, mapa (fundo,
+   camadas, setas, zoom, dica), blocos e stickers.
+   Cabeçalho/painéis em trilhas-shell.css; mapa avançado em
+   trilhas-map.css; palco em trilhas-stage.css.
+   Cores só por tokens.
    ════════════════════════════════════════════════════════════════ */
 #mode-trilhas {
   --tr-map: var(--surface);
@@ -28418,7 +28079,7 @@ select {
   --tr-card: var(--surface);
 }
 
-/* ════════ Sidebar ════════ */
+/* ════════ Sidebar (lista de trilhas) ════════ */
 #trilha-sidebar-head {
   display: flex;
   align-items: center;
@@ -28567,12 +28228,6 @@ select {
   flex-direction: column;
   position: relative;
 }
-#trilha-active {
-  flex: 1;
-  min-height: 0;
-  min-width: 0;
-  position: relative;
-}
 
 /* ── Mapa: fundo liso, sem grade nem pontos ──
    A cor vem do wrapper (--tr-map), que não escala com o zoom: o fundo fica
@@ -28602,13 +28257,8 @@ select {
   position: absolute;
   inset: 0;
 }
-#trilha-groups {
-  pointer-events: none;
-}
-#trilha-edges {
-  pointer-events: none;
-}
-/* o container dos stickers não intercepta cliques: só o sticker em si */
+#trilha-groups,
+#trilha-edges,
 #trilha-stickies {
   pointer-events: none;
 }
@@ -28630,7 +28280,7 @@ select {
   marker-end: url(#tr-arrow-hi);
 }
 
-/* ── Cabeçalho flutuante ── */
+/* ── Controles flutuantes (zoom, foco) ── */
 #trilha-zoom-controls,
 #trilha-focus {
   pointer-events: auto;
@@ -28640,29 +28290,7 @@ select {
   border: 1px solid var(--border-mid);
   border-radius: var(--r-lg);
 }
-.tr-title-copy {
-  width: 24px;
-  height: 24px;
-  flex-shrink: 0;
-  border: 0;
-  border-radius: var(--r-xs);
-  background: transparent;
-  color: var(--text-4);
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-  transition: color var(--dur), background var(--dur);
-}
-.tr-title-copy:hover {
-  color: var(--text);
-  background: var(--surface-3);
-}
-.tr-title-copy .ico {
-  width: 14px;
-  height: 14px;
-}
-/* uma linha só: o que não cabe quebra para uma 2ª linha escondida, em vez
-   de aparecer cortado pela metade */
+
 .tr-meta-progress {
   display: inline-flex;
   align-items: center;
@@ -28693,14 +28321,6 @@ select {
 }
 .tr-meta-quiet {
   color: var(--text-3);
-}
-
-.tr-tool-sep {
-  width: 1px;
-  height: 20px;
-  margin: 0 6px;
-  background: var(--border-mid);
-  flex-shrink: 0;
 }
 
 /* ── Zoom: pílula flutuante inferior esquerda ── */
@@ -28750,7 +28370,7 @@ select {
 /* ── Dica: texto discreto que some sozinho (só CSS) ── */
 #trilha-canvas-hint {
   position: absolute;
-  left: 150px;
+  left: 214px;
   bottom: 22px;
   z-index: 15;
   display: flex;
@@ -28782,7 +28402,7 @@ select {
   to { opacity: 0; visibility: hidden; }
 }
 
-/* ════════ Blocos (nós) ════════ */
+/* ════════ Blocos (cartões) ════════ */
 .tr-node {
   --st: var(--text-4);
   position: absolute;
@@ -28833,25 +28453,28 @@ select {
   color: var(--text-2);
 }
 
-/* pontos de conexão: onde as setas encostam */
+/* pontos de conexão: botões reais — arrastar de um ao outro bloco liga */
 .tr-port {
   position: absolute;
   top: 50%;
-  width: 9px;
-  height: 9px;
-  margin-top: -4.5px;
+  width: 12px;
+  height: 12px;
+  margin-top: -6px;
+  padding: 0;
   border: 1.5px solid var(--text-4);
   border-radius: 50%;
   background: var(--tr-card);
-  pointer-events: none;
-  transition: border-color var(--dur), background var(--dur);
+  cursor: crosshair;
+  pointer-events: auto;
+  touch-action: none;
+  transition: border-color var(--dur), background var(--dur), transform var(--dur);
 }
-.tr-port.l { left: -5px; }
-.tr-port.r { right: -5px; }
+.tr-port.l { left: -6px; }
+.tr-port.r { right: -6px; }
 .tr-node:hover .tr-port,
-.tr-node.selected .tr-port {
+.tr-node.selected .tr-port,
+.tr-port:focus-visible {
   border-color: var(--info);
-  background: var(--info);
 }
 
 .tr-node-head {
@@ -28862,43 +28485,6 @@ select {
 }
 .tr-node-head .status {
   margin-right: auto;
-}
-.tr-node-claim,
-.tr-insp-claim {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  min-width: 0;
-  font-size: var(--fs-xs);
-  font-weight: 560;
-  color: var(--text-2);
-}
-.tr-node-claim {
-  height: 20px;
-  padding: 0 7px;
-  border-radius: var(--r-xs);
-  background: var(--surface-3);
-  max-width: 124px;
-}
-.tr-node-claim > span:not(.tr-stale) {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.tr-node-claim .ico,
-.tr-insp-claim .ico,
-.tr-node-assignee .ico,
-.tr-insp-assignee .ico {
-  width: 13px;
-  height: 13px;
-}
-.tr-node-claim.stale {
-  background: var(--danger-dim);
-  color: var(--danger);
-}
-.tr-stale {
-  flex-shrink: 0;
-  font-weight: 650;
 }
 .tr-node-icon {
   width: 22px;
@@ -28942,8 +28528,7 @@ select {
   font-size: var(--fs-xs);
   color: var(--text-3);
 }
-.tr-node-assignee,
-.tr-insp-assignee {
+.tr-node-assignee {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -28951,7 +28536,7 @@ select {
   font-weight: 560;
   color: var(--text-2);
 }
-.tr-node-assignee > span {
+.tr-node-assignee > .tr-assignee-name {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -29038,656 +28623,27 @@ select {
   height: 13px;
 }
 
-/* ════════ Inspetor flutuante ════════ */
-.tr-insp-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  min-height: 28px;
-}
-.tr-insp-title-sm {
-  font-size: var(--fs-lg);
-  font-weight: 650;
-  font-stretch: var(--stretch-display);
-  letter-spacing: -.015em;
-}
-.tr-inspector-close {
-  width: 28px;
-  height: 28px;
-  margin-right: -6px;
-}
-.tr-inspector-title {
-  font-size: var(--fs-xl);
-  font-weight: 650;
-  font-stretch: var(--stretch-display);
-  letter-spacing: -.015em;
-  line-height: 1.3;
-  word-break: break-word;
-}
-.tr-insp-sub {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 6px 16px;
-  margin-top: -4px;
-  font-size: var(--fs-sm);
-  color: var(--text-3);
-}
-.tr-insp-claim {
-  font-size: var(--fs-sm);
-}
-.tr-insp-claim.stale {
-  color: var(--danger);
-  font-weight: 600;
-}
-.tr-inspector-row.seg {
-  display: flex;
-}
-.tr-status-btn {
-  flex: 1 1 auto;
-  min-width: 0;
-  padding: 0 4px !important;
-}
-.tr-inspector-blocked {
-  display: flex;
-  gap: 9px;
-  padding: 10px 12px;
-  border: 1px solid var(--danger-line);
-  border-radius: var(--r-md);
-  background: var(--danger-dim);
-  font-size: var(--fs-sm);
-  line-height: 1.5;
-}
-.tr-inspector-blocked .ico {
-  width: 15px;
-  height: 15px;
-  margin-top: 2px;
-  color: var(--danger);
-}
-.tr-inspector-empty {
-  font-size: var(--fs-sm);
-  line-height: 1.5;
-  color: var(--text-3);
-}
-
-/* seções em sanfona */
-.tr-insp-card {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding-top: 12px;
-  border-top: 1px solid var(--border);
-}
-.tr-insp-card-h {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  width: 100%;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--text-2);
-  font-size: var(--fs-sm);
-  font-weight: 600;
-  text-align: left;
-  cursor: pointer;
-  transition: color var(--dur);
-}
-.tr-insp-card-h:hover {
-  color: var(--text);
-}
-.tr-insp-card-h > span {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-.tr-insp-card-h .ico {
-  width: 15px;
-  height: 15px;
-  color: var(--text-3);
-  transition: transform var(--dur) var(--ease);
-}
-.tr-insp-card.closed .tr-insp-card-h .ico {
-  transform: rotate(-90deg);
-}
-.tr-insp-card.closed > :not(.tr-insp-card-h) {
-  display: none;
-}
-.tr-insp-card:last-of-type {
-  padding-bottom: 12px;
-}
-.tr-insp-conn-h {
-  font-size: var(--fs-xs);
-  font-weight: 600;
-  color: var(--text-3);
-}
-.tr-inspector-dep {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  padding: 2px 2px 2px 10px;
-  border-radius: var(--r-md);
-  background: var(--surface-2);
-  font-size: var(--fs-sm);
-}
-.tr-dep-title {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
-.tr-dep-title > span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.tr-dep-title .ico {
-  width: 14px;
-  height: 14px;
-  color: var(--text-3);
-}
-.tr-inspector-dep .icon-btn {
-  width: 28px;
-  height: 28px;
-  flex-shrink: 0;
-}
-
-/* rodapé fixo do inspetor */
-.tr-inspector-actions {
-  position: sticky;
-  bottom: 0;
-  margin-top: auto;
-  padding: 12px 0 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  background: var(--surface);
-  border-top: 1px solid var(--border);
-}
-.tr-inspector-actions > .app-primary-btn,
-.tr-inspector-actions > .app-secondary-btn {
-  width: 100%;
-  height: 38px;
-}
-.tr-insp-tools {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-}
-.tr-insp-tools .ghost-btn {
-  padding: 0 8px;
-  white-space: nowrap;
-}
-.tr-insp-tools .icon-btn {
-  margin-left: auto;
-}
-
-/* atividade */
-.tr-activity-item {
-  display: flex;
-  gap: 12px;
-  padding: 9px 0;
-  border-bottom: 1px solid var(--border);
-  font-size: var(--fs-sm);
-  line-height: 1.5;
-}
-.tr-activity-time {
-  flex-shrink: 0;
-  color: var(--text-3);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-.tr-activity-by {
-  color: var(--text-3);
-  font-weight: 600;
-}
-
-/* checklist de critérios (inspetor) */
-.tr-inspector-criteria.checklist {
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.tr-inspector-criteria.checklist li {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 8px 10px;
-  border-radius: var(--r-md);
-  font-size: var(--fs-sm);
-  line-height: 1.5;
-  color: var(--text);
-  cursor: pointer;
-  transition: background var(--dur);
-}
-.tr-inspector-criteria.checklist li:hover {
-  background: var(--surface-2);
-}
-.tr-check,
-.tr-crit-check {
-  width: 18px;
-  height: 18px;
-  flex-shrink: 0;
-  display: grid;
-  place-items: center;
-  border: 1.5px solid var(--text-4);
-  border-radius: 5px;
-  background: transparent;
-  color: transparent;
-  transition: background var(--dur), border-color var(--dur), color var(--dur);
-}
-.tr-check {
-  margin-top: 1px;
-}
-.tr-check .ico,
-.tr-crit-check .ico {
-  width: 12px;
-  height: 12px;
-  stroke-width: 3;
-}
-.tr-inspector-criteria.checklist li.done .tr-check,
-.tr-crit-row.done .tr-crit-check {
-  background: var(--ok);
-  border-color: var(--ok);
-  color: var(--surface);
-}
-.tr-inspector-criteria.checklist li.done .tr-check-label {
-  color: var(--text-3);
-  text-decoration: line-through;
-}
-
-/* ════════ Markdown (briefing, resultado, preview) ════════ */
-.tr-inspector-details,
-#trilha-node-details-preview {
-  font-size: var(--fs-sm);
-  line-height: 1.65;
-  color: var(--text);
-  word-break: break-word;
-}
-.tr-inspector-details {
-  max-height: 280px;
-  overflow-y: auto;
-  padding: 10px 12px;
-  border-radius: var(--r-md);
-  background: var(--surface-2);
-}
-.tr-inspector-details > :first-child,
-#trilha-node-details-preview > :first-child { margin-top: 0; }
-.tr-inspector-details > :last-child,
-#trilha-node-details-preview > :last-child { margin-bottom: 0; }
-.tr-inspector-details :is(h1, h2, h3, h4),
-#trilha-node-details-preview :is(h1, h2, h3, h4) {
-  margin: 12px 0 4px;
-  font-weight: 650;
-  line-height: 1.3;
-  font-size: var(--fs-md);
-}
-.tr-inspector-details :is(p, ul, ol, pre, table, blockquote),
-#trilha-node-details-preview :is(p, ul, ol, pre, table, blockquote) {
-  margin: 7px 0;
-}
-.tr-inspector-details :is(ul, ol),
-#trilha-node-details-preview :is(ul, ol) {
-  padding-left: 18px;
-}
-.tr-inspector-details li::marker,
-#trilha-node-details-preview li::marker {
-  color: var(--text-3);
-}
-.tr-inspector-details code,
-#trilha-node-details-preview code {
-  padding: 1px 5px;
-  border-radius: var(--r-xs);
-  background: var(--surface-3);
-  color: var(--info);
-  font-family: var(--font-mono);
-  font-size: 12px;
-}
-.tr-inspector-details pre,
-#trilha-node-details-preview pre {
-  padding: 10px 12px;
-  overflow-x: auto;
-  border: 1px solid var(--border);
-  border-radius: var(--r-md);
-  background: var(--surface);
-}
-.tr-inspector-details pre code,
-#trilha-node-details-preview pre code {
-  padding: 0;
-  background: none;
-  color: var(--text);
-}
-.tr-inspector-details blockquote,
-#trilha-node-details-preview blockquote {
-  padding-left: 12px;
-  border-left: 2px solid var(--border-hi);
-  color: var(--text-2);
-}
-.tr-inspector-details a,
-#trilha-node-details-preview a {
-  color: var(--info);
-}
-.tr-inspector-details hr,
-#trilha-node-details-preview hr {
-  margin: 12px 0;
-  border: 0;
-  border-top: 1px solid var(--border);
-}
-.tr-inspector-details table,
-#trilha-node-details-preview table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: var(--fs-xs);
-}
-.tr-inspector-details :is(th, td),
-#trilha-node-details-preview :is(th, td) {
-  padding: 5px 8px;
-  border: 1px solid var(--border);
-  text-align: left;
-}
-
-/* ════════ Modal do bloco ════════ */
-#trilha-node-modal-form.app-modal.wide {
-  width: min(880px, 100%);
-  /* o overlay fica sob o topbar (limite do sistema): centraliza livre dele */
-  height: min(760px, calc(100vh - 2 * var(--topbar-h) - 24px));
-}
-#trilha-node-modal-form .app-modal-body {
-  flex: 1;
-  min-height: 0;
-  overflow: hidden;
-}
-.tr-spacer {
-  flex: 1;
-}
-.tr-field-hint {
-  font-size: var(--fs-xs);
-  font-weight: 400;
-  color: var(--text-3);
-}
-.app-modal label > .tr-field-hint {
-  margin-top: -2px;
-  font-size: var(--fs-xs);
-  font-weight: 400;
-  color: var(--text-3);
-}
-.tr-field-text {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-/* abas limpas: linha inferior, sublinhado neutro na ativa */
-.tr-tabs {
-  display: flex;
-  gap: 22px;
-  flex-shrink: 0;
-  border-bottom: 1px solid var(--border);
-}
-.tr-tab-btn {
-  position: relative;
-  padding: 8px 0 11px;
-  border: 0;
-  background: transparent;
-  color: var(--text-3);
-  font-size: var(--fs-md);
-  font-weight: 600;
-  cursor: pointer;
-  transition: color var(--dur);
-}
-.tr-tab-btn:hover {
-  color: var(--text);
-}
-.tr-tab-btn.on {
-  color: var(--text);
-}
-.tr-tab-btn.on::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -1px;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--text);
-}
-.tr-tab-panel {
-  display: none;
-  flex-direction: column;
-  gap: 16px;
-  min-height: 0;
-  overflow-y: auto;
-  padding: 2px 2px 4px 0;
-}
-.tr-tab-panel.on {
-  display: flex;
-}
-#trilha-node-tab-conteudo.on {
-  flex: 1;
-}
-.tr-field-row {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 12px;
-}
-#trilha-node-tab-conteudo #trilha-node-details {
-  flex: 1;
-  min-height: 260px;
-  resize: none;
-  font-family: var(--font-mono);
-  font-size: var(--fs-sm);
-  line-height: 1.65;
-}
-#trilha-node-details-preview {
-  display: none;
-  padding: 12px 16px;
-  border: 1px solid var(--border-mid);
-  border-radius: var(--r-md);
-  background: var(--surface-2);
-  overflow-y: auto;
-}
-#trilha-node-details-preview.visible {
-  display: block;
-  flex: 1;
-  min-height: 260px;
-}
-#trilha-guardrail-preview {
-  display: none;
-  padding: 12px 16px;
-  border: 1px solid var(--border-mid);
-  border-radius: var(--r-md);
-  background: var(--surface-2);
-  overflow-y: auto;
-  min-height: 160px;
-  font-size: var(--fs-sm);
-  line-height: 1.65;
-}
-#trilha-guardrail-preview.visible {
-  display: block;
-}
-#trilha-node-details-preview:empty::before {
-  content: 'Sem detalhes ainda. Use Editar para escrever em markdown.';
-  color: var(--text-3);
-}
-#trilha-node-tab-entrega #trilha-node-result {
-  min-height: 150px;
-  resize: vertical;
-  line-height: 1.65;
-}
-
-/* critérios de pronto: lista com caixa de seleção legível */
-.tr-crit-box {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-#trilha-node-criteria-list {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.tr-crit-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 2px 4px 2px 8px;
-  border-radius: var(--r-md);
-  transition: background var(--dur);
-}
-.tr-crit-row:hover,
-.tr-crit-row:focus-within {
-  background: var(--surface-2);
-}
-.tr-crit-check {
-  padding: 0;
-  cursor: pointer;
-}
-.tr-crit-check:hover {
-  border-color: var(--ok);
-}
-#trilha-node-criteria-list .tr-crit-row input {
-  flex: 1;
-  height: 34px;
-  padding: 0 6px;
-  border-color: transparent;
-  background: transparent;
-}
-#trilha-node-criteria-list .tr-crit-row input:focus {
-  box-shadow: none;
-  border-color: var(--info-line);
-}
-.tr-crit-row.done input {
-  color: var(--text-3);
-  text-decoration: line-through;
-}
-.tr-crit-del {
-  width: 28px;
-  height: 28px;
-  flex-shrink: 0;
-  opacity: 0;
-}
-.tr-crit-row:hover .tr-crit-del,
-.tr-crit-row:focus-within .tr-crit-del {
-  opacity: 1;
-}
-.tr-crit-add {
-  align-self: flex-start;
-  height: 32px;
-  padding: 0 12px;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  border: 1px dashed var(--border-hi);
-  border-radius: var(--r-sm);
-  background: transparent;
-  color: var(--text-2);
-  font-size: var(--fs-sm);
-  font-weight: 600;
-  cursor: pointer;
-  transition: background var(--dur), color var(--dur), border-color var(--dur);
-}
-.tr-crit-add:hover {
-  background: var(--surface-2);
-  color: var(--text);
-  border-color: var(--text-4);
-}
-.tr-crit-add .ico {
-  width: 15px;
-  height: 15px;
-}
-
-/* dependências (config): lista de caixas de seleção */
-#trilha-node-deps-wrap {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-}
-#trilha-node-deps {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  max-height: 220px;
-  overflow-y: auto;
-  padding: 4px;
-  border: 1px solid var(--border-mid);
-  border-radius: var(--r-md);
-  background: var(--surface-2);
-}
-#trilha-node-deps .tr-dep-check {
-  flex-direction: row;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 10px;
-  border-radius: var(--r-sm);
-  color: var(--text);
-  font-size: var(--fs-md);
-  cursor: pointer;
-}
-#trilha-node-deps .tr-dep-check:hover {
-  background: var(--surface-3);
-}
-#trilha-node-deps .tr-dep-check input[type='checkbox'] {
-  width: 16px;
-  height: 16px;
-  padding: 0;
-  flex-shrink: 0;
-}
-#trilha-node-deps .tr-dep-check span {
-  color: var(--text);
-  font-size: var(--fs-md);
-  font-weight: 500;
-}
-
 /* ════════ Responsivo ════════ */
-@media (max-width: 1100px) {
-  .tr-meta-progress progress,
-  .tr-meta-quiet {
-    display: none;
-  }
-  .tr-btn-label {
-    display: none;
-  }
-  #trilha-toolbar-actions .tool-btn {
-    width: 36px;
-    padding: 0;
-  }
-}
-@media (max-width: 900px) {
-  .tr-filter-row {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-  }
-  .tr-meta-quiet {
-    display: none;
-  }
-}
-@media (max-width: 600px) {
+@media (max-width: 1500px) {
   #trilha-canvas-hint {
     display: none;
-  }
-  .tr-field-row {
-    flex-wrap: wrap;
-  }
-  .tr-tabs {
-    gap: 16px;
   }
 }
 
 </style>
     <style>
 /* ════════════════════════════════════════════════════════════════
-   Trilhas — casca do workspace: cabeçalho com saúde, e o corpo em três
-   colunas (Arsenal | mapa | painel). Nada flutua sobre o mapa, exceto
+   Trilhas — casca do workspace: cabeçalho vivo (título, status, tags,
+   objetivo, presença e saúde), compositor de nova trilha e as três
+   colunas (Arsenal | palco | painel). Nada flutua sobre o mapa, exceto
    foco, zoom e dica. Cores só por tokens.
    ════════════════════════════════════════════════════════════════ */
 #trilha-active {
   display: flex;
   flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
 }
 
 /* ── Cabeçalho ── */
@@ -29725,7 +28681,98 @@ select {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  cursor: text;
 }
+#trilha-toolbar-title:hover {
+  color: var(--text-2);
+}
+#trilha-toolbar-title.editing {
+  flex: 1;
+  overflow: visible;
+}
+#trilha-toolbar-title input {
+  width: 100%;
+  height: 34px;
+  padding: 0 9px;
+  border: 1px solid var(--info-line);
+  border-radius: var(--r-md);
+  outline: 0;
+  background: var(--surface-2);
+  color: var(--text);
+  font-family: inherit;
+  font-size: var(--fs-lg);
+  font-weight: 650;
+  box-shadow: 0 0 0 3px var(--info-dim);
+}
+
+/* Status: chip + menu */
+#trilha-status-slot {
+  position: relative;
+  flex-shrink: 0;
+  display: inline-flex;
+}
+#trilha-status-chip {
+  height: 24px;
+  padding: 0 9px;
+  border: 1px solid var(--border-mid);
+  border-radius: 999px;
+  background: var(--surface-2);
+  cursor: pointer;
+  transition: background var(--dur), border-color var(--dur), color var(--dur);
+}
+#trilha-status-chip:hover {
+  background: var(--surface-3);
+  border-color: var(--border-hi);
+  color: var(--text);
+}
+#trilha-status-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 60;
+  min-width: 190px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px;
+  border: 1px solid var(--border-mid);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  box-shadow: var(--sh-md);
+}
+#trilha-status-menu[hidden] {
+  display: none;
+}
+.tr-status-opt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 8px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--text-2);
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--dur), color var(--dur);
+}
+.tr-status-opt:hover,
+.tr-status-opt.on {
+  background: var(--surface-3);
+  color: var(--text);
+}
+.tr-status-opt.on {
+  background: var(--surface-2);
+}
+.tr-status-opt .ico {
+  margin-left: auto;
+  width: 14px;
+  height: 14px;
+  color: var(--info);
+}
+
+/* Tags no cabeçalho e edição inline */
 #trilha-head-tags {
   display: inline-flex;
   align-items: center;
@@ -29734,6 +28781,51 @@ select {
   min-width: 0;
   overflow: hidden;
 }
+.tr-title-icon {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  border: 0;
+  border-radius: var(--r-xs);
+  background: transparent;
+  color: var(--text-4);
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+  transition: color var(--dur), background var(--dur);
+}
+.tr-title-icon:hover {
+  background: var(--surface-3);
+  color: var(--text);
+}
+.tr-title-icon .ico {
+  width: 13px;
+  height: 13px;
+}
+#trilha-tags-edit {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+#trilha-tags-edit[hidden] {
+  display: none;
+}
+#trilha-tags-edit .tags-trigger {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+}
+#trilha-tags-edit .icon-btn {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+}
+#trilha-tags-edit .icon-btn.ok:hover {
+  background: var(--ok-dim);
+  color: var(--ok);
+}
+
 #trilha-objective {
   display: flex;
   align-items: flex-start;
@@ -29764,15 +28856,84 @@ select {
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
+
+/* Ações do cabeçalho */
 #trilha-toolbar-actions {
+  position: relative;
   flex-shrink: 0;
   display: flex;
   align-items: center;
   gap: 4px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
 }
 #trilha-toolbar-actions .icon-btn.on {
   background: var(--surface-4);
   color: var(--text);
+}
+.tr-tool-sep {
+  width: 1px;
+  height: 20px;
+  margin: 0 6px;
+  background: var(--border-mid);
+  flex-shrink: 0;
+}
+#trilha-presence {
+  margin-right: 6px;
+}
+.tr-presence-more {
+  margin-left: 6px;
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+#trilha-overflow-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 60;
+  min-width: 208px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px;
+  border: 1px solid var(--border-mid);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  box-shadow: var(--sh-md);
+}
+#trilha-overflow-menu[hidden] {
+  display: none;
+}
+#trilha-overflow-menu button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  font-weight: 560;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--dur), color var(--dur);
+}
+#trilha-overflow-menu button:hover {
+  background: var(--surface-3);
+  color: var(--text);
+}
+#trilha-overflow-menu button.danger {
+  color: var(--danger);
+}
+#trilha-overflow-menu button.danger:hover {
+  background: var(--danger-dim);
+}
+#trilha-overflow-menu .ico {
+  width: 15px;
+  height: 15px;
 }
 
 /* ── Saúde: uma linha, só o que importa ── */
@@ -29799,16 +28960,11 @@ select {
   border-color: var(--border-hi);
 }
 
-/* ── Corpo ── */
+/* ── Corpo: Arsenal | palco | painel ── */
 #trilha-body {
   flex: 1;
   min-height: 0;
   display: flex;
-}
-#trilha-stage {
-  position: relative;
-  flex: 1;
-  min-width: 0;
 }
 #trilha-arsenal,
 #trilha-rail {
@@ -29823,6 +28979,7 @@ select {
   border-right: 1px solid var(--border);
 }
 #trilha-rail {
+  position: relative;
   width: 352px;
   border-left: 1px solid var(--border);
 }
@@ -29831,7 +28988,7 @@ select {
   display: none;
 }
 
-/* ── Sobre o mapa: foco e zoom ── */
+/* ── Foco e zoom sobre o mapa ── */
 #trilha-focus {
   position: absolute;
   top: 12px;
@@ -29840,7 +28997,6 @@ select {
   pointer-events: auto;
   background: var(--tr-glass);
 }
-
 #trilha-focus .tr-focus-ref {
   display: inline-flex;
   align-items: center;
@@ -29857,8 +29013,10 @@ select {
   position: absolute;
   inset: 0;
   z-index: 10;
-  display: grid;
-  place-items: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
   pointer-events: none;
 }
 #trilha-onboard[hidden] {
@@ -29930,38 +29088,639 @@ select {
   font-weight: 600;
 }
 
-/* ── Sugestões de tag no modal ── */
-#trilha-tag-suggest {
+/* ── Composer de nova trilha: um cartão no palco, sem modal ── */
+#trilha-new {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
   display: flex;
-  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-start;
+  padding: clamp(14px, 4vh, 44px) 24px 32px;
+}
+#trilha-new[hidden] {
+  display: none;
+}
+.tr-new-card {
+  width: min(680px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: clamp(20px, 3vw, 30px);
+  border: 1px solid var(--border-mid);
+  border-radius: var(--r-xl);
+  background: var(--surface);
+}
+.tr-new-kicker {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+  font-weight: 620;
+}
+.tr-new-kicker > [data-icon] {
+  width: 14px;
+  height: 14px;
+}
+.tr-new-kicker .ico {
+  width: 14px;
+  height: 14px;
+}
+.tr-new-title {
+  width: 100%;
+  height: 46px;
+  padding: 0 0 6px;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--text);
+  font-family: inherit;
+  font-size: var(--fs-2xl);
+  font-weight: 650;
+  font-stretch: var(--stretch-display);
+  letter-spacing: -.015em;
+  transition: border-color var(--dur);
+}
+.tr-new-title::placeholder {
+  color: var(--text-4);
+}
+.tr-new-title:focus {
+  border-color: var(--info-line);
+  box-shadow: none;
+}
+.tr-new-objective {
+  width: 100%;
+  min-height: 96px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-mid);
+  border-radius: var(--r-md);
+  outline: 0;
+  resize: vertical;
+  background: var(--surface-2);
+  color: var(--text);
+  font-family: inherit;
+  font-size: var(--fs-sm);
+  line-height: 1.55;
+  transition: border-color var(--dur), box-shadow var(--dur);
+}
+.tr-new-objective::placeholder {
+  color: var(--text-3);
+}
+.tr-new-objective:focus {
+  border-color: var(--info-line);
+  box-shadow: 0 0 0 3px var(--info-dim);
+}
+.tr-new-tags {
+  display: flex;
+  flex-direction: column;
   gap: 6px;
 }
-.tr-tag-pick {
-  border: 0;
-  cursor: pointer;
+.tr-new-tags-label {
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+  font-weight: 600;
 }
-.tr-tag-pick:hover {
-  background: var(--surface-4);
+.tr-new-tags .tags-trigger {
+  width: 100%;
+}
+.tr-field-hint {
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+  line-height: 1.45;
+}
+.tr-new-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 4px;
+}
+.tr-new-actions .app-secondary-btn,
+.tr-new-actions .app-primary-btn {
+  height: 36px;
+}
+.tr-new-hint {
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+  line-height: 1.5;
 }
 
+/* ── Responsivo ── */
 @media (max-width: 1100px) {
+  .tr-meta-progress progress,
+  .tr-meta-quiet {
+    display: none;
+  }
+  .tr-btn-label {
+    display: none;
+  }
+  #trilha-toolbar-actions .tool-btn {
+    width: 36px;
+    padding: 0;
+  }
   #trilha-arsenal {
     width: 232px;
   }
   #trilha-rail {
-    width: 308px;
+    max-width: 360px;
   }
 }
 @media (max-width: 900px) {
   #trilha-arsenal {
     display: none;
   }
+  .tr-filter-row {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+  }
+  #trilha-rail {
+    max-width: 46vw;
+  }
+}
+@media (max-width: 600px) {
+  #trilha-toolbar-actions .tr-tool-sep {
+    display: none;
+  }
+  #trilha-new {
+    padding: 14px 12px 24px;
+  }
 }
 
 </style>
     <style>
 /* ════════════════════════════════════════════════════════════════
-   Trilhas — mapa: cartões compactos, grupos e níveis de zoom.
+   Trilhas — autoria: identidade visual de quem faz.
+   Humano = âmbar reservado do app; agente = matiz próprio via --au-h.
+   Tudo por color-mix com tokens, sem hex solto.
+   ════════════════════════════════════════════════════════════════ */
+
+/* A bolinha com iniciais */
+.tr-au-face {
+  --au-bg: var(--surface-3);
+  --au-fg: var(--text-2);
+  flex-shrink: 0;
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--au-bg);
+  color: var(--au-fg);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: .02em;
+}
+.tr-au-face.k-agent {
+  --au-bg: color-mix(in srgb, hsl(var(--au-h, 210) 55% 55%) 22%, var(--surface));
+  --au-fg: hsl(var(--au-h, 210) 65% 62%);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, hsl(var(--au-h, 210) 55% 55%) 45%, transparent);
+}
+.tr-au-face.k-human {
+  --au-bg: var(--accent-dim);
+  --au-fg: var(--accent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+.tr-au-face.tr-au-bot .ico {
+  width: 11px;
+  height: 11px;
+}
+.tr-au .tr-au-face.tr-au-bot .ico {
+  width: 9px;
+  height: 9px;
+}
+
+/* Bolinha + nome (byline) */
+.tr-au {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: var(--fs-xs);
+  font-weight: 560;
+  color: var(--text-2);
+}
+.tr-au .tr-au-face {
+  width: 18px;
+  height: 18px;
+  font-size: 8.5px;
+}
+.tr-au-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tr-au.k-agent .tr-au-name {
+  color: hsl(var(--au-h, 210) 55% 68%);
+}
+.tr-au.k-human .tr-au-name {
+  color: var(--accent);
+}
+.tr-au-kind {
+  width: 11px;
+  height: 11px;
+  color: var(--text-3);
+}
+
+/* Claim no cartão do mapa: pill com a cor do autor */
+.tr-claim {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  height: 20px;
+  padding: 0 8px 0 4px;
+  border-radius: 999px;
+  font-size: var(--fs-xs);
+  font-weight: 620;
+  background: var(--surface-3);
+  color: var(--text-2);
+}
+.tr-claim .ico {
+  width: 10px;
+  height: 10px;
+  color: var(--text-3);
+}
+.tr-claim .tr-au-face {
+  width: 14px;
+  height: 14px;
+  font-size: 7px;
+}
+.tr-claim.k-agent {
+  background: color-mix(in srgb, hsl(var(--au-h, 210) 55% 55%) 16%, var(--surface-2));
+  color: hsl(var(--au-h, 210) 60% 66%);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, hsl(var(--au-h, 210) 55% 55%) 35%, transparent);
+}
+.tr-claim.k-agent .ico {
+  color: hsl(var(--au-h, 210) 50% 58%);
+}
+.tr-claim.k-human {
+  background: var(--accent-dim);
+  color: var(--accent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent);
+}
+.tr-claim.k-human .ico {
+  color: var(--accent);
+}
+.tr-claim.stale {
+  background: var(--warn-dim);
+  color: var(--warn);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--warn) 35%, transparent);
+}
+.tr-claim.stale .ico {
+  color: var(--warn);
+}
+.tr-claim .tr-stale {
+  font-weight: 500;
+  opacity: .85;
+}
+.tr-claim > span:not(.tr-au-face):not(.tr-stale) {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tr-assignee-face {
+  width: 16px;
+  height: 16px;
+  font-size: 7.5px;
+}
+.tr-assignee-bot {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 50%;
+  background: color-mix(in srgb, hsl(var(--au-h, 210) 55% 55%) 22%, var(--surface));
+  color: hsl(var(--au-h, 210) 65% 62%);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, hsl(var(--au-h, 210) 55% 55%) 45%, transparent);
+}
+.tr-assignee-bot .ico {
+  width: 10px;
+  height: 10px;
+}
+.tr-node-assignee.k-agent .tr-assignee-name {
+  color: hsl(var(--au-h, 210) 55% 68%);
+}
+.tr-node-assignee.k-human .tr-assignee-name {
+  color: var(--accent);
+}
+
+/* Presença no header: avatares vivos empilhados */
+.tr-presence {
+  display: inline-flex;
+  align-items: center;
+}
+.tr-presence .tr-presence-btn {
+  position: relative;
+  border: 0;
+  background: none;
+  padding: 0;
+  margin-left: -6px;
+  cursor: pointer;
+  border-radius: 50%;
+  transition: transform var(--dur);
+}
+.tr-presence .tr-presence-btn:first-child {
+  margin-left: 0;
+}
+.tr-presence .tr-presence-btn:hover {
+  transform: translateY(-2px);
+  z-index: 2;
+}
+.tr-presence .tr-au-face {
+  width: 26px;
+  height: 26px;
+  font-size: 10px;
+  box-shadow: 0 0 0 2px var(--surface), inset 0 0 0 1px color-mix(in srgb, hsl(var(--au-h, 210) 55% 55%) 45%, transparent);
+}
+.tr-presence .tr-au-face.k-human {
+  box-shadow: 0 0 0 2px var(--surface), inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+/* Pulso "trabalhando agora" */
+.tr-presence-btn::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ok);
+  box-shadow: 0 0 0 2px var(--surface);
+}
+.tr-presence-btn.stale::after {
+  background: var(--warn);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tr-presence-btn:not(.stale)::after {
+    animation: tr-pulse 2.2s ease-out infinite;
+  }
+}
+@keyframes tr-pulse {
+  0% { box-shadow: 0 0 0 2px var(--surface), 0 0 0 2px color-mix(in srgb, var(--ok) 55%, transparent); }
+  70% { box-shadow: 0 0 0 2px var(--surface), 0 0 0 7px transparent; }
+  100% { box-shadow: 0 0 0 2px var(--surface), 0 0 0 2px transparent; }
+}
+
+</style>
+    <style>
+/* ════════════════════════════════════════════════════════════════
+   Trilhas — palco: um contexto por vez (mapa | documento | artefato).
+   A barra de contexto sempre tem a volta ao mapa; nada cobre o mapa.
+   Cores só por tokens.
+   ════════════════════════════════════════════════════════════════ */
+#trilha-stage {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+}
+#trilha-stage > section,
+#trilha-stage-map {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+#trilha-stage > section[hidden],
+#trilha-stage-map[hidden] {
+  display: none;
+}
+#trilha-stage-map {
+  position: relative;
+}
+#trilha-stage-doc,
+#trilha-stage-artifact {
+  --doc-pad: max(28px, calc((100% - 760px) / 2));
+  background: var(--surface);
+}
+
+/* ── Barra de contexto (documento e artefato) ── */
+.tr-stage-bar {
+  flex-shrink: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 16px 12px 10px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+.tr-stage-bar > .icon-btn {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  margin-top: 2px;
+}
+.tr-stage-titles {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.tr-doc-kicker {
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: .01em;
+}
+.tr-stage-titles h2 {
+  margin: 0;
+  font-size: var(--fs-xl);
+  font-weight: 650;
+  font-stretch: var(--stretch-display);
+  letter-spacing: -.015em;
+  line-height: 1.3;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tr-doc-meta {
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+  line-height: 1.45;
+}
+.tr-doc-meta .tr-au {
+  vertical-align: middle;
+}
+.tr-doc-actions {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.tr-doc-actions .ghost-btn,
+.tr-doc-actions .tool-btn {
+  height: 32px;
+  padding: 0 10px;
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+}
+.tr-doc-actions .ghost-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+#trilha-doc-source-btn.active {
+  background: var(--surface-4);
+  color: var(--text);
+}
+#trilha-doc-save-btn.dirty {
+  box-shadow: 0 0 0 3px var(--accent-dim);
+}
+
+/* ── Barra de formatação do documento ── */
+#trilha-doc-fmt-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px;
+  margin: 10px var(--doc-pad) 0;
+  padding: 3px;
+  flex-shrink: 0;
+  align-self: flex-start;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  transition: opacity var(--dur);
+}
+#trilha-doc-fmt-bar button {
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--text-2);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background var(--dur), color var(--dur);
+}
+#trilha-doc-fmt-bar button:hover {
+  background: var(--surface-3);
+  color: var(--text);
+}
+#trilha-doc-fmt-bar button.on {
+  background: var(--info-dim);
+  color: var(--info);
+}
+#trilha-doc-fmt-bar .ico {
+  width: 17px;
+  height: 17px;
+}
+#trilha-doc-fmt-bar .fmt-txt {
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: -.01em;
+}
+#trilha-doc-fmt-bar .fmt-sep {
+  width: 1px;
+  height: 16px;
+  margin: 0 5px;
+  background: var(--border-mid);
+}
+#trilha-stage-doc:has(#trilha-doc-body.source) #trilha-doc-fmt-bar {
+  opacity: .35;
+  pointer-events: none;
+}
+
+/* ── Corpo do documento: superfície WYSIWYG ou textarea markdown ── */
+#trilha-stage-doc .tr-doc-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 var(--doc-pad);
+}
+#trilha-doc-surface {
+  position: relative;
+  min-height: 100%;
+  padding: 18px 0 120px;
+  outline: none;
+  caret-color: var(--info);
+}
+#trilha-doc-surface.is-empty::before {
+  content: attr(data-placeholder);
+  position: absolute;
+  top: 18px;
+  left: 0;
+  right: 0;
+  color: var(--text-4);
+  pointer-events: none;
+}
+#trilha-doc-surface:focus-visible {
+  box-shadow: none;
+}
+#trilha-doc-surface pre {
+  white-space: pre-wrap;
+  tab-size: 2;
+}
+#trilha-doc-body.source #trilha-doc-surface {
+  display: none;
+}
+#trilha-doc-body:not(.source) #trilha-doc-textarea {
+  display: none;
+}
+#trilha-doc-textarea {
+  width: 100%;
+  min-height: 100%;
+  padding: 18px 0 80px;
+  border: 0;
+  outline: 0;
+  resize: none;
+  background: transparent;
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: var(--fs-md);
+  line-height: 1.8;
+  tab-size: 2;
+  caret-color: var(--info);
+}
+#trilha-doc-textarea::placeholder {
+  color: var(--text-4);
+}
+
+/* ── Artefato: o próprio app em modo embed, no palco ── */
+#trilha-embed-body {
+  flex: 1;
+  min-height: 0;
+  background: var(--bg);
+}
+#trilha-embed-frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: var(--bg);
+}
+
+@media (max-width: 700px) {
+  .tr-stage-bar {
+    flex-wrap: wrap;
+  }
+  .tr-doc-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+  #trilha-stage-doc,
+  #trilha-stage-artifact {
+    --doc-pad: 18px;
+  }
+}
+
+</style>
+    <style>
+/* ════════════════════════════════════════════════════════════════
+   Trilhas — mapa: cartões compactos, autoria, grupos e níveis de zoom.
    O nível de zoom só esconde (visibility): nunca muda a altura do
    cartão, porque as setas e molduras usam a altura medida em zoom 1.
    ════════════════════════════════════════════════════════════════ */
@@ -29983,27 +29742,59 @@ select {
   outline: 2px dashed var(--info);
   outline-offset: 2px;
 }
+
+/* ── Ports: pontos de conexão funcionais ── */
 .tr-port.t,
 .tr-port.b {
   left: 50%;
-  margin: 0 0 0 -4.5px;
+  margin: 0 0 0 -6px;
 }
-.tr-port.t { top: -5px; }
-.tr-port.b { top: auto; bottom: -5px; }
+.tr-port.t { top: -6px; }
+.tr-port.b { top: auto; bottom: -6px; }
+.tr-port:hover {
+  background: var(--info);
+  border-color: var(--info);
+  transform: scale(1.25);
+}
+.tr-node.link-source .tr-port {
+  border-color: var(--info);
+}
+.tr-node.link-target {
+  border-color: var(--info);
+  outline: 2px dashed var(--info);
+  outline-offset: 2px;
+}
+#trilha-stage.tr-linking .tr-node {
+  cursor: crosshair;
+}
+.tr-link-draft {
+  fill: none;
+  stroke: var(--info);
+  stroke-width: 1.6;
+  stroke-dasharray: 5 4;
+  stroke-linecap: round;
+  pointer-events: none;
+}
 
+/* ── Cabeçalho do cartão: status, sinais, reserva e copiar ID ── */
 .tr-node-head {
   position: relative;
-  gap: 8px;
+  gap: 6px;
   flex-wrap: nowrap;
   overflow: hidden;
+  padding-right: 20px;
 }
 .tr-node-head .tr-node-icon {
   position: absolute;
-  right: 0;
+  right: -2px;
+  top: 50%;
+  transform: translateY(-50%);
   background: var(--tr-card);
 }
-.tr-node-claim {
-  max-width: 104px;
+.tr-node-head .tr-claim {
+  flex-shrink: 1;
+  min-width: 0;
+  max-width: 108px;
 }
 .tr-node-title {
   display: -webkit-box;
@@ -30125,6 +29916,70 @@ select {
   white-space: nowrap;
 }
 
+/* ── Sticker: edição inline no próprio cartão do mapa ── */
+.tr-sticky.editing {
+  width: 300px;
+  cursor: default;
+  user-select: auto;
+  touch-action: auto;
+  z-index: 6;
+  box-shadow: var(--sh-md);
+}
+.tr-sticky-edit {
+  width: 100%;
+  min-height: 96px;
+  padding: 8px 9px;
+  border: 1px solid var(--border-mid);
+  border-radius: var(--r-sm);
+  outline: 0;
+  resize: vertical;
+  background: var(--surface);
+  color: var(--text);
+  font-family: inherit;
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+}
+.tr-sticky-edit:focus {
+  border-color: var(--info-line);
+  box-shadow: 0 0 0 3px var(--info-dim);
+}
+.tr-sticky-edit-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+.tr-sticky-edit-color {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+}
+.tr-sticky-edit-color select {
+  height: 28px;
+  padding: 0 22px 0 6px;
+  border: 1px solid var(--border-mid);
+  border-radius: var(--r-sm);
+  background-color: var(--surface);
+  color: var(--text);
+  font-size: var(--fs-xs);
+}
+.tr-sticky-edit-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+}
+.tr-sticky-edit-actions .ghost-btn,
+.tr-sticky-edit-actions .tool-btn {
+  height: 28px;
+  padding: 0 8px;
+  font-size: var(--fs-xs);
+}
+
 /* ── Grupos ── */
 .tr-group {
   position: absolute;
@@ -30221,34 +30076,755 @@ select {
 </style>
     <style>
 /* ════════════════════════════════════════════════════════════════
-   Trilhas — painel lateral: abas, atenção, memória, atividade e bloco.
-   Abas em barra inferior fina, conteúdo em cartões. Cores só por tokens.
+   Trilhas — aba Bloco do painel vivo: editor inline completo de um
+   bloco (título, estado, responsável, briefing, critérios, entrega,
+   ligações). Campos de texto vão para rascunho com barra fixa;
+   ações discretas (status, critérios, vínculos) persistem na hora.
+   Cores só por tokens.
+   ════════════════════════════════════════════════════════════════ */
+.tr-blk {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+/* ── Cabeçalho: título inline + ferramentas ── */
+.tr-blk-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+}
+.tr-blk-title {
+  flex: 1;
+  min-width: 0;
+  height: 38px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: var(--r-md);
+  outline: 0;
+  background: transparent;
+  color: var(--text);
+  font-family: inherit;
+  font-size: var(--fs-lg);
+  font-weight: 650;
+  font-stretch: var(--stretch-display);
+  letter-spacing: -.01em;
+  transition: background var(--dur), border-color var(--dur), box-shadow var(--dur);
+}
+.tr-blk-title::placeholder {
+  color: var(--text-4);
+  font-stretch: normal;
+  font-weight: 520;
+}
+.tr-blk-title:hover {
+  background: var(--surface-2);
+}
+.tr-blk-title:focus {
+  border-color: var(--info-line);
+  background: var(--surface-2);
+  box-shadow: 0 0 0 3px var(--info-dim);
+}
+.tr-blk-tools {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding-top: 3px;
+}
+.tr-blk-tools .icon-btn {
+  width: 30px;
+  height: 30px;
+}
+.tr-blk-tools .icon-btn.danger:hover {
+  background: var(--danger-dim);
+  color: var(--danger);
+}
+
+/* ── Campos ── */
+.tr-blk-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+.tr-blk-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+.tr-blk-label {
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+  font-weight: 620;
+}
+.tr-blk-input {
+  width: 100%;
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--border-mid);
+  border-radius: var(--r-sm);
+  outline: 0;
+  background: var(--surface-2);
+  color: var(--text);
+  font-family: inherit;
+  font-size: var(--fs-sm);
+  transition: border-color var(--dur), box-shadow var(--dur);
+}
+.tr-blk-input::placeholder {
+  color: var(--text-4);
+}
+.tr-blk-input:focus {
+  border-color: var(--info-line);
+  box-shadow: 0 0 0 3px var(--info-dim);
+}
+.tr-blk-blocked .tr-blk-label {
+  color: var(--danger);
+}
+.tr-blk-blocked .tr-blk-input {
+  border-color: var(--danger-line);
+  background: var(--danger-dim);
+}
+
+/* Status em seg (4 estados) */
+.tr-blk-status {
+  display: flex;
+  width: 100%;
+  padding: 3px;
+  gap: 2px;
+}
+.tr-blk-status > button {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 28px;
+  padding: 0 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.tr-st-dot {
+  width: 6px;
+  height: 6px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--text-4);
+}
+.tr-blk-status .st-doing .tr-st-dot { background: var(--info); }
+.tr-blk-status .st-done .tr-st-dot { background: var(--ok); }
+.tr-blk-status .st-blocked .tr-st-dot { background: var(--danger); }
+.tr-blk-status > button.st-doing.on { color: var(--info); background: var(--info-dim); }
+.tr-blk-status > button.st-done.on { color: var(--ok); background: var(--ok-dim); }
+.tr-blk-status > button.st-blocked.on { color: var(--danger); background: var(--danger-dim); }
+
+/* Responsável: tipo (IA/Humano) + nome */
+.tr-blk-assignee {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.tr-blk-kind {
+  flex-shrink: 0;
+  padding: 3px;
+  gap: 2px;
+}
+.tr-blk-kind > button {
+  height: 28px;
+  padding: 0 9px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--fs-xs);
+}
+.tr-blk-kind .ico {
+  width: 12px;
+  height: 12px;
+}
+.tr-blk-kind > button.on {
+  background: var(--accent-dim);
+  color: var(--accent);
+}
+.tr-blk-assignee-input {
+  flex: 1 1 120px;
+  width: auto;
+  min-width: 0;
+}
+
+/* ── Reserva (claim) ── */
+.tr-blk-claim-row {
+  display: flex;
+}
+.tr-blk-claim-row .tr-linkbtn {
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--border-mid);
+  background: var(--surface-2);
+}
+.tr-blk-claim-row .tr-linkbtn:hover {
+  border-color: var(--border-hi);
+  background: var(--surface-3);
+}
+.tr-blk-claim {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+}
+.tr-blk-claim.stale {
+  border-color: color-mix(in srgb, var(--warn) 35%, transparent);
+  background: var(--warn-dim);
+}
+.tr-blk-claim-actions {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px;
+  flex-shrink: 0;
+}
+.tr-blk-claim-actions .tr-linkbtn {
+  flex-shrink: 0;
+}
+.tr-blk-claim-hint {
+  min-width: 0;
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Botão-link discreto (Editar, Assumir, Liberar…) ── */
+.tr-linkbtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--text-2);
+  font-family: inherit;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background var(--dur), color var(--dur);
+}
+.tr-linkbtn .ico {
+  width: 13px;
+  height: 13px;
+}
+.tr-linkbtn:hover {
+  background: var(--surface-3);
+  color: var(--text);
+}
+.tr-linkbtn.danger:hover {
+  background: var(--danger-dim);
+  color: var(--danger);
+}
+
+/* ── Seções ── */
+.tr-blk-sec {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+.tr-blk-sec-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 24px;
+}
+.tr-blk-sec-head .tr-linkbtn {
+  margin-left: auto;
+}
+.tr-blk-count {
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Markdown: leitura clicável ↔ editor */
+.tr-blk-md {
+  position: relative;
+  min-height: 58px;
+  padding: 9px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  line-height: 1.55;
+  word-break: break-word;
+  cursor: text;
+  transition: border-color var(--dur), background var(--dur);
+}
+.tr-blk-md:hover {
+  border-color: var(--border-hi);
+  background: var(--surface-3);
+}
+.tr-blk-md > :first-child { margin-top: 0; }
+.tr-blk-md > :last-child { margin-bottom: 0; }
+.tr-blk-md.is-empty {
+  border-style: dashed;
+  cursor: pointer;
+}
+.tr-blk-md-hint {
+  color: var(--text-3);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+}
+.tr-blk-editor {
+  width: 100%;
+  min-height: 132px;
+  padding: 9px 10px;
+  border: 1px solid var(--info-line);
+  border-radius: var(--r-sm);
+  outline: 0;
+  resize: vertical;
+  background: var(--surface);
+  color: var(--text);
+  font-family: inherit;
+  font-size: var(--fs-sm);
+  line-height: 1.55;
+  transition: border-color var(--dur), box-shadow var(--dur);
+}
+.tr-blk-editor:focus {
+  border-color: var(--info-line);
+  box-shadow: 0 0 0 3px var(--info-dim);
+}
+.tr-blk-editor::placeholder {
+  color: var(--text-4);
+}
+
+/* Critérios de pronto */
+.tr-blk-checks {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin: 0;
+  padding: 0;
+}
+.tr-blk-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 5px 4px 5px 6px;
+  border-radius: var(--r-sm);
+  transition: background var(--dur);
+}
+.tr-blk-check:hover {
+  background: var(--surface-2);
+}
+.tr-check {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  margin-top: 1px;
+  padding: 0;
+  border: 1.5px solid var(--border-hi);
+  border-radius: 6px;
+  background: var(--surface-2);
+  color: transparent;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background var(--dur), border-color var(--dur), color var(--dur);
+}
+.tr-check .ico {
+  width: 12px;
+  height: 12px;
+}
+.tr-check:hover {
+  border-color: var(--ok);
+}
+.tr-blk-check.done .tr-check {
+  border-color: color-mix(in srgb, var(--ok) 45%, transparent);
+  background: var(--ok-dim);
+  color: var(--ok);
+}
+.tr-check-label {
+  flex: 1;
+  min-width: 0;
+  color: var(--text);
+  font-size: var(--fs-sm);
+  line-height: 1.45;
+  word-break: break-word;
+  cursor: default;
+}
+.tr-blk-check.done .tr-check-label {
+  color: var(--text-3);
+  text-decoration: line-through;
+  text-decoration-color: var(--text-4);
+}
+.tr-blk-check-x {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-xs);
+  background: transparent;
+  color: var(--text-3);
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  cursor: pointer;
+  transition: opacity var(--dur), background var(--dur), color var(--dur);
+}
+.tr-blk-check-x .ico {
+  width: 12px;
+  height: 12px;
+}
+.tr-blk-check:hover .tr-blk-check-x,
+.tr-blk-check-x:focus-visible {
+  opacity: 1;
+}
+.tr-blk-check-x:hover {
+  background: var(--danger-dim);
+  color: var(--danger);
+}
+.tr-blk-check-edit {
+  width: 100%;
+  height: 26px;
+  padding: 0 7px;
+  border: 1px solid var(--info-line);
+  border-radius: var(--r-xs);
+  outline: 0;
+  background: var(--surface);
+  color: var(--text);
+  font-family: inherit;
+  font-size: var(--fs-sm);
+  box-shadow: 0 0 0 3px var(--info-dim);
+}
+.tr-blk-check-add {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 8px;
+  border: 1px dashed var(--border-mid);
+  border-radius: var(--r-sm);
+  transition: border-color var(--dur), background var(--dur);
+}
+.tr-blk-check-add:focus-within {
+  border-color: var(--info-line);
+  border-style: solid;
+  background: var(--surface-2);
+}
+.tr-blk-check-plus {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: var(--text-3);
+}
+.tr-blk-check-plus .ico {
+  width: 13px;
+  height: 13px;
+}
+#tr-blk-criterion {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--text);
+  font-family: inherit;
+  font-size: var(--fs-sm);
+}
+#tr-blk-criterion::placeholder {
+  color: var(--text-4);
+}
+
+/* Ligações: dependências, anexos, referências */
+.tr-blk-rel-row {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+.tr-blk-sub {
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+}
+.tr-blk-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+.tr-blk-none {
+  color: var(--text-4);
+  font-size: var(--fs-xs);
+}
+.tr-chip {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  height: 26px;
+  border: 1px solid var(--border-mid);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  color: var(--text-2);
+  font-size: var(--fs-xs);
+  overflow: hidden;
+  transition: border-color var(--dur), background var(--dur), color var(--dur);
+}
+.tr-chip-main {
+  min-width: 0;
+  height: 100%;
+  padding: 0 8px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.tr-chip-main:hover {
+  color: var(--text);
+}
+.tr-chip-x {
+  width: 24px;
+  height: 100%;
+  flex-shrink: 0;
+  padding: 0;
+  border: 0;
+  border-left: 1px solid var(--border-mid);
+  background: transparent;
+  color: var(--text-3);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background var(--dur), color var(--dur);
+}
+.tr-chip-x .ico {
+  width: 11px;
+  height: 11px;
+}
+.tr-chip-x:hover {
+  background: var(--danger-dim);
+  color: var(--danger);
+}
+.tr-chip-ref {
+  gap: 5px;
+  padding: 0 8px;
+  font-family: inherit;
+  cursor: pointer;
+}
+.tr-chip-ref .ico {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+  color: var(--text-3);
+}
+.tr-chip-ref span {
+  min-width: 0;
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tr-chip-ref:hover {
+  border-color: var(--info-line);
+  color: var(--text);
+}
+.tr-chip-ref:hover .ico {
+  color: var(--info);
+}
+.tr-chip-ref.missing {
+  opacity: .5;
+}
+.tr-blk-adddep {
+  width: 100%;
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid var(--border-mid);
+  border-radius: var(--r-sm);
+  outline: 0;
+  background: var(--surface-2);
+  color: var(--text-2);
+  font-family: inherit;
+  font-size: var(--fs-xs);
+  cursor: pointer;
+  transition: border-color var(--dur);
+}
+.tr-blk-adddep:hover {
+  border-color: var(--border-hi);
+  color: var(--text);
+}
+.tr-blk-adddep:focus-visible {
+  border-color: var(--info-line);
+  box-shadow: 0 0 0 3px var(--info-dim);
+}
+
+/* ── Barra de rascunho: fixa no rodapé do painel enquanto há mudanças ── */
+.tr-blk-draftbar {
+  position: sticky;
+  bottom: -24px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 4px -14px -24px;
+  /* canto direito inferior livre para o FAB de voz */
+  padding: 10px 64px 10px 14px;
+  border-top: 1px solid var(--border-mid);
+  background: var(--surface);
+  box-shadow: 0 -8px 20px color-mix(in srgb, var(--bg) 60%, transparent);
+}
+.tr-blk-draftbar[hidden] {
+  display: none;
+}
+.tr-blk-draft-msg {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--text-2);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+}
+.tr-blk-draft-msg .ico {
+  width: 14px;
+  height: 14px;
+  color: var(--text-3);
+}
+.tr-blk-draft-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+.tr-blk-draft-actions .ghost-btn,
+.tr-blk-draft-actions .tool-btn {
+  height: 30px;
+  padding: 0 10px;
+  font-size: var(--fs-sm);
+}
+
+/* ── Vazio: nenhum bloco em foco ── */
+.tr-blk-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 32px 12px 24px;
+  text-align: center;
+}
+.tr-blk-empty-ico {
+  width: 42px;
+  height: 42px;
+  margin-bottom: 4px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface-2);
+  color: var(--text-3);
+}
+.tr-blk-empty-ico .ico {
+  width: 19px;
+  height: 19px;
+}
+.tr-blk-empty-title {
+  color: var(--text);
+  font-size: var(--fs-md);
+  font-weight: 640;
+}
+.tr-blk-empty-hint {
+  max-width: 32ch;
+  color: var(--text-3);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+}
+.tr-blk-empty .app-secondary-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  margin-top: 8px;
+  padding: 0 12px;
+}
+.tr-blk-empty .app-secondary-btn .ico {
+  width: 14px;
+  height: 14px;
+}
+
+</style>
+    <style>
+/* ════════════════════════════════════════════════════════════════
+   Trilhas — painel vivo à direita: Agora, Bloco, Memória e Atividade.
+   Abas estáveis no topo; conteúdo rola dentro do painel; compositor de
+   bandeira fica no rodapé de "Agora". Cores só por tokens.
    ════════════════════════════════════════════════════════════════ */
 
-/* ── Abas (barra com sublinhado) ── */
+/* ── Alça de redimensionar o painel ── */
+#trilha-rail-resize {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -3px;
+  z-index: 8;
+  width: 7px;
+  cursor: col-resize;
+  touch-action: none;
+  transition: background var(--dur);
+}
+#trilha-rail-resize:hover,
+body.tr-resizing #trilha-rail-resize {
+  background: var(--info-line);
+}
+body.tr-resizing {
+  cursor: col-resize;
+  user-select: none;
+}
+
+/* ── Abas ── */
 #trilha-rail-tabs {
   display: flex;
   align-items: stretch;
   gap: 2px;
-  padding: 0 12px;
+  padding: 0 8px;
   border-bottom: 1px solid var(--border);
   flex-shrink: 0;
 }
 #trilha-rail-tabs > button {
   position: relative;
-  flex: 1 1 auto;
+  flex: 1 1 0;
   min-width: 0;
-  height: 46px;
-  padding: 0 5px;
+  height: 44px;
+  padding: 0 3px;
   border: 0;
   background: none;
   color: var(--text-3);
-  font-size: var(--fs-sm);
+  font-size: var(--fs-xs);
   font-weight: 600;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
+  gap: 4px;
   white-space: nowrap;
   cursor: pointer;
   transition: color var(--dur);
@@ -30264,36 +30840,41 @@ select {
   color: var(--text);
 }
 #trilha-rail-tabs > button:hover .ico,
-#trilha-rail-tabs > button.on .ico {
+#trilha-rail-tabs > button[aria-selected='true'] .ico {
   opacity: 1;
 }
-#trilha-rail-tabs > button.on {
+#trilha-rail-tabs > button[aria-selected='true'] {
   color: var(--text);
 }
 #trilha-rail-tabs > button::after {
   content: '';
   position: absolute;
-  left: 8px;
-  right: 8px;
+  left: 6px;
+  right: 6px;
   bottom: 0;
   height: 2px;
   border-radius: 2px 2px 0 0;
   background: transparent;
   transition: background var(--dur);
 }
-#trilha-rail-tabs > button.on::after {
+#trilha-rail-tabs > button[aria-selected='true']::after {
   background: var(--text);
+}
+.tr-rail-tab-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .tr-tab-count {
   flex-shrink: 0;
-  min-width: 18px;
-  padding: 0 5px;
+  min-width: 17px;
+  padding: 0 4px;
   border-radius: 999px;
   background: var(--surface-4);
   color: var(--text);
   font-size: var(--fs-xs);
   font-weight: 600;
-  line-height: 18px;
+  line-height: 17px;
   text-align: center;
   font-variant-numeric: tabular-nums;
 }
@@ -30303,10 +30884,16 @@ select {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: 16px 16px 24px;
+  padding: 14px 14px 84px; /* folga do rodapé para rolar além do FAB de voz */
   display: flex;
   flex-direction: column;
   gap: 14px;
+}
+/* Rodapés fixos (compositor de bandeira / barra de rascunho) já ocupam o
+   fim do painel e compensam a própria folga. */
+#trilha-rail-body[data-tab='now'],
+#trilha-rail-body:has(.tr-blk-draftbar:not([hidden])) {
+  padding-bottom: 24px;
 }
 .tr-rail-loading,
 .tr-rail-error {
@@ -30317,20 +30904,6 @@ select {
 }
 .tr-rail-error {
   color: var(--danger);
-}
-.tr-rail-section {
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
-}
-.tr-rail-section-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 2px;
-  color: var(--text-3);
-  font-size: var(--fs-xs);
-  font-weight: 600;
 }
 .tr-rail-count {
   min-width: 18px;
@@ -30344,7 +30917,142 @@ select {
   font-variant-numeric: tabular-nums;
 }
 
-/* ── Atenção: fila ── */
+/* ════════ AGORA ════════ */
+.tr-now {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.tr-now-sec {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.tr-now-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 2px;
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+  font-weight: 620;
+}
+.tr-now-count {
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--surface-3);
+  color: var(--text-2);
+  font-size: var(--fs-xs);
+  line-height: 18px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Quem está trabalhando agora */
+.tr-now-presence {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.tr-now-worker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--dur), border-color var(--dur);
+}
+.tr-now-worker:hover {
+  background: var(--surface-3);
+  border-color: var(--border-hi);
+}
+.tr-now-worker .tr-au-face {
+  width: 26px;
+  height: 26px;
+  font-size: 10px;
+}
+.tr-now-worker-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.tr-now-worker-name {
+  font-size: var(--fs-sm);
+  font-weight: 620;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tr-now-worker-task {
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tr-now-worker-time {
+  flex-shrink: 0;
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+  white-space: nowrap;
+}
+.tr-now-worker.stale .tr-now-worker-time {
+  color: var(--warn);
+  font-weight: 600;
+}
+
+/* Filtros da fila */
+.tr-now-banner {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.tr-att-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 9px;
+  border: 1px solid var(--border-mid);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  color: var(--text-2);
+  font-size: var(--fs-xs);
+  font-weight: 580;
+  cursor: pointer;
+  transition: background var(--dur), border-color var(--dur), color var(--dur);
+}
+.tr-att-filter b {
+  color: inherit;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  opacity: .72;
+}
+.tr-att-filter:hover {
+  background: var(--surface-3);
+  border-color: var(--border-hi);
+  color: var(--text);
+}
+.tr-att-filter.on {
+  background: var(--surface-4);
+  border-color: var(--border-hi);
+  color: var(--text);
+}
+.tr-att-filter.on b {
+  opacity: 1;
+}
+
+/* Fila de atenção */
 .tr-att-list {
   display: flex;
   flex-direction: column;
@@ -30353,8 +31061,8 @@ select {
 .tr-att-item {
   display: flex;
   align-items: flex-start;
-  gap: 10px;
-  padding: 11px 10px 11px 11px;
+  gap: 9px;
+  padding: 10px;
   border: 1px solid var(--border);
   border-radius: var(--r-md);
   background: var(--surface-2);
@@ -30363,13 +31071,13 @@ select {
 .tr-att-item[onclick] {
   cursor: pointer;
 }
-.tr-att-item:hover {
+.tr-att-item[onclick]:hover {
   background: var(--surface-3);
   border-color: var(--border-hi);
 }
 .tr-att-ico {
-  width: 28px;
-  height: 28px;
+  width: 26px;
+  height: 26px;
   margin-top: 1px;
   flex-shrink: 0;
   border-radius: 8px;
@@ -30379,8 +31087,8 @@ select {
   color: var(--text-2);
 }
 .tr-att-ico .ico {
-  width: 15px;
-  height: 15px;
+  width: 14px;
+  height: 14px;
 }
 .k-blocker > .tr-att-ico {
   background: var(--danger-dim);
@@ -30390,6 +31098,11 @@ select {
 .k-stale > .tr-att-ico {
   background: var(--warn-dim);
   color: var(--warn);
+}
+.k-question > .tr-att-ico,
+.k-pending > .tr-att-ico {
+  background: var(--info-dim);
+  color: var(--info);
 }
 .tr-att-main {
   flex: 1;
@@ -30417,11 +31130,15 @@ select {
   font-size: var(--fs-xs);
   color: var(--text-3);
 }
-.tr-att-meta i {
+.tr-att-meta > i {
   width: 3px;
   height: 3px;
   border-radius: 50%;
   background: var(--text-4);
+}
+.tr-att-kind {
+  color: var(--text-2);
+  font-weight: 600;
 }
 .tr-att-node {
   max-width: 140px;
@@ -30434,6 +31151,12 @@ select {
   white-space: nowrap;
   line-height: 1.5;
 }
+.tr-att-when {
+  white-space: nowrap;
+}
+.tr-att-meta .tr-au {
+  font-size: var(--fs-xs);
+}
 .tr-att-actions {
   display: flex;
   flex-direction: column;
@@ -30443,8 +31166,8 @@ select {
   align-self: flex-start;
 }
 .tr-att-act {
-  width: 28px;
-  height: 28px;
+  width: 26px;
+  height: 26px;
   flex-shrink: 0;
   border: 1px solid var(--border);
   border-radius: 50%;
@@ -30455,8 +31178,8 @@ select {
   transition: background var(--dur), border-color var(--dur), color var(--dur);
 }
 .tr-att-act .ico {
-  width: 14px;
-  height: 14px;
+  width: 13px;
+  height: 13px;
 }
 .tr-att-resolve:hover,
 .tr-att-reopen:hover {
@@ -30469,6 +31192,51 @@ select {
   background: var(--danger-dim);
   color: var(--danger);
 }
+
+/* Resolução inline no item */
+.tr-sig-resolve {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 4px;
+  padding: 8px;
+  border: 1px solid var(--border-mid);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+}
+.tr-sig-resolve-input {
+  width: 100%;
+  height: 32px;
+  padding: 0 9px;
+  border: 1px solid var(--border-mid);
+  border-radius: var(--r-sm);
+  outline: 0;
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  transition: border-color var(--dur), box-shadow var(--dur);
+}
+.tr-sig-resolve-input::placeholder {
+  color: var(--text-4);
+}
+.tr-sig-resolve-input:focus {
+  border-color: var(--info-line);
+  box-shadow: 0 0 0 3px var(--info-dim);
+}
+.tr-sig-resolve-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.tr-sig-resolve-actions .ghost-btn,
+.tr-sig-resolve-actions .tool-btn {
+  height: 28px;
+  padding: 0 9px;
+  font-size: var(--fs-xs);
+}
+
+/* Resolvidas (sanfona) */
 .tr-sig-resolved-toggle {
   display: flex;
   align-items: center;
@@ -30479,7 +31247,7 @@ select {
   background: none;
   color: var(--text-3);
   font-size: var(--fs-xs);
-  font-weight: 600;
+  font-weight: 620;
   cursor: pointer;
   transition: color var(--dur);
 }
@@ -30526,13 +31294,15 @@ select {
   flex-shrink: 0;
   color: var(--text-3);
 }
+
+/* Vazios */
 .tr-att-empty,
 .tr-act-empty {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 4px;
-  padding: 28px 16px 24px;
+  padding: 26px 16px 22px;
   border: 1px dashed var(--border-mid);
   border-radius: var(--r-lg);
   background: color-mix(in srgb, var(--surface-2) 55%, transparent);
@@ -30567,15 +31337,26 @@ select {
 .tr-att-empty-hint,
 .tr-act-empty-hint {
   font-size: var(--fs-xs);
+  line-height: 1.45;
   color: var(--text-3);
 }
 
-/* ── Nova bandeira (compositor) ── */
+/* Compositor de bandeira no rodapé de "Agora" */
+.tr-now-compose {
+  position: sticky;
+  bottom: -24px;
+  z-index: 3;
+  margin: 0 -14px -24px;
+  /* canto direito inferior livre para o FAB de voz */
+  padding: 12px 64px 16px 14px;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+}
 .tr-sig-form {
   display: flex;
   flex-direction: column;
-  gap: 9px;
-  padding: 12px;
+  gap: 8px;
+  padding: 11px 12px 12px;
   border: 1px solid var(--border);
   border-radius: var(--r-lg);
   background: var(--surface-2);
@@ -30587,55 +31368,107 @@ select {
   gap: 8px;
 }
 .tr-sig-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   font-size: var(--fs-sm);
   font-weight: 650;
   color: var(--text);
 }
-.tr-sig-kind-sel {
-  width: auto;
-  min-width: 104px;
+.tr-sig-title .ico {
+  width: 14px;
+  height: 14px;
+  color: var(--text-3);
+}
+.tr-sig-kinds {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+}
+.tr-sig-kind {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 0;
   height: 28px;
-  padding: 0 26px 0 9px;
+  padding: 0 6px;
   border: 1px solid var(--border-mid);
   border-radius: var(--r-sm);
-  background-color: var(--surface);
+  background: var(--surface);
   color: var(--text-2);
   font-size: var(--fs-xs);
   font-weight: 600;
-  outline: 0;
+  cursor: pointer;
+  transition: background var(--dur), border-color var(--dur), color var(--dur);
 }
-.tr-sig-kind-sel:focus {
+.tr-sig-kind .ico {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+}
+.tr-sig-kind span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tr-sig-kind:hover {
+  background: var(--surface-3);
+  border-color: var(--border-hi);
+  color: var(--text);
+}
+.tr-sig-kind.k-blocker.on {
+  background: var(--danger-dim);
+  border-color: var(--danger-line);
+  color: var(--danger);
+}
+.tr-sig-kind.k-warning.on {
+  background: var(--warn-dim);
+  border-color: color-mix(in srgb, var(--warn) 40%, transparent);
+  color: var(--warn);
+}
+.tr-sig-kind.k-question.on {
+  background: var(--info-dim);
   border-color: var(--info-line);
-  box-shadow: 0 0 0 3px var(--info-dim);
+  color: var(--info);
+}
+.tr-sig-kind.k-pending.on {
+  background: var(--surface-4);
+  border-color: var(--border-hi);
+  color: var(--text);
 }
 .tr-sig-compose {
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   gap: 6px;
 }
-.tr-sig-compose .field {
+.tr-sig-text {
   flex: 1;
   min-width: 0;
-  height: 36px;
-  padding: 0 11px;
+  min-height: 54px;
+  max-height: 160px;
+  padding: 8px 10px;
   border: 1px solid var(--border-mid);
   border-radius: var(--r-md);
   outline: 0;
+  resize: vertical;
   background: var(--surface);
   color: var(--text);
+  font-family: inherit;
   font-size: var(--fs-sm);
+  line-height: 1.45;
   transition: border-color var(--dur), box-shadow var(--dur);
 }
-.tr-sig-compose .field::placeholder {
+.tr-sig-text::placeholder {
   color: var(--text-4);
 }
-.tr-sig-compose .field:focus {
+.tr-sig-text:focus {
   border-color: var(--info-line);
   box-shadow: 0 0 0 3px var(--info-dim);
 }
 .tr-sig-send {
-  width: 36px;
-  height: 36px;
+  width: 34px;
+  height: 34px;
   flex-shrink: 0;
   border: 0;
   border-radius: var(--r-md);
@@ -30656,24 +31489,72 @@ select {
   width: 16px;
   height: 16px;
 }
-.tr-sig-target {
+.tr-sig-foot {
   display: flex;
   align-items: center;
   gap: 6px;
+  flex-wrap: wrap;
+}
+.tr-sig-dest {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
   min-width: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+}
+.tr-sig-dest-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  max-width: 100%;
+  height: 26px;
+  padding: 0 8px;
+  border: 1px solid var(--border-mid);
+  border-radius: var(--r-sm);
+  background: transparent;
   color: var(--text-3);
   font-size: var(--fs-xs);
+  font-weight: 580;
+  cursor: pointer;
+  transition: background var(--dur), border-color var(--dur), color var(--dur);
 }
-.tr-sig-target .ico {
+.tr-sig-dest-btn .ico {
   width: 13px;
   height: 13px;
   flex-shrink: 0;
 }
+.tr-sig-dest-btn span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tr-sig-dest-btn:hover {
+  background: var(--surface-3);
+  color: var(--text);
+}
+.tr-sig-dest-btn.on {
+  background: var(--surface-4);
+  border-color: var(--border-hi);
+  color: var(--text);
+}
+.tr-sig-dest-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+}
+.tr-sig-dest-note .ico {
+  width: 13px;
+  height: 13px;
+}
+.tr-sig-by {
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+}
 
-/* ── Memória viva e briefing ── */
+/* ════════ MEMÓRIA ════════ */
 .tr-mem {
   display: flex;
   flex-direction: column;
@@ -30682,9 +31563,10 @@ select {
 .tr-mem-card {
   display: flex;
   flex-direction: column;
-  overflow: hidden;
+  gap: 8px;
+  padding: 12px;
   border: 1px solid var(--border);
-  border-radius: var(--r-lg);
+  border-radius: var(--r-md);
   background: var(--surface-2);
 }
 .tr-mem-card.primary {
@@ -30693,453 +31575,269 @@ select {
 .tr-mem-head {
   display: flex;
   align-items: flex-start;
-  gap: 10px;
-  padding: 12px 12px 10px;
+  gap: 8px;
 }
 .tr-mem-ico {
-  width: 32px;
-  height: 32px;
+  width: 28px;
+  height: 28px;
   flex-shrink: 0;
-  border-radius: 9px;
   display: grid;
   place-items: center;
+  border-radius: var(--r-sm);
   background: var(--surface-3);
   color: var(--text-2);
 }
 .tr-mem-card.primary .tr-mem-ico {
-  background: var(--surface-4);
-  color: var(--text);
+  background: var(--info-dim);
+  color: var(--info);
 }
 .tr-mem-ico .ico {
-  width: 16px;
-  height: 16px;
+  width: 15px;
+  height: 15px;
 }
 .tr-mem-headtext {
   flex: 1;
   min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 .tr-mem-title {
-  font-size: var(--fs-md);
-  font-weight: 650;
-  line-height: 1.3;
   color: var(--text);
+  font-size: var(--fs-sm);
+  font-weight: 650;
 }
 .tr-mem-meta {
-  margin-top: 2px;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  font-size: var(--fs-xs);
   color: var(--text-3);
+  font-size: var(--fs-xs);
+  line-height: 1.45;
 }
-.tr-mem-edit {
+.tr-mem-open {
   flex-shrink: 0;
   height: 28px;
   padding: 0 8px;
-  gap: 5px;
   font-size: var(--fs-xs);
 }
-.tr-mem-edit .ico {
-  width: 13px;
-  height: 13px;
-}
 .tr-mem-preview {
-  padding: 10px 12px 12px;
-  border-top: 1px solid var(--border);
-  max-height: 360px;
+  max-height: 340px;
   overflow-y: auto;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
   font-size: var(--fs-sm);
-}
-.tr-mem-preview > :first-child {
-  margin-top: 0;
-}
-.tr-mem-preview > :last-child {
-  margin-bottom: 0;
-}
-.tr-mem-preview h1,
-.tr-mem-preview h2,
-.tr-mem-preview h3 {
-  font-size: var(--fs-md);
-  font-weight: 650;
-  line-height: 1.35;
-  margin: 10px 0 4px;
-}
-.tr-mem-preview p {
-  margin: 5px 0;
-}
-.tr-mem-preview pre {
-  overflow-x: auto;
+  line-height: 1.55;
 }
 .tr-mem-empty {
-  margin: 0 12px 12px;
-  padding: 10px 12px;
-  border: 1px dashed var(--border-mid);
-  border-radius: var(--r-md);
-  background: var(--surface);
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
   color: var(--text-3);
-  font-size: var(--fs-sm);
+  font-size: var(--fs-xs);
   line-height: 1.5;
 }
 
-/* ── Atividade (timeline em cartões leves) ── */
-.tr-act-list {
+/* ════════ ATIVIDADE (sessões) ════════ */
+.tr-act-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.tr-act-author {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--border-mid);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--text-2);
+  font-size: var(--fs-xs);
+  font-weight: 580;
+  cursor: pointer;
+  transition: background var(--dur), border-color var(--dur), color var(--dur);
+}
+.tr-act-author:has(.tr-au-face) {
+  padding-left: 4px;
+}
+.tr-act-author .tr-au-face {
+  width: 19px;
+  height: 19px;
+  font-size: 8.5px;
+}
+.tr-act-author:hover {
+  background: var(--surface-3);
+  border-color: var(--border-hi);
+  color: var(--text);
+}
+.tr-act-author.on {
+  background: var(--surface-4);
+  border-color: var(--border-hi);
+  color: var(--text);
+}
+.tr-act-sessions {
   display: flex;
   flex-direction: column;
+  gap: 10px;
 }
-.tr-act-day {
+.tr-sess {
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  overflow: hidden;
+}
+.tr-sess-head {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 12px 2px 4px;
-  font-size: var(--fs-xs);
-  font-weight: 650;
+  width: 100%;
+  padding: 9px 10px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--dur);
+}
+.tr-sess-head:hover {
+  background: var(--surface-3);
+}
+.tr-sess-chev {
+  display: inline-flex;
+  flex-shrink: 0;
   color: var(--text-3);
 }
-.tr-act-day:first-child {
-  padding-top: 0;
+.tr-sess-chev .ico {
+  width: 14px;
+  height: 14px;
 }
-.tr-act-day::after {
-  content: '';
+.tr-sess-head .tr-au-face {
+  width: 22px;
+  height: 22px;
+  font-size: 9px;
+}
+.tr-sess-main {
   flex: 1;
-  height: 1px;
-  background: var(--border);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.tr-sess-name {
+  color: var(--text);
+  font-size: var(--fs-sm);
+  font-weight: 620;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tr-sess-range {
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+}
+.tr-sess-count {
+  flex-shrink: 0;
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.tr-sess-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 5px 6px 6px;
+  border-top: 1px solid var(--border);
+}
+.tr-sess.collapsed .tr-sess-body {
+  display: none;
 }
 .tr-act-item {
   display: flex;
   align-items: flex-start;
-  gap: 10px;
-  margin: 0 -8px;
-  padding: 8px;
-  border-radius: var(--r-md);
+  gap: 8px;
+  width: 100%;
+  padding: 6px 7px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: default;
   transition: background var(--dur);
 }
-.tr-act-item:hover {
-  background: var(--surface-2);
+.tr-act-item[type='button'] {
+  cursor: pointer;
+}
+.tr-act-item[type='button']:hover {
+  background: var(--surface-3);
+}
+.tr-act-item.is-new {
+  background: color-mix(in srgb, var(--info-dim) 55%, transparent);
+  box-shadow: inset 2px 0 0 var(--info);
 }
 .tr-act-ico {
-  width: 26px;
-  height: 26px;
+  width: 24px;
+  height: 24px;
   flex-shrink: 0;
-  border: 1px solid var(--border);
-  border-radius: 8px;
   display: grid;
   place-items: center;
-  background: var(--surface-2);
+  border-radius: var(--r-sm);
+  background: var(--surface-3);
   color: var(--text-3);
 }
 .tr-act-ico .ico {
-  width: 14px;
-  height: 14px;
+  width: 13px;
+  height: 13px;
 }
 .tr-act-main {
   flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 1px;
 }
 .tr-act-text {
-  font-size: var(--fs-sm);
-  line-height: 1.45;
   color: var(--text-2);
+  font-size: var(--fs-sm);
+  line-height: 1.4;
   word-break: break-word;
 }
 .tr-act-time {
-  font-size: var(--fs-xs);
   color: var(--text-3);
+  font-size: var(--fs-xs);
   font-variant-numeric: tabular-nums;
 }
-.tr-activity-by {
-  color: var(--text-3);
-  font-weight: 600;
-}
-
-/* ── Bloco (inspetor) ── */
-.tr-insp {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  min-height: 0;
-}
-.tr-insp-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-.tr-insp-id {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 6px;
-  min-width: 0;
-}
-.tr-insp-assignee {
+.tr-act-go {
   display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 24px;
-  padding: 0 8px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--surface-2);
-  color: var(--text-2);
-  font-size: var(--fs-xs);
-  font-weight: 600;
+  flex-shrink: 0;
+  margin-top: 4px;
+  color: var(--text-4);
 }
-.tr-insp-assignee .ico {
+.tr-act-go .ico {
   width: 13px;
   height: 13px;
 }
-.tr-insp-group {
-  height: 24px;
-  display: inline-flex;
-  align-items: center;
-}
-.tr-inspector-close {
-  width: 28px;
-  height: 28px;
-  margin-right: -6px;
-  flex-shrink: 0;
-}
-.tr-inspector-title {
-  font-size: var(--fs-xl);
-  font-weight: 650;
-  font-stretch: var(--stretch-display);
-  letter-spacing: -.015em;
-  line-height: 1.25;
-  word-break: break-word;
-}
-.tr-insp-claimbox {
+.tr-act-since {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 6px 8px;
-  padding: 9px 11px;
-  border: 1px solid var(--border);
-  border-radius: var(--r-md);
-  background: var(--surface-2);
-  color: var(--text-2);
-  font-size: var(--fs-sm);
-}
-.tr-insp-claimbox .ico {
-  width: 14px;
-  height: 14px;
-  flex-shrink: 0;
-  color: var(--text-3);
-}
-.tr-insp-claimbox b {
-  color: var(--text);
-  font-weight: 600;
-}
-.tr-insp-claimbox.stale {
-  border-color: var(--danger-line);
-  background: var(--danger-dim);
-}
-.tr-insp-claimbox.stale .ico {
-  color: var(--danger);
-}
-.tr-insp-stale {
-  margin-left: auto;
-  color: var(--danger);
-  font-size: var(--fs-xs);
-  font-weight: 600;
-}
-.tr-insp-block {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-}
-.tr-insp-label {
-  padding-left: 2px;
-  color: var(--text-3);
-  font-size: var(--fs-xs);
-  font-weight: 600;
-}
-.tr-inspector-row.seg {
-  display: flex;
-  width: 100%;
-  padding: 3px;
-  gap: 2px;
-  border-radius: var(--r-md);
-  background: var(--surface-2);
-}
-.tr-inspector-row .tr-status-btn {
-  flex: 1 1 auto;
-  min-width: 0;
-  height: 32px;
-  padding: 0 4px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  border-radius: 7px;
-  font-size: var(--fs-sm);
-  font-weight: 600;
-  color: var(--text-3);
-}
-.tr-inspector-row .tr-status-btn::before {
-  content: '';
-  width: 6px;
-  height: 6px;
-  flex-shrink: 0;
-  border-radius: 50%;
-  background: var(--text-4);
-}
-.tr-inspector-row .tr-status-btn.st-doing::before {
-  background: var(--info);
-}
-.tr-inspector-row .tr-status-btn.st-done::before {
-  background: var(--ok);
-}
-.tr-inspector-row .tr-status-btn.st-blocked::before {
-  background: var(--danger);
-}
-.tr-inspector-row .tr-status-btn:hover {
-  color: var(--text);
-}
-.tr-inspector-row .tr-status-btn.on {
-  background: var(--surface-4);
-  color: var(--text);
-}
-.tr-inspector-blocked {
-  display: flex;
-  gap: 9px;
-  padding: 10px 12px;
-  border: 1px solid var(--danger-line);
-  border-radius: var(--r-md);
-  background: var(--danger-dim);
-  font-size: var(--fs-sm);
-  line-height: 1.5;
-}
-.tr-inspector-blocked .ico {
-  width: 15px;
-  height: 15px;
-  margin-top: 2px;
-  flex-shrink: 0;
-  color: var(--danger);
-}
-.tr-inspector-actions {
-  position: static;
-  margin-top: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
   gap: 8px;
-  background: transparent;
-  border-top: 0;
-}
-.tr-inspector-actions > .app-primary-btn,
-.tr-inspector-actions > .app-secondary-btn {
-  width: 100%;
-  height: 40px;
-  border-radius: var(--r-md);
-}
-.tr-insp-tools {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-.tr-insp-tool {
-  flex: 1;
-  min-width: 0;
-  height: 34px;
-  padding: 0 8px;
-  border: 1px solid var(--border);
-  border-radius: var(--r-md);
-  background: var(--surface-2);
-  color: var(--text-2);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  font-size: var(--fs-sm);
-  font-weight: 600;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: background var(--dur), border-color var(--dur), color var(--dur);
-}
-.tr-insp-tool:hover {
-  background: var(--surface-3);
-  border-color: var(--border-hi);
-  color: var(--text);
-}
-.tr-insp-tool .ico {
-  width: 14px;
-  height: 14px;
-  flex-shrink: 0;
-}
-.tr-insp-tools .tr-insp-del {
-  margin-left: 0;
-}
-.tr-insp-del {
-  width: 34px;
-  height: 34px;
-  flex-shrink: 0;
-  border: 1px solid var(--border);
-  border-radius: var(--r-md);
-  background: var(--surface-2);
-}
-.tr-insp-del:hover {
-  border-color: var(--danger-line);
-  background: var(--danger-dim);
-  color: var(--danger);
-}
-.tr-insp-hint {
-  display: flex;
-  align-items: flex-start;
-  gap: 7px;
-  padding-top: 2px;
-  color: var(--text-3);
+  margin: 4px 0 0;
+  color: var(--info);
   font-size: var(--fs-xs);
-  line-height: 1.5;
+  font-weight: 620;
 }
-.tr-insp-hint .ico {
-  width: 14px;
-  height: 14px;
-  margin-top: 1px;
-  flex-shrink: 0;
-}
-
-/* ── Referências do bloco (usadas no Arsenal/refs) ── */
-.tr-ref-row {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  padding: 2px 2px 2px 8px;
-  border-radius: var(--r-md);
-  background: var(--surface-2);
-}
-.tr-ref-row.missing {
-  opacity: .5;
-}
-.tr-ref-row .icon-btn {
-  width: 28px;
-  height: 28px;
-  flex-shrink: 0;
-}
-.tr-ref-row.inherited {
-  background: transparent;
-  border: 1px dashed var(--border-mid);
-}
-
-@media (max-width: 1100px) {
-  #trilha-rail-tabs {
-    padding: 0 8px;
-  }
-  #trilha-rail-tabs > button {
-    padding: 0 3px;
-    gap: 3px;
-  }
-  #trilha-rail-tabs > button > .ico {
-    display: none;
-  }
+.tr-act-since::before,
+.tr-act-since::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--info-line);
 }
 
 </style>
     <style>
 /* ════════════════════════════════════════════════════════════════
-   Trilhas — Arsenal (coluna esquerda) e modais de embed e macro.
+   Trilhas — Arsenal (coluna esquerda) e saída de macro.
    ════════════════════════════════════════════════════════════════ */
 .tr-dock-head {
   display: flex;
@@ -31412,29 +32110,6 @@ select {
   color: var(--text-3);
 }
 
-/* ── Embed: o app inteiro dentro do modal ── */
-.app-modal.embed {
-  width: min(1180px, 100%);
-  height: min(88vh, 940px);
-  max-height: calc(100vh - 48px);
-}
-.tr-embed-actions {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-#trilha-embed-body {
-  flex: 1;
-  min-height: 0;
-  border-top: 1px solid var(--border);
-}
-#trilha-embed-frame {
-  width: 100%;
-  height: 100%;
-  border: 0;
-  background: var(--bg);
-}
-
 /* ── Saída da macro ── */
 #trilha-macro-result {
   display: flex;
@@ -31457,21 +32132,6 @@ select {
   line-height: 1.55;
   white-space: pre-wrap;
   word-break: break-word;
-}
-.app-modal-head .tr-embed-actions .ghost-btn {
-  display: inline-flex;
-  flex-direction: row;
-  gap: 6px;
-  width: auto;
-  height: 34px;
-  padding: 0 12px;
-  white-space: nowrap;
-  font-size: var(--fs-sm);
-  color: var(--text-2);
-}
-.app-modal-head .tr-embed-actions .ghost-btn:hover {
-  background: var(--surface-3);
-  color: var(--text);
 }
 
 </style>
@@ -37857,7 +38517,7 @@ body.vfab-dragging { user-select: none; }
                 <div id="trilha-sidebar-title">Trilhas</div>
                 <div id="trilha-sidebar-count">0 trilhas</div>
               </div>
-              <button id="trilha-new-btn" onclick="openTrilhaModal()"
+              <button id="trilha-new-btn" onclick="openTrilhaComposer()"
                 title="Nova trilha" data-icon="plus"></button>
             </div>
             <div id="trilha-search-wrap">
@@ -37891,28 +38551,70 @@ body.vfab-dragging { user-select: none; }
               <div class="empty-hint">Escolha uma trilha na lista ou crie uma
                 nova. Blocos e dependências formam um mapa que você e a IA
                 enxergam juntos.</div>
-              <button class="app-primary-btn" onclick="openTrilhaModal()">
+              <button class="app-primary-btn" onclick="openTrilhaComposer()">
                 <span data-icon="plus"></span> Nova trilha
               </button>
             </div>
+
+            <!-- Nova trilha: compositor no palco, em fluxo — nada de modal -->
+            <section id="trilha-new" hidden>
+              <form class="tr-new-card" id="trilha-new-form"
+                onsubmit="saveTrilhaFromComposer(event)">
+                <span class="tr-new-kicker"><span data-icon="route"></span>Nova trilha</span>
+                <input id="trilha-new-title" class="tr-new-title" required
+                  maxlength="140" placeholder="Nomeie a missão — ex: Mapear app admin"
+                  autocomplete="off" spellcheck="false">
+                <textarea id="trilha-new-objective" class="tr-new-objective"
+                  required rows="3"
+                  placeholder="O que precisa sair pronto no fim — uma frase ou um parágrafo curto"></textarea>
+                <div class="tr-new-tags">
+                  <span class="tr-new-tags-label">Tags</span>
+                  <input id="trilha-new-tags" placeholder="Ligar ao acervo por tags…">
+                  <span class="tr-field-hint">Notas, skills e macros com a mesma
+                    tag entram no Arsenal da trilha.</span>
+                </div>
+                <div class="tr-new-actions">
+                  <button type="button" class="app-secondary-btn"
+                    onclick="closeTrilhaComposer()">Cancelar</button>
+                  <button type="submit" class="app-primary-btn">
+                    <span data-icon="check"></span> Criar e começar
+                  </button>
+                </div>
+                <div class="tr-new-hint">Depois você quebra o objetivo em
+                  blocos, dá contexto pelo Arsenal e chama a IA para executar.</div>
+              </form>
+            </section>
 
             <div id="trilha-active" style="display:none">
               <header id="trilha-head">
                 <div id="trilha-head-main">
                   <div id="trilha-head-titles">
                     <div id="trilha-title-row">
-                      <h2 id="trilha-toolbar-title" class="display"></h2>
-                      <button id="trilha-copy-id-btn" class="tr-title-copy"
-                        onclick="copyTrilhaId()" title="Copiar ID da trilha">
-                        <span data-icon="copy"></span>
-                      </button>
+                      <h2 id="trilha-toolbar-title" class="display"
+                        onclick="editTrilhaTitle()" title="Clique para renomear"></h2>
+                      <span id="trilha-status-slot"></span>
                       <span id="trilha-head-tags"></span>
+                      <button id="trilha-tag-edit-btn" class="tr-title-icon"
+                        onclick="editTrilhaTags()" title="Editar tags"
+                        data-icon="tag"></button>
+                    </div>
+                    <div id="trilha-tags-edit" hidden>
+                      <input id="trilha-tags-input"
+                        placeholder="Selecionar tags…">
+                      <button type="button" class="icon-btn ok"
+                        onclick="saveTrilhaTags()" title="Salvar tags"
+                        data-icon="check"></button>
+                      <button type="button" class="icon-btn"
+                        onclick="cancelTrilhaTags()" title="Cancelar"
+                        data-icon="x"></button>
                     </div>
                     <button id="trilha-objective" type="button"
                       onclick="editTrilhaObjective()"
                       title="Editar objetivo"></button>
                   </div>
                   <div id="trilha-toolbar-actions">
+                    <span id="trilha-presence" class="tr-presence"
+                      aria-label="Quem está trabalhando agora"></span>
                     <button class="tool-btn" onclick="openTrilhaDoc('context')"
                       title="Briefing da trilha (contexto em markdown)">
                       <span data-icon="notebook"></span>
@@ -37923,8 +38625,8 @@ body.vfab-dragging { user-select: none; }
                       <span data-icon="sparkles"></span>
                       <span class="tr-btn-label">Prompt IA</span>
                     </button>
-                    <button class="tool-btn primary" onclick="openNodeModal()"
-                      title="Novo bloco">
+                    <button class="tool-btn primary" onclick="createTrilhaNodeBlank()"
+                      title="Novo bloco (ou duplo clique no mapa)">
                       <span data-icon="plus"></span>
                       <span class="tr-btn-label">Novo bloco</span>
                     </button>
@@ -37939,15 +38641,24 @@ body.vfab-dragging { user-select: none; }
                       data-icon="panel-left"></button>
                     <button class="icon-btn" id="trilha-rail-btn"
                       onclick="toggleTrilhaRail()"
-                      title="Painel de atenção e bloco"
+                      title="Painel de trabalho"
                       data-icon="panel-right"></button>
                     <span class="tr-tool-sep"></span>
-                    <button class="icon-btn"
-                      onclick="openTrilhaModal(currentTrilhaDetail?.trilha.id)"
-                      title="Editar trilha" data-icon="pencil"></button>
-                    <button class="icon-btn danger"
-                      onclick="deleteCurrentTrilha()"
-                      title="Excluir trilha" data-icon="trash"></button>
+                    <button class="icon-btn" id="trilha-overflow-btn"
+                      onclick="toggleTrilhaOverflow(event)" title="Mais ações"
+                      data-icon="more"></button>
+                    <div id="trilha-overflow-menu" hidden>
+                      <button type="button" onclick="copyTrilhaId();hideTrilhaOverflow()">
+                        <span data-icon="copy"></span> Copiar ID da trilha
+                      </button>
+                      <button type="button" onclick="organizeTrilha();hideTrilhaOverflow()">
+                        <span data-icon="move"></span> Organizar o mapa
+                      </button>
+                      <button type="button" class="danger"
+                        onclick="deleteCurrentTrilha()">
+                        <span data-icon="trash"></span> Excluir trilha
+                      </button>
+                    </div>
                   </div>
                 </div>
                 <div id="trilha-health"></div>
@@ -37969,337 +38680,155 @@ body.vfab-dragging { user-select: none; }
                 </aside>
 
                 <div id="trilha-stage">
-                  <div id="trilha-map-wrap">
-                    <div id="trilha-canvas">
-                      <div id="trilha-groups"></div>
-                      <svg id="trilha-edges"></svg>
-                      <div id="trilha-nodes"></div>
-                      <div id="trilha-stickies"></div>
+                  <div id="trilha-stage-map">
+                    <div id="trilha-map-wrap">
+                      <div id="trilha-canvas">
+                        <div id="trilha-groups"></div>
+                        <svg id="trilha-edges"></svg>
+                        <div id="trilha-nodes"></div>
+                        <div id="trilha-stickies"></div>
+                      </div>
                     </div>
+                    <div id="trilha-focus" class="seg" role="tablist"
+                      aria-label="Foco do mapa"></div>
+                    <div id="trilha-zoom-controls">
+                      <button class="tr-zoom-btn" onclick="trilhaZoomOut()"
+                        title="Reduzir zoom" data-icon="minus"></button>
+                      <button id="trilha-zoom-label" onclick="trilhaZoomReset()"
+                        title="Restaurar zoom 100%">100%</button>
+                      <button class="tr-zoom-btn" onclick="trilhaZoomIn()"
+                        title="Aumentar zoom" data-icon="plus"></button>
+                      <span class="tr-tool-sep"></span>
+                      <button class="tr-zoom-btn" onclick="trilhaZoomFit()"
+                        title="Ajustar à tela" data-icon="fit"></button>
+                      <button class="tr-zoom-btn" onclick="organizeTrilha()"
+                        title="Organizar o mapa (auto-layout)"
+                        data-icon="move"></button>
+                    </div>
+                    <div id="trilha-canvas-hint">
+                      <span>Arraste o fundo para mover</span>
+                      <span>Duplo clique no fundo cria bloco</span>
+                      <span>Arraste da bolinha para ligar</span>
+                    </div>
+                    <div id="trilha-onboard" hidden></div>
                   </div>
-                  <div id="trilha-focus" class="seg" role="tablist"
-                    aria-label="Foco do mapa"></div>
-                  <div id="trilha-zoom-controls">
-                    <button class="tr-zoom-btn" onclick="trilhaZoomOut()"
-                      title="Reduzir zoom" data-icon="minus"></button>
-                    <button id="trilha-zoom-label" onclick="trilhaZoomReset()"
-                      title="Restaurar zoom 100%">100%</button>
-                    <button class="tr-zoom-btn" onclick="trilhaZoomIn()"
-                      title="Aumentar zoom" data-icon="plus"></button>
-                    <span class="tr-tool-sep"></span>
-                    <button class="tr-zoom-btn" onclick="trilhaZoomFit()"
-                      title="Ajustar à tela" data-icon="fit"></button>
-                  </div>
-                  <div id="trilha-canvas-hint">
-                    <span>Arraste o fundo para mover</span>
-                    <span><kbd>Ctrl</kbd> + rolagem para zoom</span>
-                    <span>Duplo clique para editar</span>
-                  </div>
-                  <div id="trilha-onboard" hidden></div>
+
+                  <!-- Documento (briefing/memória) ocupa o palco — sem overlay -->
+                  <section id="trilha-stage-doc" hidden>
+                    <header class="tr-stage-bar">
+                      <button type="button" class="icon-btn"
+                        onclick="closeTrilhaDoc()" title="Voltar ao mapa (Esc)"
+                        aria-label="Voltar ao mapa" data-icon="arrow-left"></button>
+                      <div class="tr-stage-titles">
+                        <span class="tr-doc-kicker" id="trilha-doc-kind">Briefing</span>
+                        <h2 id="trilha-doc-title" class="display"></h2>
+                        <span class="tr-doc-meta" id="trilha-doc-meta"></span>
+                      </div>
+                      <div class="tr-doc-actions">
+                        <button type="button" class="ghost-btn" id="trilha-doc-source-btn"
+                          onclick="trilhaDocToggleSource()" aria-pressed="false"
+                          title="Editar o markdown puro">
+                          <span data-icon="code"></span>
+                          <span id="trilha-doc-source-label">Markdown</span>
+                        </button>
+                        <button type="button" class="tool-btn primary"
+                          id="trilha-doc-save-btn" onclick="trilhaDocSave()"
+                          title="Salvar (Ctrl/Cmd+S)">Salvar</button>
+                      </div>
+                    </header>
+                    <div id="trilha-doc-fmt-bar" role="toolbar"
+                      aria-label="Formatação">
+                      <button type="button" data-fmt="bold" title="Negrito (Ctrl/Cmd+B)" aria-label="Negrito"><span data-icon="bold"></span></button>
+                      <button type="button" data-fmt="italic" title="Itálico (Ctrl/Cmd+I)" aria-label="Itálico"><span data-icon="italic"></span></button>
+                      <button type="button" data-fmt="strike" title="Tachado" aria-label="Tachado"><span data-icon="strike"></span></button>
+                      <button type="button" data-fmt="code" title="Código inline (Ctrl/Cmd+E)" aria-label="Código inline"><span data-icon="code"></span></button>
+                      <span class="fmt-sep"></span>
+                      <button type="button" data-fmt="h1" title="Título 1" aria-label="Título 1"><span class="fmt-txt">H1</span></button>
+                      <button type="button" data-fmt="h2" title="Título 2" aria-label="Título 2"><span class="fmt-txt">H2</span></button>
+                      <button type="button" data-fmt="h3" title="Título 3" aria-label="Título 3"><span class="fmt-txt">H3</span></button>
+                      <span class="fmt-sep"></span>
+                      <button type="button" data-fmt="ul" title="Lista com marcadores" aria-label="Lista com marcadores"><span data-icon="list"></span></button>
+                      <button type="button" data-fmt="ol" title="Lista numerada" aria-label="Lista numerada"><span data-icon="list-ordered"></span></button>
+                      <button type="button" data-fmt="task" title="Lista de tarefas" aria-label="Lista de tarefas"><span data-icon="check-square"></span></button>
+                      <button type="button" data-fmt="quote" title="Citação" aria-label="Citação"><span data-icon="quote"></span></button>
+                      <button type="button" data-fmt="codeblock" title="Bloco de código" aria-label="Bloco de código"><span data-icon="code-block"></span></button>
+                      <span class="fmt-sep"></span>
+                      <button type="button" data-fmt="link" title="Link (Ctrl/Cmd+K)" aria-label="Link"><span data-icon="link"></span></button>
+                      <button type="button" data-fmt="table" title="Tabela" aria-label="Tabela"><span data-icon="table"></span></button>
+                      <button type="button" data-fmt="hr" title="Linha horizontal" aria-label="Linha horizontal"><span data-icon="hr"></span></button>
+                    </div>
+                    <div class="tr-doc-body" id="trilha-doc-body">
+                      <div id="trilha-doc-surface" class="note-prose is-empty"
+                        contenteditable="true" spellcheck="true"
+                        data-placeholder="Escreva em markdown — use #, -, 1., &gt;, [] ou \`\`\` no início da linha"></div>
+                      <textarea id="trilha-doc-textarea" spellcheck="false"
+                        placeholder="Markdown"></textarea>
+                    </div>
+                  </section>
+
+                  <!-- Artefato (nota/skill/macro/podcast) ocupa o palco -->
+                  <section id="trilha-stage-artifact" hidden>
+                    <header class="tr-stage-bar">
+                      <button type="button" class="icon-btn"
+                        onclick="closeTrilhaEmbed()" title="Voltar ao mapa (Esc)"
+                        aria-label="Voltar ao mapa" data-icon="arrow-left"></button>
+                      <div class="tr-stage-titles">
+                        <span class="tr-doc-kicker">Artefato do Arsenal</span>
+                        <h2 id="trilha-embed-title" class="display">Artefato</h2>
+                      </div>
+                      <div class="tr-doc-actions">
+                        <button type="button" class="ghost-btn"
+                          onclick="openTrilhaEmbedFull()">
+                          <span data-icon="external-link"></span> Abrir no modo completo
+                        </button>
+                      </div>
+                    </header>
+                    <div id="trilha-embed-body"></div>
+                  </section>
                 </div>
 
                 <aside id="trilha-rail">
                   <div id="trilha-rail-tabs" class="seg" role="tablist"
-                    aria-label="Painel lateral"></div>
+                    aria-label="Painel de trabalho"></div>
                   <div id="trilha-rail-body"></div>
+                  <div id="trilha-rail-resize"
+                    title="Arraste para ajustar a largura"></div>
                 </aside>
               </div>
             </div>
           </section>
+
+          <!-- Macro: popover ancorado no botão (entrada opcional + saída) -->
+          <div class="tr-macro-pop" id="trilha-macro-pop" hidden>
+            <form id="trilha-macro-modal-form"
+              onsubmit="submitTrilhaMacro(event)">
+              <div class="tr-macro-pop-head">
+                <span id="trilha-macro-title">Macro</span>
+                <button type="button" onclick="closeTrilhaMacro()"
+                  title="Fechar" aria-label="Fechar" data-icon="x"></button>
+              </div>
+              <div class="tr-macro-pop-body">
+                <label id="trilha-macro-input-wrap">
+                  <span id="trilha-macro-input-label">Entrada</span>
+                  <input id="trilha-macro-input" autocomplete="off">
+                </label>
+                <div id="trilha-macro-result" hidden>
+                  <span class="status" id="trilha-macro-status"></span>
+                  <pre id="trilha-macro-output"></pre>
+                </div>
+              </div>
+              <div class="tr-macro-pop-actions">
+                <button type="button" class="app-secondary-btn"
+                  onclick="closeTrilhaMacro()">Fechar</button>
+                <button type="submit" class="app-primary-btn"
+                  id="trilha-macro-run-btn">
+                  <span data-icon="play"></span>
+                  <span id="trilha-macro-run-label">Executar</span>
+                </button>
+              </div>
+            </form>
+          </div>
         </main>
-
-        <!-- Trilha modal: criar/editar objetivo -->
-        <div class="app-modal-overlay" id="trilha-modal-overlay"
-          onclick="closeTrilhaModal(event)">
-          <form class="app-modal tr-form-modal" id="trilha-modal-form"
-            onsubmit="saveTrilhaFromModal(event)">
-            <div class="app-modal-head">
-              <span id="trilha-modal-title-label">Nova trilha</span>
-              <button type="button" onclick="closeTrilhaModal()"
-                title="Fechar" data-icon="x"></button>
-            </div>
-            <div class="app-modal-body">
-              <input id="trilha-modal-edit-id" type="hidden" value="">
-              <label>
-                <span>Título</span>
-                <input id="trilha-modal-title" required maxlength="140"
-                  placeholder="Ex: Mapear app admin">
-              </label>
-              <label>
-                <span>Objetivo</span>
-                <textarea id="trilha-modal-objective" class="tr-form-objective"
-                  required rows="4"
-                  placeholder="O que precisa sair pronto no fim — uma frase ou um parágrafo curto"></textarea>
-                <span class="tr-field-hint">Resumo do resultado esperado.
-                  O contexto detalhado em markdown fica no Briefing da trilha.</span>
-              </label>
-              <div class="app-form-grid">
-                <label>
-                  <span>Status</span>
-                  <select id="trilha-modal-status">
-                    <option value="draft">Rascunho</option>
-                    <option value="running">Em execução</option>
-                    <option value="done">Concluída</option>
-                    <option value="cancelled">Cancelada</option>
-                  </select>
-                </label>
-                <label>
-                  <span>Tags</span>
-                  <input id="trilha-modal-tags" placeholder="Selecionar tags…">
-                  <span class="tr-field-hint">A tag liga a trilha ao acervo:
-                    notas, skills e macros com a mesma tag entram no
-                    Arsenal. Novas tags nascem em Ajustes › Tags.</span>
-                </label>
-              </div>
-            </div>
-            <div class="app-modal-actions">
-              <button type="button" class="app-secondary-btn"
-                onclick="closeTrilhaModal()">Cancelar</button>
-              <button type="submit" class="app-primary-btn">
-                <span data-icon="check"></span>
-                <span id="trilha-modal-submit-label">Criar trilha</span>
-              </button>
-            </div>
-          </form>
-        </div>
-
-        <!-- Bloco: ficha em folha de tela cheia (criar/editar nó) -->
-        <div class="app-modal-overlay tr-sheet-overlay" id="trilha-node-modal-overlay"
-          onclick="closeNodeModal(event)">
-          <form class="app-modal tr-sheet" id="trilha-node-modal-form"
-            onsubmit="saveNodeFromModal(event)">
-            <div class="app-modal-head">
-              <span id="trilha-node-modal-title-label">Novo bloco</span>
-              <button type="button" onclick="closeNodeModal()"
-                title="Fechar" data-icon="x"></button>
-            </div>
-            <div class="app-modal-body">
-              <input id="trilha-node-edit-id" type="hidden" value="">
-              <label>
-                <span>Título</span>
-                <input id="trilha-node-title" required maxlength="140"
-                  placeholder="Ex: Investigar front-end-admin">
-              </label>
-              <div class="tr-tabs" role="tablist" aria-label="Seções do bloco">
-                <button type="button" id="trilha-node-tabbtn-conteudo"
-                  class="tr-tab-btn on" role="tab" aria-selected="true"
-                  onclick="setTrilhaNodeTab('conteudo')">Conteúdo</button>
-                <button type="button" id="trilha-node-tabbtn-entrega"
-                  class="tr-tab-btn" role="tab" aria-selected="false"
-                  onclick="setTrilhaNodeTab('entrega')">Entrega</button>
-                <button type="button" id="trilha-node-tabbtn-config"
-                  class="tr-tab-btn" role="tab" aria-selected="false"
-                  onclick="setTrilhaNodeTab('config')">Config</button>
-              </div>
-              <div id="trilha-node-tab-conteudo" class="tr-tab-panel on"
-                role="tabpanel">
-                <div class="tr-field-row">
-                  <div class="tr-field-text">
-                    <span class="app-field-label">Briefing</span>
-                    <span class="tr-field-hint">Você e a IA editam aqui, em
-                      markdown.</span>
-                  </div>
-                  <div class="seg" role="tablist"
-                    aria-label="Modo dos detalhes">
-                    <button type="button" id="trilha-node-tab-preview"
-                      onclick="setTrilhaDetailsMode('preview')">Ler</button>
-                    <button type="button" id="trilha-node-tab-edit"
-                      onclick="setTrilhaDetailsMode('edit')">Editar</button>
-                  </div>
-                </div>
-                <textarea id="trilha-node-details" rows="14"
-                  placeholder="Passos, arquivos, critérios, links (markdown)"
-                  oninput="onTrilhaDetailsInput()"></textarea>
-                <div id="trilha-node-details-preview"></div>
-              </div>
-              <div id="trilha-node-tab-entrega" class="tr-tab-panel"
-                role="tabpanel">
-                <label>
-                  <span>Resultado da entrega</span>
-                  <textarea id="trilha-node-result" rows="8"
-                    placeholder="O que foi feito, evidências, arquivos alterados"></textarea>
-                  <span class="tr-field-hint">Relatório que a IA preenche ao
-                    concluir.</span>
-                </label>
-                <div class="tr-crit-box">
-                  <div class="tr-field-text">
-                    <span class="app-field-label">Critérios de pronto</span>
-                    <span class="tr-field-hint">Para marcar como pronto, o
-                      bloco precisa de um relatório.</span>
-                  </div>
-                  <div id="trilha-node-criteria-list"></div>
-                  <button type="button" class="tr-crit-add"
-                    onclick="addTrilhaCriterionDraft()">
-                    <span data-icon="plus"></span> Adicionar critério
-                  </button>
-                </div>
-              </div>
-              <div id="trilha-node-tab-config" class="tr-tab-panel"
-                role="tabpanel">
-                <div class="app-form-grid">
-                  <label>
-                    <span>Status</span>
-                    <select id="trilha-node-status">
-                      <option value="todo">A fazer</option>
-                      <option value="doing">Fazendo</option>
-                      <option value="done">Pronto</option>
-                      <option value="blocked">Bloqueado</option>
-                    </select>
-                  </label>
-                  <label>
-                    <span>Responsável</span>
-                    <select id="trilha-node-assignee-kind">
-                      <option value="ai">IA</option>
-                      <option value="human">Humano</option>
-                    </select>
-                  </label>
-                </div>
-                <label>
-                  <span>Nome do responsável</span>
-                  <input id="trilha-node-assignee-label" maxlength="60"
-                    placeholder="Ex: Você, codex, claude">
-                </label>
-                <label>
-                  <span>Grupo (frente)</span>
-                  <input id="trilha-node-group" maxlength="60"
-                    list="trilha-group-list"
-                    placeholder="Ex: nome da app ou frente">
-                  <datalist id="trilha-group-list"></datalist>
-                  <span class="tr-field-hint">Blocos do mesmo grupo ficam
-                    juntos no mapa.</span>
-                </label>
-                <label>
-                  <span>Motivo do bloqueio</span>
-                  <input id="trilha-node-blocked-reason" maxlength="280"
-                    placeholder="Ex: aguardando acesso ao staging">
-                  <span class="tr-field-hint">Usado quando o status é
-                    Bloqueado.</span>
-                </label>
-                <div id="trilha-node-deps-wrap">
-                  <span class="app-field-label">Depende de</span>
-                  <div id="trilha-node-deps"></div>
-                </div>
-              </div>
-            </div>
-            <div class="app-modal-actions">
-              <button type="button" class="app-secondary-btn"
-                onclick="closeNodeModal()">Cancelar</button>
-              <button type="submit" class="app-primary-btn">
-                <span data-icon="check"></span>
-                <span id="trilha-node-modal-submit-label">Criar bloco</span>
-              </button>
-            </div>
-          </form>
-        </div>
-
-        <!-- Briefing / Memória: editor markdown em tela cheia da trilha -->
-        <div class="app-modal-overlay tr-doc-overlay" id="trilha-doc-overlay"
-          onclick="closeTrilhaDoc(event)">
-          <div class="tr-doc-sheet" id="trilha-doc-sheet" role="dialog"
-            aria-modal="true" aria-labelledby="trilha-doc-kind">
-            <header class="tr-doc-head">
-              <div class="tr-doc-titles">
-                <span class="tr-doc-kicker" id="trilha-doc-kind">Briefing</span>
-                <h2 id="trilha-doc-title" class="display"></h2>
-                <span class="tr-doc-meta" id="trilha-doc-meta"></span>
-              </div>
-              <div class="tr-doc-actions">
-                <button type="button" class="ghost-btn" id="trilha-doc-source-btn"
-                  onclick="trilhaDocToggleSource()" aria-pressed="false"
-                  title="Editar o markdown puro">
-                  <span data-icon="code"></span>
-                  <span id="trilha-doc-source-label">Markdown</span>
-                </button>
-                <button type="button" class="tool-btn primary"
-                  id="trilha-doc-save-btn" onclick="trilhaDocSave()"
-                  title="Salvar (Ctrl/Cmd+S)">Salvar</button>
-                <button type="button" class="icon-btn"
-                  onclick="closeTrilhaDoc()" title="Fechar (Esc)"
-                  aria-label="Fechar" data-icon="x"></button>
-              </div>
-            </header>
-            <div class="tr-doc-bar" id="trilha-doc-fmt-bar" role="toolbar"
-              aria-label="Formatação">
-              <button type="button" data-fmt="bold" title="Negrito (Ctrl/Cmd+B)" aria-label="Negrito"><span data-icon="bold"></span></button>
-              <button type="button" data-fmt="italic" title="Itálico (Ctrl/Cmd+I)" aria-label="Itálico"><span data-icon="italic"></span></button>
-              <button type="button" data-fmt="strike" title="Tachado" aria-label="Tachado"><span data-icon="strike"></span></button>
-              <button type="button" data-fmt="code" title="Código inline (Ctrl/Cmd+E)" aria-label="Código inline"><span data-icon="code"></span></button>
-              <span class="fmt-sep"></span>
-              <button type="button" data-fmt="h1" title="Título 1" aria-label="Título 1"><span class="fmt-txt">H1</span></button>
-              <button type="button" data-fmt="h2" title="Título 2" aria-label="Título 2"><span class="fmt-txt">H2</span></button>
-              <button type="button" data-fmt="h3" title="Título 3" aria-label="Título 3"><span class="fmt-txt">H3</span></button>
-              <span class="fmt-sep"></span>
-              <button type="button" data-fmt="ul" title="Lista com marcadores" aria-label="Lista com marcadores"><span data-icon="list"></span></button>
-              <button type="button" data-fmt="ol" title="Lista numerada" aria-label="Lista numerada"><span data-icon="list-ordered"></span></button>
-              <button type="button" data-fmt="task" title="Lista de tarefas" aria-label="Lista de tarefas"><span data-icon="check-square"></span></button>
-              <button type="button" data-fmt="quote" title="Citação" aria-label="Citação"><span data-icon="quote"></span></button>
-              <button type="button" data-fmt="codeblock" title="Bloco de código" aria-label="Bloco de código"><span data-icon="code-block"></span></button>
-              <span class="fmt-sep"></span>
-              <button type="button" data-fmt="link" title="Link (Ctrl/Cmd+K)" aria-label="Link"><span data-icon="link"></span></button>
-              <button type="button" data-fmt="table" title="Tabela" aria-label="Tabela"><span data-icon="table"></span></button>
-              <button type="button" data-fmt="hr" title="Linha horizontal" aria-label="Linha horizontal"><span data-icon="hr"></span></button>
-            </div>
-            <div class="tr-doc-body" id="trilha-doc-body">
-              <div id="trilha-doc-surface" class="note-prose is-empty"
-                contenteditable="true" spellcheck="true"
-                data-placeholder="Escreva em markdown — use #, -, 1., &gt;, [] ou \`\`\` no início da linha"></div>
-              <textarea id="trilha-doc-textarea" spellcheck="false"
-                placeholder="Markdown"></textarea>
-            </div>
-          </div>
-        </div>
-
-        <!-- Embed: abre nota/skill/macro/podcast do próprio app em tela cheia -->
-        <div class="app-modal-overlay tr-sheet-overlay" id="trilha-embed-modal-overlay"
-          onclick="closeTrilhaEmbed(event)">
-          <div class="app-modal embed tr-sheet" id="trilha-embed-modal">
-            <div class="app-modal-head">
-              <span id="trilha-embed-title">Artefato</span>
-              <div class="tr-embed-actions">
-                <button type="button" class="ghost-btn"
-                  onclick="openTrilhaEmbedFull()">
-                  <span data-icon="external-link"></span> Abrir no modo completo
-                </button>
-                <button type="button" onclick="closeTrilhaEmbed()"
-                  title="Fechar" data-icon="x"></button>
-              </div>
-            </div>
-            <div id="trilha-embed-body"></div>
-          </div>
-        </div>
-
-        <!-- Macro: popover ancorado no botão (entrada opcional + saída) -->
-        <div class="tr-macro-pop" id="trilha-macro-pop" hidden>
-          <form id="trilha-macro-modal-form"
-            onsubmit="submitTrilhaMacro(event)">
-            <div class="tr-macro-pop-head">
-              <span id="trilha-macro-title">Macro</span>
-              <button type="button" onclick="closeTrilhaMacro()"
-                title="Fechar" aria-label="Fechar" data-icon="x"></button>
-            </div>
-            <div class="tr-macro-pop-body">
-              <label id="trilha-macro-input-wrap">
-                <span id="trilha-macro-input-label">Entrada</span>
-                <input id="trilha-macro-input" autocomplete="off">
-              </label>
-              <div id="trilha-macro-result" hidden>
-                <span class="status" id="trilha-macro-status"></span>
-                <pre id="trilha-macro-output"></pre>
-              </div>
-            </div>
-            <div class="tr-macro-pop-actions">
-              <button type="button" class="app-secondary-btn"
-                onclick="closeTrilhaMacro()">Fechar</button>
-              <button type="submit" class="app-primary-btn"
-                id="trilha-macro-run-btn">
-                <span data-icon="play"></span>
-                <span id="trilha-macro-run-label">Executar</span>
-              </button>
-            </div>
-          </form>
-        </div>
-
-        <!-- ═══ MODE: AGENT CHATS ═══ -->
         <main id="mode-agentchats" class="mode">
           <aside id="ac-sidebar">
             <div id="ac-sidebar-head">
@@ -39942,7 +40471,8 @@ const Tags = (() => {
     'mock-tags-input',
     'task-tags-input',
     'pod-tags-input',
-    'trilha-modal-tags',
+    'trilha-new-tags',
+    'trilha-tags-input',
     'ac-modal-tags',
     'mon-f-tags',
     'src-f-tags',
@@ -43386,6 +43916,7 @@ const TR_STATUS_CLS = { draft: '', running: 'info', done: 'ok', cancelled: 'warn
 const TR_NODE_STATUS_CLS = { todo: '', doing: 'info', done: 'ok', blocked: 'danger' };
 
 const TR_NODE_W = 232; // casa com LAYOUT.nodeW do servidor (src/trilhas/layout.ts)
+const TR_NODE_H_EST = 116; // altura estimada do cartão ao procurar vaga livre
 
 let allTrilhas = [];
 let currentTrilhaDetail = null;
@@ -43393,7 +43924,7 @@ let currentTrilhaMemory = { markdown: '', updatedAt: null, updatedBy: null };
 let selectedTrilhaNodeId = null;
 let selectedTrilhaStickyId = null;
 let trilhaNodeHeights = new Map();
-let trilhaMe = null;
+let trilhaLastSeen = null; // stamp da visita anterior — base do "novo desde então"
 let trBusy = false;
 let trDragging = false;
 
@@ -43406,7 +43937,11 @@ const TRILHA_ZOOM_MAX = 1.75;
 const TRILHA_ZOOM_STEP = 0.15;
 let trilhaPanBound = false;
 
-const trilhaBody = (body) => trilhaMe ? { ...body, by: trilhaMe } : body;
+// A UI age sempre como o humano da mesa ("Você"): reservas, edições de bloco
+// e memória feitas pela tela carregam autoria humana — os agentes chegam
+// pela API com o próprio nome. TR_HUMAN_NAME vive em trilhas-identity.js
+// (carregado depois), por isso só é lido dentro de funções em runtime.
+const trilhaBody = (body) => ({ ...body, by: TR_HUMAN_NAME });
 
 const trilhaStaleText = (node) => {
   const beat = node.lastHeartbeatAt || node.claimedAt;
@@ -43556,6 +44091,15 @@ const openTrilha = async (id) => {
   if (currentMode !== 'trilhas') setMode('trilhas');
   trBusy = true;
   try {
+    // "Novo desde sua última visita": lê o stamp anterior e já grava o desta.
+    trilhaLastSeen = trLocal.get(\`\${id}.seenAt\`, null);
+    trLocal.set(\`\${id}.seenAt\`, new Date().toISOString());
+    trBlockDiscard(true);
+    trilhaDoc.open = false;
+    trilhaDoc.dirty = false;
+    trilhaDoc.source = false;
+    trilhaEmbedReset();
+    setTrilhaStage('map');
     const [detail, memory] = await Promise.all([
       fetchTrilhaDetail(id),
       fetchTrilhaMemory(id).catch(emptyTrilhaMemory),
@@ -43564,7 +44108,6 @@ const openTrilha = async (id) => {
     currentTrilhaMemory = memory;
     selectedTrilhaNodeId = null;
     selectedTrilhaStickyId = null;
-    trilhaMe = null;
     resetTrilhaViewState();
     renderTrilhasList();
     renderCurrentTrilha();
@@ -43611,6 +44154,8 @@ const renderCurrentTrilha = () => {
   }
   $('trilha-empty').style.display = 'none';
   $('trilha-active').style.display = '';
+  if (!$('trilha-new').hidden) $('trilha-new').hidden = true;
+  setTrilhaStage(trilhaStage); // ressincroniza os painéis do palco
   renderTrilhaHead();
   renderTrilhaMap();
   renderTrilhaRail();
@@ -43665,57 +44210,60 @@ const copyTrilhaNodePackage = (nodeId) => {
   ].join('\\n'), 'Pacote do bloco copiado');
 };
 
-// ── Modal trilha ──
+// ── Nova trilha: compositor no palco (fluxo, não modal) ──
+// Um cartão no centro do palco: nomeie → objetivo → tags → criar. Editar
+// depois é inline no cabeçalho (título, objetivo, status e tags).
 
-const openTrilhaModal = (id) => {
-  const trilha = id
-    ? allTrilhas.find((t) => t.id === id) || currentTrilhaDetail?.trilha
-    : null;
-  $('trilha-modal-edit-id').value = trilha?.id || '';
-  $('trilha-modal-title').value = trilha?.title || '';
-  $('trilha-modal-objective').value = trilha?.objective || '';
-  $('trilha-modal-status').value = trilha?.status || 'draft';
-  Tags.set($('trilha-modal-tags'), trilha?.tags || []);
-  $('trilha-modal-title-label').textContent = trilha ? 'Editar trilha' : 'Nova trilha';
-  $('trilha-modal-submit-label').textContent = trilha ? 'Salvar' : 'Criar trilha';
-  $('trilha-modal-overlay').classList.add('visible');
-  setTimeout(() => $('trilha-modal-title')?.focus(), 60);
+let trilhaComposerReturn = 'empty'; // para onde voltar ao cancelar
+
+const openTrilhaComposer = () => {
+  if (currentMode !== 'trilhas') setMode('trilhas');
+  trilhaComposerReturn = currentTrilhaDetail ? 'active' : 'empty';
+  $('trilha-empty').style.display = 'none';
+  $('trilha-active').style.display = 'none';
+  $('trilha-new').hidden = false;
+  $('trilha-new-title').value = '';
+  $('trilha-new-objective').value = '';
+  Tags.set($('trilha-new-tags'), []);
+  setTimeout(() => $('trilha-new-title')?.focus(), 60);
 };
 
-// Sugestões de tag: a seleção vem do vocabulário no modal do componente Tags.
-
-const closeTrilhaModal = (e) => {
-  if (e && e.target !== $('trilha-modal-overlay')) return;
-  $('trilha-modal-overlay').classList.remove('visible');
+const closeTrilhaComposer = () => {
+  $('trilha-new').hidden = true;
+  if (trilhaComposerReturn === 'active' && currentTrilhaDetail) {
+    $('trilha-active').style.display = '';
+  } else {
+    $('trilha-empty').style.display = '';
+  }
 };
 
-const saveTrilhaFromModal = async (e) => {
+const saveTrilhaFromComposer = async (e) => {
   e.preventDefault();
-  const id = $('trilha-modal-edit-id').value;
   const body = {
-    title: $('trilha-modal-title').value.trim(),
-    objective: $('trilha-modal-objective').value.trim(),
-    status: $('trilha-modal-status').value,
-    tags: Tags.value($('trilha-modal-tags')),
+    title: $('trilha-new-title').value.trim(),
+    objective: $('trilha-new-objective').value.trim(),
+    status: 'draft',
+    tags: Tags.value($('trilha-new-tags')),
   };
   try {
-    const res = await fetch(id ? \`/trilhas/\${id}\` : '/trilhas', {
-      method: id ? 'PUT' : 'POST',
+    const res = await fetch('/trilhas', {
+      method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
     });
     if (!res.ok) throw new Error(await res.text());
     const saved = await res.json();
-    $('trilha-modal-overlay').classList.remove('visible');
+    $('trilha-new').hidden = true;
     await loadTrilhas();
     await openTrilha(saved.id);
   } catch (err) {
-    toast(err.message || 'Falha ao salvar trilha');
+    toast(err.message || 'Falha ao criar trilha');
   }
 };
 
 const deleteCurrentTrilha = async () => {
   if (!currentTrilhaDetail) return;
+  hideTrilhaOverflow();
   const { trilha } = currentTrilhaDetail;
   const ok = await confirmDialog(
     \`Excluir a trilha "\${trilha.title}" e todos os blocos?\`,
@@ -43730,6 +44278,11 @@ const deleteCurrentTrilha = async () => {
   currentTrilhaDetail = null;
   selectedTrilhaNodeId = null;
   selectedTrilhaStickyId = null;
+  trBlockDiscard(true);
+  trilhaDoc.open = false;
+  trilhaDoc.dirty = false;
+  trilhaEmbedReset();
+  setTrilhaStage('map');
   renderCurrentTrilha();
   await loadTrilhas();
   toast('Trilha excluída');
@@ -43737,8 +44290,149 @@ const deleteCurrentTrilha = async () => {
 
 </script>
     <script>
-// ════ Trilhas — cabeçalho, saúde, foco e estado de visão ════
-// A saúde vem pronta do servidor (health + attention): a UI só apresenta.
+// ════ Trilhas — autoria: quem fez o quê, separado na hora ════
+// Cada autor vira uma identidade visual: avatar com iniciais + cor própria.
+// O humano ("Você") fica no âmbar reservado do app; cada agente recebe um
+// matiz estável derivado do nome (mesma técnica dos agentchats: 75–330,
+// fora do âmbar e do vermelho, que são de status). Tudo é função pura de
+// render — o dado (by/claimedBy/updatedBy) continua vindo do servidor.
+
+const TR_HUMAN_NAME = 'Você';
+
+// Matiz estável por nome, entre 75 e 330: fora do âmbar (reservado ao
+// humano) e do vermelho (reservado a status de perigo).
+const trAuthorHue = (name) => {
+  const str = String(name || '?').toLowerCase();
+  let h = 0;
+  for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) % 255;
+  return 75 + h;
+};
+
+const trAuthorInitials = (name) => {
+  const parts = String(name || '?').trim().split(/[\\s_-]+/).filter(Boolean);
+  if (!parts.length) return '?';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+};
+
+// kind: 'human' quando é o usuário da tela; 'agent' para qualquer outro nome
+// (a AI API grava o nome do agente; a UI grava TR_HUMAN_NAME).
+const trAuthorInfo = (name, kindHint) => {
+  const clean = String(name || '').trim();
+  const human = kindHint
+    ? kindHint === 'human'
+    : !clean || clean === TR_HUMAN_NAME;
+  return {
+    name: clean || TR_HUMAN_NAME,
+    kind: human ? 'human' : 'agent',
+    hue: human ? null : trAuthorHue(clean),
+    initials: trAuthorInitials(clean || TR_HUMAN_NAME),
+  };
+};
+
+// O agente genérico "IA" não tem nome próprio: usa o ícone de bot no lugar
+// das iniciais para não repetir "IA IA" em avatar + rótulo.
+const trIsGenericIA = (name) =>
+  String(name || '').trim().toUpperCase() === 'IA';
+
+// Só a bolinha com iniciais (presença, timeline, empilhados no header).
+const trAvatar = (name, opts = {}) => {
+  const a = trAuthorInfo(name, opts.kind);
+  const style = a.kind === 'human' ? '' : \` style="--au-h:\${a.hue}"\`;
+  const cls = \`tr-au-face k-\${a.kind}\${opts.cls ? \` \${opts.cls}\` : ''}\`;
+  const generic = a.kind === 'agent' && trIsGenericIA(a.name);
+  return \`<span class="\${cls}\${generic ? ' tr-au-bot' : ''}"\${style}
+    title="\${escHtml(a.name)}">\${
+    generic ? ICON('bot') : escHtml(a.initials)
+  }</span>\`;
+};
+
+// Bolinha + nome — o "por quem" de bandeiras, memória, entregas e eventos.
+const trByline = (name, opts = {}) => {
+  const a = trAuthorInfo(name, opts.kind);
+  const style = a.kind === 'human' ? '' : \` style="--au-h:\${a.hue}"\`;
+  const generic = a.kind === 'agent' && trIsGenericIA(a.name);
+  const icon = a.kind === 'human' || generic ? '' : ICON('bot', 'tr-au-kind');
+  return \`<span class="tr-au k-\${a.kind}"\${style}>\${trAvatar(a.name, opts)}\${
+    icon
+  }<span class="tr-au-name">\${escHtml(a.name)}</span></span>\`;
+};
+
+// Claim/reserva no cartão do mapa: pill colorida com cadeado.
+const trClaimPill = (claimedBy, stale) => {
+  const a = trAuthorInfo(claimedBy);
+  const style = a.kind === 'human' ? '' : \` style="--au-h:\${a.hue}"\`;
+  // "IA" genérico não repete iniciais + nome; o cadeado já abre a pílula.
+  const face = a.kind === 'agent' && trIsGenericIA(a.name)
+    ? ''
+    : \`<span class="tr-au-face k-\${a.kind}">\${escHtml(a.initials)}</span>\`;
+  return \`<span class="tr-claim k-\${a.kind}\${stale ? ' stale' : ''}"\${style}
+    title="Reservado por \${escHtml(a.name)}\${stale ? \`: sem sinal \${stale}\` : ''}">\${
+    ICON('lock')
+  }\${face}<span>\${escHtml(a.name)}</span>\${
+    stale ? \`<span class="tr-stale">\${stale}</span>\` : ''
+  }</span>\`;
+};
+
+// Presença: quem está trabalhando agora, derivado das reservas vivas.
+// Devolve [{ name, nodeId, nodeTitle, stale }] — um por autor, o mais recente.
+const trilhaPresence = () => {
+  if (!currentTrilhaDetail) return [];
+  const byName = new Map();
+  currentTrilhaDetail.nodes.forEach((n) => {
+    if (!n.claimedBy) return;
+    const beat = n.lastHeartbeatAt || n.claimedAt || '';
+    const prev = byName.get(n.claimedBy);
+    if (!prev || beat > prev.beat) {
+      byName.set(n.claimedBy, {
+        name: n.claimedBy,
+        nodeId: n.id,
+        nodeTitle: n.title,
+        beat,
+        stale: !!trilhaStaleText(n),
+      });
+    }
+  });
+  return [...byName.values()].sort((a, b) => b.beat.localeCompare(a.beat));
+};
+
+// Autores presentes nos eventos (para o filtro da Atividade), estáveis.
+const trilhaEventAuthors = (events) =>
+  [...new Set(events.map((e) => e.by).filter(Boolean))];
+
+</script>
+    <script>
+// ════ Trilhas — palco: um contexto por vez, nunca overlay ════
+// O palco é o centro da mesa: mapa (padrão), documento (briefing/memória)
+// ou artefato (nota/skill/macro/podcast do Arsenal). Trocar de modo esconde
+// o anterior sem cobri-lo — a barra de contexto sempre tem a volta ao mapa.
+
+let trilhaStage = 'map'; // 'map' | 'doc' | 'artifact'
+
+const TR_STAGE_PANEL = {
+  map: 'trilha-stage-map',
+  doc: 'trilha-stage-doc',
+  artifact: 'trilha-stage-artifact',
+};
+
+const setTrilhaStage = (stage) => {
+  trilhaStage = TR_STAGE_PANEL[stage] ? stage : 'map';
+  Object.entries(TR_STAGE_PANEL).forEach(([key, id]) => {
+    const el = $(id);
+    if (el) el.hidden = key !== trilhaStage;
+  });
+};
+
+// Poll de tempo real não redesenha durante interação delicada do palco.
+const trilhaStageBusy = () =>
+  trilhaStage === 'doc' && (trilhaDocIsOpen() && trilhaDoc.dirty);
+
+</script>
+    <script>
+// ════ Trilhas — cabeçalho: identidade editável, presença e saúde ════
+// Tudo no cabeçalho edita inline (título, objetivo, status, tags) — sem
+// modal. A presença mostra quem está trabalhando agora e onde; a saúde vem
+// pronta do servidor (health + attention): a UI só apresenta.
 
 let trilhaFocus = 'all';
 let trilhaCollapsed = new Set();
@@ -43775,7 +44469,7 @@ const saveTrilhaCollapsed = () => {
 
 const resetTrilhaViewState = () => {
   trilhaFocus = 'all';
-  trilhaRailTab = 'attention';
+  trilhaRailTab = 'now';
   trilhaArsenalData = null;
   trilhaArsenalSig = '';
   const id = currentTrilhaDetail?.trilha.id;
@@ -43790,8 +44484,13 @@ const resetTrilhaViewState = () => {
 const applyTrilhaPanels = () => {
   const arsenalOn = trLocal.get('arsenal', '1') === '1';
   const railOn = trLocal.get('rail', '1') === '1';
+  const railW = Number(trLocal.get('railW', '352')) || 352;
   $('trilha-arsenal')?.classList.toggle('collapsed', !arsenalOn);
-  $('trilha-rail')?.classList.toggle('collapsed', !railOn);
+  const rail = $('trilha-rail');
+  if (rail) {
+    rail.classList.toggle('collapsed', !railOn);
+    rail.style.width = \`\${Math.min(560, Math.max(280, railW))}px\`;
+  }
   $('trilha-arsenal-btn')?.classList.toggle('on', arsenalOn);
   $('trilha-rail-btn')?.classList.toggle('on', railOn);
 };
@@ -43853,6 +44552,187 @@ const renderTrilhaFocus = () => {
   hydrateIcons(box);
 };
 
+// ── Título, status e tags: edição inline no cabeçalho ──
+
+const saveTrilhaFields = async (fields, okMsg) => {
+  try {
+    const res = await fetch(\`/trilhas/\${currentTrilhaDetail.trilha.id}\`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(fields),
+    });
+    if (!res.ok) throw new Error(await res.text());
+    currentTrilhaDetail.trilha = await res.json();
+    await loadTrilhas();
+    if (okMsg) toast(okMsg);
+    return true;
+  } catch (err) {
+    toast(err.message || 'Falha ao salvar');
+    return false;
+  }
+};
+
+const editTrilhaTitle = () => {
+  if (!currentTrilhaDetail) return;
+  const el = $('trilha-toolbar-title');
+  if (!el || el.querySelector('input')) return;
+  const original = currentTrilhaDetail.trilha.title || '';
+  el.classList.add('editing');
+  el.innerHTML = \`<input id="trilha-title-input" type="text" maxlength="140"
+    value="\${escHtml(original)}" aria-label="Título da trilha">\`;
+  const input = $('trilha-title-input');
+  input.focus();
+  input.select();
+  let done = false;
+  const finish = async (save) => {
+    if (done) return;
+    done = true;
+    const next = input.value.trim();
+    if (!save || !next || next === original) return renderTrilhaHead();
+    if (await saveTrilhaFields({ title: next })) toast('Título atualizado');
+    renderTrilhaHead();
+  };
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      finish(true);
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      finish(false);
+    }
+  });
+  input.addEventListener('blur', () => finish(true));
+};
+
+// Status: o chip abre um menu com os quatro estados.
+const toggleTrilhaStatusMenu = (e) => {
+  e?.stopPropagation();
+  const menu = $('trilha-status-menu');
+  if (!menu) return;
+  const willOpen = menu.hidden;
+  hideTrilhaOverflow();
+  menu.hidden = !willOpen;
+  if (willOpen) {
+    setTimeout(() =>
+      document.addEventListener('mousedown', hideTrilhaStatusMenuOnOutside),
+    0);
+  }
+};
+
+const hideTrilhaStatusMenuOnOutside = (e) => {
+  if (e.target.closest('#trilha-status-slot')) return;
+  hideTrilhaStatusMenu();
+};
+
+const hideTrilhaStatusMenu = () => {
+  const menu = $('trilha-status-menu');
+  if (menu) menu.hidden = true;
+  document.removeEventListener('mousedown', hideTrilhaStatusMenuOnOutside);
+};
+
+const setTrilhaStatus = async (status) => {
+  hideTrilhaStatusMenu();
+  if (!currentTrilhaDetail || currentTrilhaDetail.trilha.status === status) {
+    return;
+  }
+  if (await saveTrilhaFields({ status })) renderTrilhaHead();
+};
+
+const renderTrilhaStatusSlot = () => {
+  const slot = $('trilha-status-slot');
+  if (!slot || !currentTrilhaDetail) return;
+  const { status } = currentTrilhaDetail.trilha;
+  slot.innerHTML = \`<button type="button" id="trilha-status-chip"
+      class="status \${TR_STATUS_CLS[status] || ''}" onclick="toggleTrilhaStatusMenu(event)"
+      title="Mudar o status da trilha" aria-haspopup="true">
+      \${escHtml(TR_STATUS_LABEL[status] || status)}</button>
+    <span id="trilha-status-menu" hidden>\${
+    Object.keys(TR_STATUS_LABEL).map((s) =>
+      \`<button type="button" class="tr-status-opt\${s === status ? ' on' : ''}"
+        onclick="setTrilhaStatus('\${s}')"><span class="status \${
+        TR_STATUS_CLS[s] || ''
+      }">\${escHtml(TR_STATUS_LABEL[s])}</span>\${
+        s === status ? ICON('check') : ''
+      }</button>\`
+    ).join('')
+  }</span>\`;
+  hydrateIcons(slot);
+};
+
+// Tags: o botão abre a edição inline (componente Tags) no lugar do objetivo.
+const editTrilhaTags = () => {
+  if (!currentTrilhaDetail) return;
+  const box = $('trilha-tags-edit');
+  if (!box) return;
+  Tags.init($('trilha-tags-input'));
+  Tags.set($('trilha-tags-input'), currentTrilhaDetail.trilha.tags || []);
+  box.hidden = false;
+  $('trilha-objective').style.display = 'none';
+  $('trilha-tags-edit .tags-trigger')?.focus();
+};
+
+const cancelTrilhaTags = () => {
+  $('trilha-tags-edit').hidden = true;
+  $('trilha-objective').style.display = '';
+};
+
+const saveTrilhaTags = async () => {
+  const tags = Tags.value($('trilha-tags-input'));
+  cancelTrilhaTags();
+  if (await saveTrilhaFields({ tags }, 'Tags atualizadas')) renderTrilhaHead();
+};
+
+// ── Menu de mais ações (⋯) ──
+
+const hideTrilhaOverflowOnOutside = (e) => {
+  if (e.target.closest('#trilha-overflow-menu')) return;
+  if (e.target.closest('#trilha-overflow-btn')) return;
+  hideTrilhaOverflow();
+};
+
+const hideTrilhaOverflow = () => {
+  const menu = $('trilha-overflow-menu');
+  if (menu) menu.hidden = true;
+  document.removeEventListener('mousedown', hideTrilhaOverflowOnOutside);
+};
+
+const toggleTrilhaOverflow = (e) => {
+  e?.stopPropagation();
+  const menu = $('trilha-overflow-menu');
+  if (!menu) return;
+  const willOpen = menu.hidden;
+  hideTrilhaStatusMenu();
+  menu.hidden = !willOpen;
+  if (willOpen) {
+    setTimeout(() =>
+      document.addEventListener('mousedown', hideTrilhaOverflowOnOutside),
+    0);
+  }
+};
+
+// ── Presença: quem está trabalhando agora ──
+
+const renderTrilhaPresence = () => {
+  const box = $('trilha-presence');
+  if (!box) return;
+  const live = trilhaPresence();
+  if (!live.length) {
+    box.innerHTML = '';
+    box.style.display = 'none';
+    return;
+  }
+  box.style.display = '';
+  box.innerHTML = live.slice(0, 5).map((p) =>
+    \`<button type="button" class="tr-presence-btn\${p.stale ? ' stale' : ''}"
+      onclick="focusTrilhaNode('\${p.nodeId}')"
+      title="\${escHtml(p.name)} — \${p.stale ? 'sem sinal em' : 'trabalhando em'} “\${escHtml(p.nodeTitle)}”">
+      \${trAvatar(p.name)}</button>\`
+  ).join('') +
+    (live.length > 5
+      ? \`<span class="tr-presence-more">+\${live.length - 5}</span>\`
+      : '');
+};
+
 // ── Saúde ──
 
 const trPlural = (n, one, many) => \`\${n} \${n === 1 ? one : many}\`;
@@ -43870,8 +44750,6 @@ const trilhaHealthChips = (health, attention) => {
   if (waiting) out.push(chip('info', \`\${waiting} \${waiting === 1 ? 'espera' : 'esperam'} você\`, "trilhaChipFocus('me')", 'Perguntas e pendências para você'));
   if (warnings) out.push(chip('warn', trPlural(warnings, 'aviso', 'avisos'), "trilhaChipFocus('blocked')", 'Avisos abertos'));
   if (stale) out.push(chip('warn', \`\${stale} sem sinal\`, "trilhaChipFocus('blocked')", 'Reservas sem heartbeat há mais de 5 min'));
-  const agents = health.activeAgents || [];
-  if (agents.length) out.push(chip('ok', trPlural(agents.length, 'agente ativo', 'agentes ativos'), "trilhaChipFocus('active')", agents.join(', ')));
   const pinned = currentTrilhaDetail.refs.filter((r) => !r.nodeId).length;
   if (pinned) out.push(chip('', \`\${pinned} na trilha\`, 'focusTrilhaArsenalSearch()', 'Itens vinculados à trilha inteira (valem para todos os blocos)'));
   if (!out.length && health.total) out.push(\`<span class="status ok">Sem pendências</span>\`);
@@ -43887,7 +44765,7 @@ const trilhaFallbackHealth = (nodes) => ({
 });
 
 const trilhaChipFocus = (focus) => {
-  setTrilhaRailTab('attention');
+  setTrilhaRailTab('now');
   setTrilhaFocus(focus);
 };
 
@@ -43928,20 +44806,7 @@ const editTrilhaObjective = () => {
     done = true;
     const next = input.value.trim();
     if (!save || !next || next === original) return restore();
-    try {
-      const res = await fetch(\`/trilhas/\${currentTrilhaDetail.trilha.id}\`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ objective: next }),
-      });
-      if (!res.ok) throw new Error(await res.text());
-      const saved = await res.json();
-      currentTrilhaDetail.trilha = saved;
-      await loadTrilhas();
-      toast('Objetivo atualizado');
-    } catch (err) {
-      toast(err.message || 'Falha ao salvar objetivo');
-    }
+    await saveTrilhaFields({ objective: next }, 'Objetivo atualizado');
     restore();
   };
   input.addEventListener('keydown', (e) => {
@@ -43959,21 +44824,24 @@ const editTrilhaObjective = () => {
 const renderTrilhaHead = () => {
   const { trilha, nodes, attention } = currentTrilhaDetail;
   const health = currentTrilhaDetail.health || trilhaFallbackHealth(nodes);
-  $('trilha-toolbar-title').textContent = trilha.title;
+  const titleEl = $('trilha-toolbar-title');
+  titleEl.classList.remove('editing');
+  titleEl.textContent = trilha.title;
   $('trilha-head-tags').innerHTML = renderTrilhaTags(trilha.tags);
+  renderTrilhaStatusSlot();
   renderTrilhaObjective();
   const total = Math.max(health.total, 1);
   const ready = health.readyForAi
     ? \`<span class="tr-meta-quiet" title="Blocos liberados que nenhum agente assumiu">\${trPlural(health.readyForAi, 'pronto para agente', 'prontos para agente')}</span>\`
     : '';
   $('trilha-health').innerHTML = \`
-    <span class="status \${TR_STATUS_CLS[trilha.status] || ''}">\${escHtml(TR_STATUS_LABEL[trilha.status] || trilha.status)}</span>
     <span class="tr-meta-progress" title="\${health.done} de \${health.total} blocos prontos">
       <progress value="\${health.done}" max="\${total}"></progress>
       <span>\${health.done}/\${health.total}</span>
     </span>
     \${trilhaHealthChips(health, attention).join('')}
     \${ready}\`;
+  renderTrilhaPresence();
   renderTrilhaFocus();
   applyTrilhaPanels();
 };
@@ -43996,7 +44864,7 @@ const renderTrilhaOnboard = () => {
       <div class="tr-onboard-title">Comece pelo objetivo</div>
       <div class="tr-onboard-obj">\${escHtml(trilha.objective)}</div>
       <div class="tr-onboard-steps">
-        <button type="button" class="tr-onboard-step" onclick="openNodeModal()">\${ICON('plus')}<span><b>Quebre em blocos</b>Cada bloco é uma entrega com critérios de pronto.</span></button>
+        <button type="button" class="tr-onboard-step" onclick="createTrilhaNodeBlank()">\${ICON('plus')}<span><b>Quebre em blocos</b>Cada bloco é uma entrega com critérios de pronto. Duplo clique no mapa também cria.</span></button>
         <button type="button" class="tr-onboard-step" onclick="focusTrilhaArsenalSearch()">\${ICON('shield')}<span><b>Dê contexto</b>Fixe guardrails, skills e macros do Arsenal.</span></button>
         <button type="button" class="tr-onboard-step" onclick="copyTrilhaPrompt()">\${ICON('sparkles')}<span><b>Chame a IA</b>Copie o prompt e ela monta e executa a trilha aqui.</span></button>
       </div>
@@ -44088,8 +44956,20 @@ const trilhaEdgeD = (a, b) => {
 
 const trilhaAssigneeBadge = (node) => {
   const a = node.assignee || { kind: 'ai', label: 'IA' };
-  const icon = a.kind === 'ai' ? ICON('bot') : ICON('user');
-  return \`<span class="tr-node-assignee \${a.kind}">\${icon}<span>\${escHtml(a.label)}</span></span>\`;
+  const human = a.kind === 'human';
+  const info = trAuthorInfo(
+    a.label || (human ? TR_HUMAN_NAME : 'IA'),
+    human ? 'human' : 'agent',
+  );
+  const style = info.kind === 'agent' ? \` style="--au-h:\${info.hue}"\` : '';
+  // Agente genérico "IA": ícone no lugar das iniciais (evita "IA IA").
+  const face = info.kind === 'agent' && info.name.toUpperCase() === 'IA'
+    ? \`<span class="tr-assignee-bot">\${ICON('bot')}</span>\`
+    : trAvatar(info.name, { kind: info.kind, cls: 'tr-assignee-face' });
+  return \`<span class="tr-node-assignee k-\${info.kind}"\${style}
+    title="Responsável: \${escHtml(info.name)}">\${face}<span class="tr-assignee-name">\${
+    escHtml(info.name)
+  }</span></span>\`;
 };
 
 // ── Cartão do bloco ──
@@ -44143,13 +45023,17 @@ const trilhaNodeCard = (node, focusIds) => {
   const dim = focusIds && !focusIds.has(node.id);
   const meta = trilhaCritMini(node) + trilhaRefChips(refs);
   return \`<div class="tr-node st-\${node.status}\${selected ? ' selected' : ''}\${stale ? ' has-stale' : ''}\${dim ? ' dim' : ''}"
-    data-node-id="\${node.id}" title="Duplo clique para editar"
+    data-node-id="\${node.id}"
+    title="Clique para abrir no painel · arraste para mover · duplo clique edita"
     style="left:\${node.position.x}px;top:\${node.position.y}px">
-    <i class="tr-port l"></i><i class="tr-port r"></i><i class="tr-port t"></i><i class="tr-port b"></i>
+    <button type="button" class="tr-port l" data-port="l" title="Arraste até outro bloco para criar dependência" aria-label="Ligar a partir da esquerda"></button>
+    <button type="button" class="tr-port r" data-port="r" title="Arraste até outro bloco para criar dependência" aria-label="Ligar a partir da direita"></button>
+    <button type="button" class="tr-port t" data-port="t" title="Arraste até outro bloco para criar dependência" aria-label="Ligar a partir do topo"></button>
+    <button type="button" class="tr-port b" data-port="b" title="Arraste até outro bloco para criar dependência" aria-label="Ligar a partir da base"></button>
     <div class="tr-node-head">
       <span class="status \${TR_NODE_STATUS_CLS[node.status] || ''}">\${escHtml(TR_NODE_STATUS_LABEL[node.status] || node.status)}</span>
       \${trilhaSignalBadges(trilhaNodeSignals(node.id))}
-      \${node.claimedBy ? \`<span class="tr-node-claim\${stale ? ' stale' : ''}" title="Reservado por \${escHtml(node.claimedBy)}\${stale ? \`: sem sinal \${stale}\` : ''}">\${ICON('lock')}<span>\${escHtml(node.claimedBy)}</span>\${stale ? \`<span class="tr-stale">\${stale}</span>\` : ''}</span>\` : ''}
+      \${node.claimedBy ? trClaimPill(node.claimedBy, stale) : ''}
       <button class="tr-node-icon" data-copy-id="\${node.id}" title="Copiar ID do bloco">\${ICON('copy')}</button>
     </div>
     <div class="tr-node-title">\${escHtml(node.title)}</div>
@@ -44377,6 +45261,7 @@ const renderTrilhaMap = () => {
   renderTrilhaEdges();
 
   bindTrilhaMap();
+  bindTrilhaPorts();
   bindTrilhaStickies();
   bindTrilhaPan();
   trilhaApplyZoom();
@@ -44526,6 +45411,17 @@ const bindTrilhaPan = () => {
   };
   wrap.addEventListener('pointerup', endPan);
   wrap.addEventListener('pointercancel', endPan);
+  // Duplo clique no fundo cria um bloco no ponto (fora de cartões, controles e grupos).
+  wrap.addEventListener('dblclick', (e) => {
+    if (
+      e.target.closest(
+        '.tr-node, .tr-sticky, .tr-edge, button, input, textarea, select, ' +
+        '.tr-group, .tr-group-pill, [data-group-toggle], #trilha-zoom-controls, ' +
+        '#trilha-focus, #trilha-onboard',
+      )
+    ) return;
+    createTrilhaNodeBlank(trNodeCoordsFromEvent(e));
+  });
   // Ctrl/cmd + scroll = zoom ancorado no cursor (pinch do trackpad incluso).
   wrap.addEventListener('wheel', (e) => {
     if (!(e.ctrlKey || e.metaKey)) return;
@@ -44614,7 +45510,7 @@ const bindTrilhaMap = () => {
     });
     el.addEventListener('dblclick', (e) => {
       if (e.target.closest('button')) return;
-      openTrilhaNode(id);
+      onTrilhaNodeDblClick(id);
     });
     bindTrilhaDrop(el, id);
   });
@@ -44638,14 +45534,20 @@ const bindTrilhaDrop = (el, nodeId) => {
   });
 };
 
-const openTrilhaNode = (id) => {
-  if (selectedTrilhaNodeId !== id) {
-    selectedTrilhaNodeId = id;
-    trilhaRailTab = 'node';
-    renderTrilhaMap();
-    renderTrilhaRail();
-  }
-  openNodeModal(id);
+const focusTrilhaBlockTitle = () => {
+  setTimeout(() => {
+    const input = document.querySelector('.tr-blk-title');
+    if (!input) return;
+    input.focus();
+    input.select();
+  }, 70);
+};
+
+// Duplo clique no cartão abre o bloco no painel e já foca o título.
+const onTrilhaNodeDblClick = async (id) => {
+  await focusTrilhaNode(id);
+  if (selectedTrilhaNodeId !== id) return;
+  focusTrilhaBlockTitle();
 };
 
 const redrawTrilhaEdges = () => {
@@ -44664,33 +45566,43 @@ const redrawTrilhaEdges = () => {
 const saveTrilhaNodePosition = async (nodeId, position) => {
   const { trilha } = currentTrilhaDetail;
   try {
-    await fetch(\`/trilhas/\${trilha.id}/nodes/\${nodeId}\`, {
+    const res = await fetch(\`/trilhas/\${trilha.id}/nodes/\${nodeId}\`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(trilhaBody({ position })),
     });
+    if (res.status === 409) {
+      toast(\`\${await res.text()} — recarregando\`);
+      await refreshCurrentTrilha();
+      return;
+    }
+    if (!res.ok) throw new Error(await res.text());
   } catch (err) {
-    console.error('Erro ao salvar posição:', err);
+    toast(err.message || 'Falha ao salvar posição');
+    await refreshCurrentTrilha();
   }
 };
 
-// Clique simples só seleciona (idempotente): sem isso o duplo clique
-// piscava — 1º clique selecionava, 2º desselecionava, e o dblclick
-// precisava reselecionar. Desselecionar é pelo X do inspetor.
+// Clique simples seleciona e abre o editor no painel (idempotente). Trocar
+// de bloco com rascunho sujo pede confirmação antes de descartar.
 const onTrilhaNodeClick = async (id) => {
+  if (selectedTrilhaNodeId !== id) {
+    if (!(await trBlockCanLeave())) return;
+    selectedTrilhaNodeId = id;
+  }
   selectedTrilhaStickyId = null;
   trilhaRailTab = 'node';
-  if (selectedTrilhaNodeId !== id) {
-    selectedTrilhaNodeId = id;
-    renderTrilhaMap();
-  }
+  renderTrilhaMap();
   renderTrilhaRail();
 };
 
 // ── Stickers: post-it solto (sem status, sem setas, fora do next) ──
 
-const onTrilhaStickyClick = (id) => {
-  selectedTrilhaNodeId = null;
+const onTrilhaStickyClick = async (id) => {
+  if (selectedTrilhaNodeId) {
+    if (!(await trBlockCanLeave())) return;
+    selectedTrilhaNodeId = null;
+  }
   if (selectedTrilhaStickyId !== id) {
     selectedTrilhaStickyId = id;
     renderTrilhaMap();
@@ -44719,8 +45631,9 @@ const focusTrilhaStickyEditor = () => {
   }, 40);
 };
 
-const startTrilhaStickyEdit = (id) => {
+const startTrilhaStickyEdit = async (id) => {
   if (!trilhaStickyById(id)) return;
+  if (selectedTrilhaNodeId && !(await trBlockCanLeave())) return;
   editingTrilhaStickyId = id;
   selectedTrilhaNodeId = null;
   selectedTrilhaStickyId = id;
@@ -44868,7 +45781,137 @@ const bindTrilhaStickies = () => {
 
 </script>
     <script>
-// ════ Trilhas — blocos e stickers: ações ════
+// ════ Trilhas — ligar blocos arrastando dos pontos de conexão ════
+// Cada cartão tem quatro ports (laterais/topo/base). Arrastar de um port
+// até outro bloco fecha a dependência (from = origem, to = destino): a seta
+// nasce apontando para o bloco de destino. Ciclo é recusado pelo servidor
+// (409) e vira toast; durante o arrasto uma curva elástica acompanha o cursor.
+
+const trLinkDir = {
+  l: { dx: -1, dy: 0 },
+  r: { dx: 1, dy: 0 },
+  t: { dx: 0, dy: -1 },
+  b: { dx: 0, dy: 1 },
+};
+
+const trLinkStartPoint = (node, side) => {
+  const r = trilhaRectOf(node);
+  if (side === 'l') return { x: r.x, y: r.y + r.h / 2 };
+  if (side === 't') return { x: r.x + r.w / 2, y: r.y };
+  if (side === 'b') return { x: r.x + r.w / 2, y: r.y + r.h };
+  return { x: r.x + r.w, y: r.y + r.h / 2 };
+};
+
+const trLinkCurve = (start, end, side) => {
+  const dir = trLinkDir[side] || trLinkDir.r;
+  const dist = Math.hypot(end.x - start.x, end.y - start.y);
+  const k = Math.min(160, Math.max(44, dist / 2));
+  const c1x = start.x + dir.dx * k;
+  const c1y = start.y + dir.dy * k;
+  const c2x = end.x - dir.dx * k * 0.35;
+  const c2y = end.y - dir.dy * k * 0.35;
+  return \`M \${start.x} \${start.y} C \${c1x} \${c1y}, \${c2x} \${c2y}, \${end.x} \${end.y}\`;
+};
+
+const trLinkPoint = (e, canvas) => {
+  const rect = canvas.getBoundingClientRect();
+  return {
+    x: (e.clientX - rect.left) / trilhaZoom,
+    y: (e.clientY - rect.top) / trilhaZoom,
+  };
+};
+
+const trLinkNodeAt = (e) => {
+  const el = document.elementFromPoint(e.clientX, e.clientY);
+  return el?.closest?.('#trilha-nodes .tr-node') || null;
+};
+
+const trLinkStart = (e, port) => {
+  if (e.button !== 0) return;
+  const card = port.closest('.tr-node');
+  const fromNode = trilhaNodeById(card?.dataset.nodeId);
+  const canvas = $('trilha-canvas');
+  const svg = $('trilha-edges');
+  if (!fromNode || !canvas || !svg) return;
+  e.preventDefault();
+  e.stopPropagation();
+
+  const side = port.dataset.port || 'r';
+  const start = trLinkStartPoint(fromNode, side);
+  const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  path.setAttribute('class', 'tr-link-draft');
+  path.setAttribute('marker-end', 'url(#tr-arrow-hi)');
+  path.setAttribute('d', trLinkCurve(start, start, side));
+  svg.append(path);
+
+  trDragging = true;
+  card.classList.add('link-source');
+  $('trilha-stage')?.classList.add('tr-linking');
+  let hover = null;
+  let active = true;
+
+  const setHover = (el) => {
+    if (hover === el) return;
+    hover?.classList.remove('link-target');
+    hover = el;
+    hover?.classList.add('link-target');
+  };
+
+  const cleanup = () => {
+    if (!active) return;
+    active = false;
+    window.removeEventListener('pointermove', onMove);
+    window.removeEventListener('pointerup', onUp);
+    window.removeEventListener('pointercancel', onCancel);
+    window.removeEventListener('keydown', onKey);
+    path.remove();
+    setHover(null);
+    card.classList.remove('link-source');
+    $('trilha-stage')?.classList.remove('tr-linking');
+    trDragging = false;
+  };
+
+  const onMove = (ev) => {
+    if (!active) return;
+    path.setAttribute('d', trLinkCurve(start, trLinkPoint(ev, canvas), side));
+    const hit = trLinkNodeAt(ev);
+    setHover(hit && hit !== card ? hit : null);
+  };
+
+  const onCancel = () => cleanup();
+
+  const onKey = (ev) => {
+    if (ev.key !== 'Escape') return;
+    ev.preventDefault();
+    cleanup();
+  };
+
+  const onUp = (ev) => {
+    if (!active) return;
+    const hit = trLinkNodeAt(ev);
+    const targetId = hit?.dataset.nodeId;
+    const shouldLink = !!targetId && targetId !== fromNode.id;
+    cleanup();
+    if (shouldLink) addTrilhaNodeDep(targetId, fromNode.id);
+  };
+
+  window.addEventListener('pointermove', onMove);
+  window.addEventListener('pointerup', onUp);
+  window.addEventListener('pointercancel', onCancel);
+  window.addEventListener('keydown', onKey);
+};
+
+const bindTrilhaPorts = () => {
+  document.querySelectorAll('#trilha-nodes .tr-port').forEach((port) => {
+    port.addEventListener('pointerdown', (e) => trLinkStart(e, port));
+  });
+};
+
+</script>
+    <script>
+// ════ Trilhas — ações de bloco, critérios, deps e organização ════
+// Toda persistência de bloco mora aqui. A UI chama estas funções: o editor
+// vivo (trilhas-block.js) lê/escreve por elas. Sem modal de ficha.
 
 const deleteTrilhaSticky = async (id) => {
   if (!currentTrilhaDetail || !id) return;
@@ -44891,25 +45934,11 @@ const deleteTrilhaSticky = async (id) => {
   toast('Sticker excluído');
 };
 
-// ── Critérios de pronto: checklist real ──
-// O modelo é [{ id, text, done }] (migração v18 converte strings antigas).
-// Sem parsing de texto: done é campo próprio.
+// ── Persistência base do bloco (conflito otimista tratado aqui) ──
 
-const trilhaChecklistItem = (criterion, extraAttrs) => {
-  const done = criterion?.done === true;
-  const text = criterion?.text ?? '';
-  return \`<li class="\${done ? 'done' : ''}"\${extraAttrs || ''}>\` +
-    \`<span class="tr-check">\${ICON('check')}</span>\` +
-    \`<span class="tr-check-label">\${escHtml(text)}</span></li>\`;
-};
-
-const toggleTrilhaCriterion = async (nodeId, criterionId) => {
+const trPutNode = async (nodeId, patch) => {
+  if (!currentTrilhaDetail) return false;
   const node = trilhaNodeById(nodeId);
-  if (!node || !currentTrilhaDetail) return;
-  const list = (node.doneCriteria || []).map((c) =>
-    c.id === criterionId ? { ...c, done: !c.done } : c
-  );
-  trBusy = true;
   try {
     const res = await fetch(
       \`/trilhas/\${currentTrilhaDetail.trilha.id}/nodes/\${nodeId}\`,
@@ -44917,113 +45946,97 @@ const toggleTrilhaCriterion = async (nodeId, criterionId) => {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(trilhaBody({
-          doneCriteria: list,
-          expectedUpdatedAt: node.updatedAt,
+          ...patch,
+          ...(node ? { expectedUpdatedAt: node.updatedAt } : {}),
         })),
       },
     );
     if (res.status === 409) {
       toast(\`\${await res.text()} — recarregando\`);
       await refreshCurrentTrilha();
-      return;
+      return false;
     }
     if (!res.ok) throw new Error(await res.text());
-    await refreshCurrentTrilha();
+    return true;
   } catch (err) {
-    toast(err.message || 'Falha ao marcar critério');
-  } finally {
-    trBusy = false;
+    toast(err.message || 'Falha ao salvar bloco');
+    return false;
   }
 };
 
-// ── Modal bloco: editor de critérios ──
-// Rascunho local [{ id, text, done }]; texto edita inline, check alterna,
-// lixeira remove, botão adiciona. Só persiste no submit da modal.
+// ── Critérios de pronto: checklist real [{ id, text, done }] ──
 
-let trCriteriaDraft = [];
-
-const renderTrilhaCriteriaDraft = (focusLast) => {
-  const box = $('trilha-node-criteria-list');
-  if (!box) return;
-  box.innerHTML = trCriteriaDraft.map((c, i) =>
-    \`<div class="tr-crit-row\${c.done ? ' done' : ''}" data-criterion="\${i}">
-      <button type="button" class="tr-crit-check" data-act="toggle"
-        title="Marcar/desmarcar" aria-pressed="\${c.done}">\${ICON('check')}</button>
-      <input type="text" data-act="text" maxlength="300" placeholder="Novo critério"
-        value="\${escHtml(c.text)}">
-      <button type="button" class="tr-crit-del icon-btn danger" data-act="del"
-        title="Remover critério">\${ICON('x')}</button>
-    </div>\`
-  ).join('') ||
-    '<div class="tr-inspector-empty">Nenhum critério. Adicione abaixo.</div>';
-  hydrateIcons(box);
-  box.querySelectorAll('.tr-crit-row').forEach((row) => {
-    const i = Number(row.dataset.criterion);
-    row.querySelector('[data-act="toggle"]')?.addEventListener(
-      'click',
-      () => {
-        trCriteriaDraft[i] = { ...trCriteriaDraft[i], done: !trCriteriaDraft[i].done };
-        renderTrilhaCriteriaDraft(false);
-      },
-    );
-    row.querySelector('[data-act="text"]')?.addEventListener('input', (e) => {
-      trCriteriaDraft[i] = { ...trCriteriaDraft[i], text: e.target.value };
-    });
-    row.querySelector('[data-act="del"]')?.addEventListener('click', () => {
-      trCriteriaDraft = trCriteriaDraft.filter((_, k) => k !== i);
-      renderTrilhaCriteriaDraft(false);
-    });
-  });
-  if (focusLast) {
-    box.querySelector('.tr-crit-row:last-child input')?.focus();
+const toggleTrilhaCriterion = async (nodeId, criterionId) => {
+  const node = trilhaNodeById(nodeId);
+  if (!node) return;
+  const list = (node.doneCriteria || []).map((c) =>
+    c.id === criterionId ? { ...c, done: !c.done } : c
+  );
+  if (await trPutNode(nodeId, { doneCriteria: list })) {
+    await refreshCurrentTrilha();
   }
 };
 
-const addTrilhaCriterionDraft = () => {
-  trCriteriaDraft = [...trCriteriaDraft, { text: '', done: false }];
-  renderTrilhaCriteriaDraft(true);
+const addTrilhaCriterion = async (nodeId, text) => {
+  const node = trilhaNodeById(nodeId);
+  const clean = String(text || '').trim();
+  if (!node || !clean) return false;
+  const list = [...(node.doneCriteria || []), { text: clean, done: false }];
+  if (!(await trPutNode(nodeId, { doneCriteria: list }))) return false;
+  await refreshCurrentTrilha();
+  return true;
 };
+
+const removeTrilhaCriterion = async (nodeId, criterionId) => {
+  const node = trilhaNodeById(nodeId);
+  if (!node) return;
+  const list = (node.doneCriteria || []).filter((c) => c.id !== criterionId);
+  if (await trPutNode(nodeId, { doneCriteria: list })) {
+    await refreshCurrentTrilha();
+  }
+};
+
+const renameTrilhaCriterion = async (nodeId, criterionId, text) => {
+  const node = trilhaNodeById(nodeId);
+  const clean = String(text || '').trim();
+  if (!node || !clean) return;
+  const current = (node.doneCriteria || []).find((c) => c.id === criterionId);
+  if (!current || current.text === clean) return;
+  const list = (node.doneCriteria || []).map((c) =>
+    c.id === criterionId ? { ...c, text: clean } : c
+  );
+  if (await trPutNode(nodeId, { doneCriteria: list })) {
+    await refreshCurrentTrilha();
+  }
+};
+
+// ── Status, claim e liberação de trava ──
 
 const setTrilhaNodeStatus = async (nodeId, status) => {
-  const { trilha } = currentTrilhaDetail;
   const node = trilhaNodeById(nodeId);
-  trBusy = true;
-  try {
-    const res = await fetch(\`/trilhas/\${trilha.id}/nodes/\${nodeId}\`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(trilhaBody({
-        status,
-        ...(node ? { expectedUpdatedAt: node.updatedAt } : {}),
-      })),
-    });
-    if (res.status === 409) {
-      toast(await res.text());
-      await refreshCurrentTrilha();
-      return;
-    }
-    if (!res.ok) throw new Error(await res.text());
-    await refreshCurrentTrilha();
-  } catch (err) {
-    toast(err.message || 'Falha ao mudar status');
-  } finally {
-    trBusy = false;
+  // Concluir exige relatório: a regra é do servidor, aqui só evita o erro.
+  if (status === 'done' && node && !(node.result || '').trim()) {
+    toast('Para concluir, o bloco precisa de um relatório de entrega');
+    return;
   }
+  if (await trPutNode(nodeId, { status })) await refreshCurrentTrilha();
 };
 
 const claimTrilhaNode = async () => {
   if (!selectedTrilhaNodeId || !currentTrilhaDetail) return;
   const node = trilhaNodeById(selectedTrilhaNodeId);
-  trilhaMe = node.assignee?.label?.trim() || 'Você';
   const stale = trilhaStaleText(node);
   let force = false;
   if (stale) {
+    const mine = node.claimedBy === TR_HUMAN_NAME;
     const ok = await confirmDialog(
-      \`Sem sinal \${stale} — o dono pode ter morrido. Assumir mesmo assim?\`,
-      { okLabel: 'Assumir' },
+      mine
+        ? \`Sem sinal \${stale} — renovar sua reserva neste bloco?\`
+        : \`Sem sinal \${stale} — o dono pode ter morrido. Assumir mesmo assim?\`,
+      { okLabel: mine ? 'Renovar' : 'Assumir' },
     );
     if (!ok) return;
-    force = true;
+    force = !mine;
   }
   try {
     const res = await fetch(
@@ -45031,7 +46044,7 @@ const claimTrilhaNode = async () => {
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ by: trilhaMe, ...(force ? { force: true } : {}) }),
+        body: JSON.stringify({ by: TR_HUMAN_NAME, ...(force ? { force: true } : {}) }),
       },
     );
     if (res.status === 409) {
@@ -45040,7 +46053,7 @@ const claimTrilhaNode = async () => {
       return;
     }
     if (!res.ok) throw new Error(await res.text());
-    toast(\`Bloco assumido como \${trilhaMe}\`);
+    toast(\`Bloco assumido como \${TR_HUMAN_NAME}\`);
     await refreshCurrentTrilha();
   } catch (err) {
     toast(err.message || 'Falha ao assumir');
@@ -45066,13 +46079,14 @@ const releaseTrilhaNode = async () => {
   await refreshCurrentTrilha();
 };
 
-// ── Setas ──
+// ── Setas: remover e adicionar dependência ──
 
 const removeTrilhaEdge = async (edgeId) => {
-  const { trilha } = currentTrilhaDetail;
-  const res = await fetch(\`/trilhas/\${trilha.id}/edges/\${edgeId}\`, {
-    method: 'DELETE',
-  });
+  if (!currentTrilhaDetail) return;
+  const res = await fetch(
+    \`/trilhas/\${currentTrilhaDetail.trilha.id}/edges/\${edgeId}\`,
+    { method: 'DELETE' },
+  );
   if (!res.ok) {
     toast('Falha ao remover seta');
     return;
@@ -45080,172 +46094,114 @@ const removeTrilhaEdge = async (edgeId) => {
   await refreshCurrentTrilha();
 };
 
-// ── Modal bloco: abas ──
-// Conteúdo (briefing) | Entrega (resultado + critérios) | Config (status, dono, deps).
-// Título fica fixo fora das abas para o submit nunca esconder campo required.
-
-const TR_NODE_TABS = ['conteudo', 'entrega', 'config'];
-
-let trNodeTab = 'conteudo';
-
-const setTrilhaNodeTab = (tab) => {
-  if (!TR_NODE_TABS.includes(tab)) return;
-  trNodeTab = tab;
-  TR_NODE_TABS.forEach((t) => {
-    $(\`trilha-node-tab-\${t}\`)?.classList.toggle('on', t === tab);
-    const btn = $(\`trilha-node-tabbtn-\${t}\`);
-    btn?.classList.toggle('on', t === tab);
-    btn?.setAttribute('aria-selected', t === tab ? 'true' : 'false');
-  });
-};
-
-// ── Modal bloco: detalhes preview/edit ──
-// Os detalhes são markdown (é assim que a IA devolve o relatório). O preview
-// é o modo padrão: quem abre o bloco lê formatado, quem edita troca pra texto.
-
-let trDetailsMode = 'preview';
-
-const renderTrilhaDetailsPreview = () => {
-  const ta = $('trilha-node-details');
-  const pv = $('trilha-node-details-preview');
-  if (!ta || !pv) return;
-  pv.innerHTML = renderMarkdown(ta.value);
-};
-
-const setTrilhaDetailsMode = (mode) => {
-  trDetailsMode = mode === 'edit' ? 'edit' : 'preview';
-  const ta = $('trilha-node-details');
-  const pv = $('trilha-node-details-preview');
-  if (!ta || !pv) return;
-  const edit = trDetailsMode === 'edit';
-  ta.style.display = edit ? '' : 'none';
-  pv.classList.toggle('visible', !edit);
-  $('trilha-node-tab-preview')?.classList.toggle('on', !edit);
-  $('trilha-node-tab-edit')?.classList.toggle('on', edit);
-  if (!edit) renderTrilhaDetailsPreview();
-};
-
-const onTrilhaDetailsInput = () => {
-  if (trDetailsMode === 'edit') renderTrilhaDetailsPreview();
-};
-
-const openNodeModal = (id) => {
-  if (!currentTrilhaDetail) return;
-  const node = id ? trilhaNodeById(id) : null;
-  $('trilha-node-edit-id').value = node?.id || '';
-  $('trilha-node-title').value = node?.title || '';
-  $('trilha-node-details').value = node?.details || '';
-  $('trilha-node-result').value = node?.result || '';
-  trCriteriaDraft = (node?.doneCriteria || []).map((c) => ({ ...c }));
-  $('trilha-node-blocked-reason').value = node?.blockedReason || '';
-  $('trilha-node-status').value = node?.status || 'todo';
-  $('trilha-node-assignee-kind').value = node?.assignee?.kind || 'ai';
-  $('trilha-node-assignee-label').value = node?.assignee?.label || '';
-  $('trilha-node-group').value = node?.group || '';
-  $('trilha-group-list').innerHTML = [...new Set(currentTrilhaDetail.nodes.map((n) => n.group).filter(Boolean))]
-    .map((g) => \`<option value="\${escHtml(g)}"></option>\`).join('');
-  $('trilha-node-modal-title-label').textContent = node ? 'Editar bloco' : 'Novo bloco';
-  $('trilha-node-modal-submit-label').textContent = node ? 'Salvar' : 'Criar bloco';
-  const currentDeps = new Set(trilhaIncoming(node?.id || '').map((e) => e.fromNodeId));
-  $('trilha-node-deps').innerHTML = currentTrilhaDetail.nodes
-    .filter((n) => n.id !== node?.id)
-    .map((n) =>
-      \`<label class="tr-dep-check"><input type="checkbox" data-dep-id="\${n.id}"\${currentDeps.has(n.id) ? ' checked' : ''}><span>\${escHtml(n.title)}</span></label>\`
-    ).join('') || '<div class="tr-inspector-empty">Nenhum outro bloco ainda.</div>';
-  $('trilha-node-modal-overlay').classList.add('visible');
-  setTrilhaNodeTab('conteudo');
-  setTrilhaDetailsMode(node?.details ? 'preview' : 'edit');
-  renderTrilhaCriteriaDraft(false);
-  setTimeout(() => $('trilha-node-title')?.focus(), 60);
-};
-
-const closeNodeModal = (e) => {
-  if (e && e.target !== $('trilha-node-modal-overlay')) return;
-  $('trilha-node-modal-overlay').classList.remove('visible');
-};
-
-const saveNodeFromModal = async (e) => {
-  e.preventDefault();
-  const { trilha } = currentTrilhaDetail;
-  const id = $('trilha-node-edit-id').value;
-  const label = $('trilha-node-assignee-label').value.trim();
-  const criteria = trCriteriaDraft
-    .filter((c) => c.text.trim())
-    .map((c) => ({ ...c, text: c.text.trim() }));
-  const editing = id ? trilhaNodeById(id) : null;
-  const body = {
-    title: $('trilha-node-title').value.trim(),
-    details: $('trilha-node-details').value,
-    result: $('trilha-node-result').value,
-    doneCriteria: criteria,
-    blockedReason: $('trilha-node-blocked-reason').value.trim(),
-    group: $('trilha-node-group').value.trim(),
-    status: $('trilha-node-status').value,
-    assignee: {
-      kind: $('trilha-node-assignee-kind').value,
-      label: label || ($('trilha-node-assignee-kind').value === 'ai' ? 'IA' : 'Você'),
-    },
-  };
+const addTrilhaNodeDep = async (nodeId, fromNodeId) => {
+  if (!currentTrilhaDetail || !nodeId || !fromNodeId || nodeId === fromNodeId) {
+    return;
+  }
   try {
-    let nodeId = id;
-    if (!id) {
-      const wantedDeps = [...$('trilha-node-deps').querySelectorAll('input[data-dep-id]:checked')]
-        .map((input) => input.dataset.depId);
-      const res = await fetch(\`/trilhas/\${trilha.id}/nodes\`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...body, dependsOn: wantedDeps }),
-      });
-      if (!res.ok) throw new Error(await res.text());
-      const created = await res.json();
-      nodeId = created.id;
-    } else {
-      const res = await fetch(\`/trilhas/\${trilha.id}/nodes/\${id}\`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(trilhaBody({
-          ...body,
-          ...(editing ? { expectedUpdatedAt: editing.updatedAt } : {}),
-        })),
-      });
-      if (res.status === 409) {
-        toast(\`\${await res.text()} — recarregando\`);
-        $('trilha-node-modal-overlay').classList.remove('visible');
-        await refreshCurrentTrilha();
-        return;
-      }
-      if (!res.ok) throw new Error(await res.text());
-      await reconcileTrilhaDeps(id);
+    const res = await fetch(\`/trilhas/\${currentTrilhaDetail.trilha.id}/edges\`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ fromNodeId, toNodeId: nodeId }),
+    });
+    if (res.status === 409) {
+      toast('Essa dependência formaria um ciclo');
+      return;
     }
-    $('trilha-node-modal-overlay').classList.remove('visible');
-    selectedTrilhaNodeId = nodeId;
+    if (!res.ok) throw new Error(await res.text());
     await refreshCurrentTrilha();
   } catch (err) {
-    toast(err.message || 'Falha ao salvar bloco');
+    toast(err.message || 'Falha ao criar seta');
   }
 };
 
-const reconcileTrilhaDeps = async (nodeId) => {
-  const { trilha } = currentTrilhaDetail;
-  const wanted = new Set(
-    [...$('trilha-node-deps').querySelectorAll('input[data-dep-id]:checked')]
-      .map((input) => input.dataset.depId),
+// ── Criar bloco: botão (centro da vista) ou duplo clique (ponto) ──
+
+const trNodeCoordsFromEvent = (e) => {
+  const canvas = $('trilha-canvas');
+  if (!canvas) return null;
+  const r = canvas.getBoundingClientRect();
+  const x = Math.max(8, Math.round((e.clientX - r.left) / trilhaZoom - TR_NODE_W / 2));
+  const y = Math.max(8, Math.round((e.clientY - r.top) / trilhaZoom - 54));
+  return { x, y };
+};
+
+const trNodeCenterPosition = () => {
+  const wrap = $('trilha-map-wrap');
+  if (!wrap) return null;
+  const x = Math.round((wrap.scrollLeft + wrap.clientWidth / 2) / trilhaZoom - TR_NODE_W / 2);
+  const y = Math.round((wrap.scrollTop + wrap.clientHeight / 2) / trilhaZoom - 54);
+  return { x: Math.max(8, x), y: Math.max(8, y) };
+};
+
+// Próxima vaga livre em volta do ponto: sem isso, "Novo bloco" sempre
+// nascia exatamente em cima do anterior (mesmo centro da vista).
+const trNodeFreePosition = (base) => {
+  const w = TR_NODE_W;
+  const h = TR_NODE_H_EST;
+  const gap = 24;
+  const rects = currentTrilhaDetail.nodes
+    .filter((n) => !trilhaIsHidden(n))
+    .map((n) => trilhaRectOf(n))
+    .concat(currentTrilhaDetail.stickies.map((s) => ({
+      x: s.position.x,
+      y: s.position.y,
+      w: 200,
+      h: 140,
+    })));
+  const collides = (x, y) => rects.some((r) =>
+    x < r.x + r.w + gap && x + w + gap > r.x &&
+    y < r.y + r.h + gap && y + h + gap > r.y
   );
-  const current = trilhaIncoming(nodeId);
-  for (const edge of current) {
-    if (!wanted.has(edge.fromNodeId)) {
-      await fetch(\`/trilhas/\${trilha.id}/edges/\${edge.id}\`, { method: 'DELETE' });
+  if (!collides(base.x, base.y)) return base;
+  const stepX = w + gap;
+  const stepY = h + gap;
+  for (let ring = 1; ring <= 8; ring++) {
+    const slots = [];
+    for (let dy = -ring; dy <= ring; dy++) {
+      for (let dx = -ring; dx <= ring; dx++) {
+        if (Math.max(Math.abs(dx), Math.abs(dy)) !== ring) continue;
+        slots.push({ dx, dy, d: dx * dx + dy * dy * 0.8 });
+      }
+    }
+    slots.sort((a, b) => a.d - b.d);
+    for (const { dx, dy } of slots) {
+      const x = Math.max(8, Math.round(base.x + dx * stepX));
+      const y = Math.max(8, Math.round(base.y + dy * stepY));
+      if (!collides(x, y)) return { x, y };
     }
   }
-  for (const depId of wanted) {
-    if (!current.some((edge) => edge.fromNodeId === depId)) {
-      const res = await fetch(\`/trilhas/\${trilha.id}/edges\`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ fromNodeId: depId, toNodeId: nodeId }),
-      });
-      if (res.status === 409) toast(\`Seta de "\${trilhaNodeById(depId)?.title}" recusada (ciclo)\`);
-    }
+  return { x: Math.max(8, base.x + 9 * stepX), y: base.y };
+};
+
+const createTrilhaNodeBlank = async (position) => {
+  if (!currentTrilhaDetail) return;
+  const base = position || trNodeCenterPosition();
+  const pos = base ? trNodeFreePosition(base) : null;
+  try {
+    const res = await fetch(\`/trilhas/\${currentTrilhaDetail.trilha.id}/nodes\`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        title: 'Novo bloco',
+        status: 'todo',
+        ...(pos ? { position: pos } : {}),
+      }),
+    });
+    if (!res.ok) throw new Error(await res.text());
+    const created = await res.json();
+    selectedTrilhaNodeId = created.id;
+    selectedTrilhaStickyId = null;
+    trilhaRailTab = 'node';
+    trBlockReset();
+    await refreshCurrentTrilha();
+    setTimeout(() => {
+      const input = document.querySelector('.tr-blk-title');
+      input?.focus();
+      input?.select();
+    }, 80);
+  } catch (err) {
+    toast(err.message || 'Falha ao criar bloco');
   }
 };
 
@@ -45266,18 +46222,595 @@ const deleteSelectedTrilhaNode = async () => {
     return;
   }
   selectedTrilhaNodeId = null;
+  trBlockReset();
   await refreshCurrentTrilha();
   toast('Bloco excluído');
 };
 
+// ── Auto-layout: o botão que faltava para o "Organizar" ──
+
+const organizeTrilha = async () => {
+  if (!currentTrilhaDetail) return;
+  try {
+    const res = await fetch(
+      \`/trilhas/\${currentTrilhaDetail.trilha.id}/layout\`,
+      { method: 'POST' },
+    );
+    if (!res.ok) throw new Error(await res.text());
+    const data = await res.json();
+    await refreshCurrentTrilha();
+    requestAnimationFrame(() => trilhaZoomFit());
+    toast(
+      data.moved != null
+        ? \`Mapa organizado (\${data.moved} \${data.moved === 1 ? 'bloco' : 'blocos'})\`
+        : 'Mapa organizado',
+    );
+  } catch (err) {
+    toast(err.message || 'Falha ao organizar');
+  }
+};
+
 </script>
     <script>
-// ════ Trilhas — painel lateral: atenção, memória, atividade e bloco ════
-// Uma única coluna à direita: abas no topo, conteúdo em cartões. O que pede
-// olhar vem primeiro; o resto mora nas abas e na ficha completa (Editar).
+// ════ Trilhas — editor vivo do bloco (aba Bloco do painel) ════
+// A ficha que era modal de tela cheia agora vive no painel: título, estado,
+// responsável, briefing markdown, critérios, entrega e ligações, tudo inline.
+// Campos de texto entram num rascunho local (barra Salvar/Descartar);
+// ações discretas (status, critérios, dependências) persistem na hora.
 
-let trilhaRailTab = 'attention';
+let trBlockDraft = null; // { nodeId, values, dirty }
+let trBlockEditing = null; // 'details' | 'result' | null
+
+const trBlockNodeValues = (node) => ({
+  title: node.title || '',
+  details: node.details || '',
+  result: node.result || '',
+  group: node.group || '',
+  blockedReason: node.blockedReason || '',
+  assigneeKind: node.assignee?.kind === 'human' ? 'human' : 'ai',
+  assigneeLabel: node.assignee?.label ||
+    (node.assignee?.kind === 'human' ? 'Você' : 'IA'),
+});
+
+const trBlockValues = (node) =>
+  trBlockDraft?.nodeId === node.id
+    ? trBlockDraft.values
+    : trBlockNodeValues(node);
+
+const trBlockReset = () => {
+  trBlockDraft = null;
+  trBlockEditing = null;
+};
+
+// Sair de um bloco com rascunho sujo pede confirmação (padrão de descarte).
+const trBlockCanLeave = async () => {
+  if (!trBlockDraft?.dirty) {
+    trBlockReset();
+    return true;
+  }
+  const ok = await confirmDialog(
+    'Descartar as alterações não salvas deste bloco?',
+    { okLabel: 'Descartar', danger: true },
+  );
+  if (!ok) return false;
+  trBlockReset();
+  return true;
+};
+
+const trBlockDiscard = async (force) => {
+  if (!trBlockDraft?.dirty) {
+    trBlockReset();
+    if (currentTrilhaDetail && selectedTrilhaNodeId) renderTrilhaRail();
+    return true;
+  }
+  if (!force) {
+    const ok = await confirmDialog(
+      'Descartar as alterações não salvas deste bloco?',
+      { okLabel: 'Descartar', danger: true },
+    );
+    if (!ok) return false;
+  }
+  trBlockReset();
+  if (currentTrilhaDetail && selectedTrilhaNodeId) renderTrilhaRail();
+  return true;
+};
+
+const trBlockInput = (field, value) => {
+  const node = trilhaNodeById(selectedTrilhaNodeId);
+  if (!node) return;
+  if (!trBlockDraft || trBlockDraft.nodeId !== node.id) {
+    trBlockDraft = { nodeId: node.id, values: trBlockNodeValues(node), dirty: false };
+  }
+  trBlockDraft.values[field] = value;
+  trBlockDraft.dirty = true;
+  const bar = $('tr-blk-draftbar');
+  if (bar) bar.hidden = false;
+};
+
+const trBlockSetAssigneeKind = (kind) => {
+  const node = trilhaNodeById(selectedTrilhaNodeId);
+  if (!node) return;
+  trBlockInput('assigneeKind', kind === 'human' ? 'human' : 'ai');
+  document.querySelectorAll('.tr-blk-kind button').forEach((b) => {
+    b.classList.toggle('on', b.dataset.kind === kind);
+  });
+};
+
+const saveTrilhaBlockDraft = async () => {
+  if (!currentTrilhaDetail || !selectedTrilhaNodeId) return;
+  const node = trilhaNodeById(selectedTrilhaNodeId);
+  if (!node || !trBlockDraft?.dirty) return;
+  const v = trBlockDraft.values;
+  const title = (v.title || '').trim();
+  if (!title) {
+    toast('O bloco precisa de um título');
+    document.querySelector('.tr-blk-title')?.focus();
+    return;
+  }
+  const assigneeKind = v.assigneeKind === 'human' ? 'human' : 'ai';
+  const patch = {
+    title,
+    details: v.details || '',
+    result: v.result || '',
+    group: (v.group || '').trim(),
+    blockedReason: (v.blockedReason || '').trim(),
+    status: node.status,
+    doneCriteria: node.doneCriteria || [],
+    assignee: {
+      kind: assigneeKind,
+      label: (v.assigneeLabel || '').trim() ||
+        (assigneeKind === 'ai' ? 'IA' : 'Você'),
+    },
+  };
+  const ok = await trPutNode(node.id, patch);
+  if (!ok) return;
+  trBlockReset();
+  await refreshCurrentTrilha();
+  toast('Bloco salvo');
+};
+
+const trBlockStartEdit = (which) => {
+  if (!trilhaNodeById(selectedTrilhaNodeId)) return;
+  trBlockEditing = which === 'result' ? 'result' : 'details';
+  renderTrilhaRail();
+  setTimeout(() => {
+    const ta = document.querySelector(
+      trBlockEditing === 'result' ? '#tr-blk-result' : '#tr-blk-details',
+    );
+    ta?.focus();
+  }, 40);
+};
+
+const trBlockStopEdit = () => {
+  trBlockEditing = null;
+  renderTrilhaRail();
+};
+
+const trBlockEditorKey = (e) => {
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
+    e.preventDefault();
+    saveTrilhaBlockDraft();
+  } else if (e.key === 'Escape') {
+    e.preventDefault();
+    trBlockStopEdit();
+  }
+};
+
+// ── Critérios: add, rename inline, toggle/remove pelas ações de nodes ──
+
+const trBlockCriterionKey = async (e) => {
+  if (e.key !== 'Enter') return;
+  e.preventDefault();
+  const input = e.target;
+  const text = input.value.trim();
+  if (!text || !selectedTrilhaNodeId) return;
+  if (await addTrilhaCriterion(selectedTrilhaNodeId, text)) {
+    setTimeout(() => $('tr-blk-criterion')?.focus(), 60);
+  }
+};
+
+const trBlockRenameCriterion = (criterionId, label) => {
+  if (!label || label.querySelector('input')) return;
+  const original = label.textContent;
+  label.innerHTML = \`<input class="tr-blk-check-edit" type="text" maxlength="300" value="\${
+    escHtml(original)
+  }">\`;
+  const input = label.querySelector('input');
+  input.focus();
+  input.select();
+  let done = false;
+  const finish = async (save) => {
+    if (done) return;
+    done = true;
+    const next = input.value.trim();
+    if (save && next && next !== original) {
+      await renameTrilhaCriterion(selectedTrilhaNodeId, criterionId, next);
+    } else {
+      label.textContent = original;
+    }
+  };
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      finish(true);
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      finish(false);
+    }
+  });
+  input.addEventListener('blur', () => finish(true));
+};
+
+const trBlockAddDep = (select) => {
+  const fromId = select.value;
+  if (fromId && selectedTrilhaNodeId) {
+    addTrilhaNodeDep(selectedTrilhaNodeId, fromId);
+  }
+};
+
+// ── Quem entregou: último evento node.result deste bloco (cache da atividade) ──
+
+const trilhaNodeDeliveredBy = (nodeId) => {
+  const list = trilhaEventsCache;
+  if (!list) {
+    ensureTrilhaEvents();
+    return null;
+  }
+  const hits = list
+    .filter((e) => e.type === 'node.result' && e.nodeId === nodeId && e.by)
+    .sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+  return hits[0] || null;
+};
+
+// ── Render do editor ──
+
+const trBlockEmpty = () => \`<div class="tr-blk-empty">
+    <span class="tr-blk-empty-ico">\${ICON('layers')}</span>
+    <div class="tr-blk-empty-title">Nenhum bloco em foco</div>
+    <div class="tr-blk-empty-hint">Clique em um bloco no mapa para
+      trabalhar nele aqui — briefing, critérios e entrega, tudo neste
+      painel. Duplo clique no fundo do mapa cria um bloco novo.</div>
+    <button type="button" class="app-secondary-btn"
+      onclick="createTrilhaNodeBlank()">\${ICON('plus')} Novo bloco</button>
+  </div>\`;
+
+const trBlockChecklist = (node) => {
+  const list = node.doneCriteria || [];
+  const done = list.filter((c) => c.done).length;
+  const rows = list.map((c) => \`<li class="tr-blk-check\${c.done ? ' done' : ''}">
+      <button type="button" class="tr-check" aria-pressed="\${c.done}"
+        title="\${c.done ? 'Desmarcar' : 'Marcar como pronto'}"
+        onclick="toggleTrilhaCriterion('\${node.id}','\${c.id}')">\${
+    ICON('check')
+  }</button>
+      <span class="tr-check-label" title="Duplo clique para editar"
+        ondblclick="trBlockRenameCriterion('\${c.id}', this)">\${
+    escHtml(c.text)
+  }</span>
+      <button type="button" class="tr-blk-check-x" title="Remover critério"
+        aria-label="Remover critério"
+        onclick="removeTrilhaCriterion('\${node.id}','\${c.id}')">\${
+    ICON('x')
+  }</button>
+    </li>\`).join('');
+  return \`<div class="tr-blk-sec-head">
+      <span class="tr-blk-label">Pronto quando</span>
+      \${list.length ? \`<span class="tr-blk-count">\${done}/\${list.length}</span>\` : ''}
+    </div>
+    \${list.length ? \`<ul class="tr-blk-checks">\${rows}</ul>\` : ''}
+    <div class="tr-blk-check-add">
+      <span class="tr-blk-check-plus">\${ICON('plus')}</span>
+      <input id="tr-blk-criterion" type="text" maxlength="300"
+        placeholder="Adicionar critério… (Enter)" autocomplete="off"
+        onkeydown="trBlockCriterionKey(event)">
+    </div>\`;
+};
+
+const trBlockMdField = (node, field, editing, opts) => {
+  const value = trBlockValues(node)[field] || '';
+  const editingNow = trBlockEditing === editing;
+  const has = !!value.trim();
+  if (editingNow) {
+    return \`<textarea class="tr-blk-editor" id="\${opts.id}" rows="\${opts.rows}"
+      placeholder="\${opts.placeholder}"
+      oninput="trBlockInput('\${field}', this.value)"
+      onkeydown="trBlockEditorKey(event)">\${escHtml(value)}</textarea>\`;
+  }
+  return \`<div class="tr-blk-md note-prose\${has ? '' : ' is-empty'}"
+      onclick="trBlockStartEdit('\${editing}')">\${
+    has ? renderMarkdown(value) : \`<span class="tr-blk-md-hint">\${opts.hint}</span>\`
+  }</div>\`;
+};
+
+const trBlockDeps = (node) => {
+  const incoming = trilhaIncoming(node.id);
+  const deps = incoming.map((edge) => ({ edge, from: trilhaNodeById(edge.fromNodeId) }))
+    .filter((d) => d.from);
+  const candidates = currentTrilhaDetail.nodes.filter((n) =>
+    n.id !== node.id && !incoming.some((e) => e.fromNodeId === n.id)
+  );
+  return \`<div class="tr-blk-rel-row">
+      <span class="tr-blk-sub">Depende de</span>
+      <div class="tr-blk-chips">
+        \${deps.length
+    ? deps.map(({ edge, from }) => \`<span class="tr-chip tr-chip-dep">
+            <button type="button" class="tr-chip-main"
+              onclick="focusTrilhaNode('\${from.id}')"
+              title="Ir para este bloco">\${escHtml(from.title)}</button>
+            <button type="button" class="tr-chip-x" title="Remover dependência"
+              aria-label="Remover dependência"
+              onclick="removeTrilhaEdge('\${edge.id}')">\${ICON('x')}</button>
+          </span>\`).join('')
+    : '<span class="tr-blk-none">Nenhuma</span>'}
+      </div>
+      \${candidates.length
+    ? \`<select class="tr-blk-adddep" aria-label="Adicionar dependência"
+          onchange="trBlockAddDep(this)">
+          <option value="">+ Adicionar dependência…</option>
+          \${candidates.map((n) =>
+      \`<option value="\${n.id}">\${escHtml(n.title)}</option>\`).join('')}
+        </select>\`
+    : ''}
+    </div>\`;
+};
+
+const trBlockRefs = (node) => {
+  const refs = trilhaNodeRefs(node.id);
+  return \`<div class="tr-blk-rel-row">
+    <span class="tr-blk-sub">Anexos</span>
+    <div class="tr-blk-chips">
+      \${refs.length
+    ? refs.map((r) => \`<button type="button" class="tr-chip tr-chip-ref\${r.missing ? ' missing' : ''}"
+          onclick="openTrilhaArtifact('\${r.kind}','\${r.targetId}')"
+          title="\${escHtml(r.title)}">\${ICON(TR_REF_ICON[r.kind] || 'link')}<span>\${escHtml(r.title)}</span></button>\`).join('')
+    : '<span class="tr-blk-none">Nenhum</span>'}
+    </div>
+    <button type="button" class="tr-linkbtn" onclick="trBlockFocusArsenal()">\${ICON('plus')} Anexar do Arsenal</button>
+  </div>\`;
+};
+
+const trBlockClaim = (node) => {
+  const stale = node.claimedBy ? trilhaStaleText(node) : '';
+  if (!node.claimedBy) {
+    return \`<div class="tr-blk-claim-row">
+      <button type="button" class="tr-linkbtn" onclick="claimTrilhaNode()">\${ICON('lock')} Assumir este bloco</button>
+    </div>\`;
+  }
+  const beat = node.lastHeartbeatAt || node.claimedAt;
+  const mine = node.claimedBy === TR_HUMAN_NAME;
+  return \`<div class="tr-blk-claim\${stale ? ' stale' : ''}">
+      \${trClaimPill(node.claimedBy, stale)}
+      <span class="tr-blk-claim-hint">\${stale
+    ? \`sem sinal \${stale}\`
+    : beat ? \`sinal \${trilhaAgo(beat)}\` : 'em execução'}</span>
+      <div class="tr-blk-claim-actions">
+        \${stale
+    ? \`<button type="button" class="tr-linkbtn" onclick="claimTrilhaNode()">\${ICON('lock')} \${mine ? 'Renovar' : 'Assumir'}</button>\`
+    : ''}
+        <button type="button" class="tr-linkbtn danger" onclick="releaseTrilhaNode()">\${ICON('unlink')} Liberar</button>
+      </div>
+    </div>\`;
+};
+
+const trBlockFooter = (node) => {
+  const dirty = trBlockDraft?.nodeId === node.id && trBlockDraft.dirty;
+  return \`<div class="tr-blk-draftbar" id="tr-blk-draftbar"\${dirty ? '' : ' hidden'}>
+      <span class="tr-blk-draft-msg">\${ICON('info')} Alterações não salvas</span>
+      <div class="tr-blk-draft-actions">
+        <button type="button" class="ghost-btn" onclick="trBlockDiscard()">Descartar</button>
+        <button type="button" class="tool-btn primary" onclick="saveTrilhaBlockDraft()">\${ICON('check')} Salvar</button>
+      </div>
+    </div>\`;
+};
+
+const renderTrilhaBlockEditor = (body) => {
+  const node = trilhaNodeById(selectedTrilhaNodeId);
+  if (!node) return void (body.innerHTML = trBlockEmpty());
+  const v = trBlockValues(node);
+  const isAi = v.assigneeKind !== 'human';
+  const stale = node.claimedBy ? trilhaStaleText(node) : '';
+  const delivered = node.result?.trim() ? trilhaNodeDeliveredBy(node.id) : null;
+  const groupList = [...new Set(currentTrilhaDetail.nodes.map((n) => n.group).filter(Boolean))];
+
+  body.innerHTML = \`<div class="tr-blk" data-node-id="\${node.id}">
+    <header class="tr-blk-head">
+      <input class="tr-blk-title" id="tr-blk-title" type="text" maxlength="140"
+        value="\${escHtml(v.title)}" placeholder="Título do bloco"
+        aria-label="Título do bloco" autocomplete="off" spellcheck="false"
+        oninput="trBlockInput('title', this.value)"
+        onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}">
+      <div class="tr-blk-tools">
+        <button type="button" class="icon-btn" title="Copiar ID do bloco"
+          onclick="copyTrilhaNodeId('\${node.id}')" data-icon="copy"></button>
+        <button type="button" class="icon-btn" title="Copiar pacote para a IA"
+          onclick="copyTrilhaNodePackage('\${node.id}')" data-icon="sparkles"></button>
+        <button type="button" class="icon-btn danger" title="Excluir bloco"
+          aria-label="Excluir bloco" onclick="deleteSelectedTrilhaNode()"
+          data-icon="trash"></button>
+      </div>
+    </header>
+
+    <div class="tr-blk-fields">
+      <div class="tr-blk-field">
+        <span class="tr-blk-label">Status</span>
+        <div class="seg tr-blk-status" role="group" aria-label="Status do bloco">
+          \${['todo', 'doing', 'done', 'blocked'].map((s) =>
+    \`<button type="button" class="\${node.status === s ? 'on' : ''} st-\${s}"
+              onclick="setTrilhaNodeStatus('\${node.id}','\${s}')"><i
+              class="tr-st-dot"></i>\${escHtml(TR_NODE_STATUS_LABEL[s])}</button>\`).join('')}
+        </div>
+      </div>
+      \${node.status === 'blocked' || v.blockedReason
+    ? \`<label class="tr-blk-field tr-blk-blocked">
+          <span class="tr-blk-label">Motivo do bloqueio</span>
+          <input class="tr-blk-input" type="text" maxlength="280"
+            value="\${escHtml(v.blockedReason)}"
+            placeholder="Ex: aguardando acesso ao staging"
+            oninput="trBlockInput('blockedReason', this.value)">
+        </label>\`
+    : ''}
+      <div class="tr-blk-field">
+        <span class="tr-blk-label">Responsável</span>
+        <div class="tr-blk-assignee">
+          <div class="seg tr-blk-kind" role="group" aria-label="Tipo de responsável">
+            <button type="button" data-kind="ai" class="\${isAi ? 'on' : ''}"
+              onclick="trBlockSetAssigneeKind('ai')">\${ICON('bot')} IA</button>
+            <button type="button" data-kind="human" class="\${!isAi ? 'on' : ''}"
+              onclick="trBlockSetAssigneeKind('human')">\${ICON('user')} Humano</button>
+          </div>
+          <input class="tr-blk-input tr-blk-assignee-input" type="text" maxlength="60"
+            value="\${escHtml(v.assigneeLabel)}" placeholder="\${isAi ? 'Ex: codex, claude' : 'Ex: Você'}"
+            aria-label="Nome do responsável" autocomplete="off"
+            oninput="trBlockInput('assigneeLabel', this.value)">
+        </div>
+      </div>
+      <label class="tr-blk-field">
+        <span class="tr-blk-label">Grupo no mapa</span>
+        <input class="tr-blk-input" type="text" maxlength="60" list="tr-blk-groups"
+          value="\${escHtml(v.group)}" placeholder="Ex: nome da frente"
+          oninput="trBlockInput('group', this.value)">
+        <datalist id="tr-blk-groups">\${
+    groupList.map((g) => \`<option value="\${escHtml(g)}"></option>\`).join('')
+  }</datalist>
+      </label>
+    </div>
+
+    \${trBlockClaim(node)}
+
+    <section class="tr-blk-sec">
+      <div class="tr-blk-sec-head">
+        <span class="tr-blk-label">O que fazer</span>
+        \${trBlockEditing === 'details'
+    ? \`<button type="button" class="tr-linkbtn" onclick="trBlockStopEdit()">\${ICON('check')} Pronto</button>\`
+    : \`<button type="button" class="tr-linkbtn" onclick="trBlockStartEdit('details')">\${ICON('pencil')} Editar</button>\`}
+      </div>
+      \${trBlockMdField(node, 'details', 'details', {
+    id: 'tr-blk-details',
+    rows: 10,
+    placeholder: 'Passos, arquivos, critérios, links (markdown)',
+    hint: 'Descreva o caminho das pedras — você e a IA leem este briefing.',
+  })}
+    </section>
+
+    <section class="tr-blk-sec">
+      \${trBlockChecklist(node)}
+    </section>
+
+    <section class="tr-blk-sec">
+      <div class="tr-blk-sec-head">
+        <span class="tr-blk-label">Entrega</span>
+        \${delivered ? trByline(delivered.by) : ''}
+        \${trBlockEditing === 'result'
+    ? \`<button type="button" class="tr-linkbtn" onclick="trBlockStopEdit()">\${ICON('check')} Pronto</button>\`
+    : \`<button type="button" class="tr-linkbtn" onclick="trBlockStartEdit('result')">\${ICON('pencil')} Editar</button>\`}
+      </div>
+      \${trBlockMdField(node, 'result', 'result', {
+    id: 'tr-blk-result',
+    rows: 7,
+    placeholder: 'O que foi feito, evidências, arquivos alterados',
+    hint: 'A IA preenche o relatório ao concluir — ou você registra aqui.',
+  })}
+    </section>
+
+    <section class="tr-blk-sec tr-blk-rel">
+      <div class="tr-blk-sec-head"><span class="tr-blk-label">Ligações</span></div>
+      \${trBlockDeps(node)}
+      \${trBlockRefs(node)}
+    </section>
+
+    \${trBlockFooter(node)}
+  </div>\`;
+  hydrateIcons(body);
+};
+
+const trBlockFocusArsenal = () => {
+  focusTrilhaArsenalSearch();
+};
+
+</script>
+    <script>
+// ════ Trilhas — painel vivo: Agora, Bloco, Memória, Atividade ════
+// Uma coluna à direita com abas estáveis. "Agora" reúne presença, fila de
+// atenção e o compositor de bandeira; "Bloco" é o editor vivo
+// (trilhas-block.js); "Memória" mostra os dois documentos; "Atividade" é a
+// linha do tempo em sessões (trilhas-activity.js).
+
+const TR_RAIL_TABS = [
+  ['now', 'Agora', 'alert-circle'],
+  ['node', 'Bloco', 'layers'],
+  ['memory', 'Memória', 'notebook'],
+  ['activity', 'Atividade', 'clock'],
+];
+
+let trilhaRailTab = 'now';
 let trResolvedOpen = false;
+let trAttFilter = 'all'; // 'all' | 'blocker' | 'waiting' | 'warning' | 'stale'
+
+const setTrilhaRailTab = (tab) => {
+  if (!TR_RAIL_TABS.some(([k]) => k === tab)) return;
+  trilhaRailTab = tab;
+  renderTrilhaRail();
+};
+
+const renderTrilhaRailTabs = () => {
+  const count = currentTrilhaDetail.attention.length;
+  const tab = (key, label, icon, extra = '') =>
+    \`<button type="button" class="\${trilhaRailTab === key ? 'on' : ''}"
+      role="tab" aria-selected="\${trilhaRailTab === key}"
+      onclick="setTrilhaRailTab('\${key}')">\${ICON(icon)}<span class="tr-rail-tab-label">\${label}</span>\${extra}</button>\`;
+  const box = $('trilha-rail-tabs');
+  box.innerHTML =
+    tab('now', 'Agora', 'alert-circle', count ? \`<span class="tr-tab-count">\${count}</span>\` : '') +
+    tab('node', 'Bloco', 'layers') +
+    tab('memory', 'Memória', 'notebook') +
+    tab('activity', 'Atividade', 'clock');
+  hydrateIcons(box);
+};
+
+const renderTrilhaRail = () => {
+  if (!currentTrilhaDetail) return;
+  if (!TR_RAIL_TABS.some(([k]) => k === trilhaRailTab)) trilhaRailTab = 'now';
+  renderTrilhaRailTabs();
+  renderTrilhaArsenal(); // o Arsenal acompanha o bloco selecionado
+  const body = $('trilha-rail-body');
+  if (!body) return;
+  body.dataset.tab = trilhaRailTab;
+  if (trilhaRailTab === 'node') {
+    renderTrilhaBlockEditor(body);
+  } else if (trilhaRailTab === 'activity') {
+    renderTrilhaActivity(body);
+  } else if (trilhaRailTab === 'memory') {
+    renderTrilhaMemory(body);
+  } else {
+    renderTrilhaNow(body);
+  }
+  hydrateIcons(body);
+};
+
+// Seleciona o bloco, abre o editor e leva o mapa até ele.
+const focusTrilhaNode = async (id) => {
+  if (!id) return;
+  if (selectedTrilhaNodeId !== id) {
+    if (!(await trBlockCanLeave())) return;
+  }
+  selectedTrilhaNodeId = id;
+  selectedTrilhaStickyId = null;
+  trilhaRailTab = 'node';
+  renderTrilhaMap();
+  renderTrilhaRail();
+  trilhaScrollToNode(id);
+};
+
+const clearTrilhaSelection = async () => {
+  if (!(await trBlockCanLeave())) return;
+  selectedTrilhaNodeId = null;
+  selectedTrilhaStickyId = null;
+  if (trilhaRailTab === 'node') trilhaRailTab = 'now';
+  renderTrilhaMap();
+  renderTrilhaRail();
+};
+
+// ── Agora: presença, fila de atenção e compositor ──
 
 const TR_ATT_LABEL = {
   blocker: 'Bloqueio',
@@ -45288,30 +46821,323 @@ const TR_ATT_LABEL = {
 };
 const TR_ATT_ICON = { ...TR_SIGNAL_ICON, stale: 'clock' };
 
+const TR_ATT_FILTERS = [
+  ['all', 'Tudo'],
+  ['blocker', 'Bloqueios'],
+  ['waiting', 'Esperam você'],
+  ['warning', 'Avisos'],
+  ['stale', 'Sem sinal'],
+];
+
+const trAttMatches = (item, filter) => {
+  if (filter === 'all') return true;
+  if (filter === 'waiting') {
+    return item.kind === 'question' || item.kind === 'pending';
+  }
+  return item.kind === filter;
+};
+
+const setTrAttFilter = (filter) => {
+  trAttFilter = filter;
+  renderTrilhaRail();
+};
+
+const trilhaAttentionLabel = (item) =>
+  item.source === 'node' && item.kind === 'pending' ? 'Sua vez' : TR_ATT_LABEL[item.kind];
+
+const trNowPresenceSection = () => {
+  const live = trilhaPresence();
+  if (!live.length) return '';
+  return \`<section class="tr-now-sec">
+    <div class="tr-now-head"><span>Trabalhando agora</span>
+      <span class="tr-now-count">\${live.length}</span></div>
+    <div class="tr-now-presence">\${
+    live.map((p) => \`<button type="button" class="tr-now-worker\${p.stale ? ' stale' : ''}"
+        onclick="focusTrilhaNode('\${p.nodeId}')" title="Ir para este bloco">
+        \${trAvatar(p.name)}
+        <span class="tr-now-worker-main">
+          <span class="tr-now-worker-name">\${escHtml(p.name)}</span>
+          <span class="tr-now-worker-task">\${escHtml(p.nodeTitle)}</span>
+        </span>
+        <span class="tr-now-worker-time">\${
+      p.stale ? \`sem sinal \${p.stale}\` : \`sinal \${trilhaAgo(p.beat)}\`
+    }</span>
+      </button>\`).join('')
+  }</div>
+  </section>\`;
+};
+
+const trNowBanner = (items) => {
+  if (!items.length) return '';
+  const count = (f) => items.filter((i) => trAttMatches(i, f)).length;
+  const chips = TR_ATT_FILTERS
+    .filter(([f]) => f === 'all' || count(f) > 0)
+    .map(([f, label]) =>
+      \`<button type="button" class="tr-att-filter f-\${f}\${trAttFilter === f ? ' on' : ''}"
+        onclick="setTrAttFilter('\${f}')">\${label}<b>\${
+        f === 'all' ? items.length : count(f)
+      }</b></button>\`)
+    .join('');
+  return \`<div class="tr-now-banner" role="group" aria-label="Filtrar atenção">\${chips}</div>\`;
+};
+
+const trilhaAttentionItem = (item) => {
+  const node = item.nodeId ? trilhaNodeById(item.nodeId) : null;
+  const where = node && item.text !== node.title
+    ? \`<span class="tr-att-node">\${escHtml(node.title)}</span>\`
+    : '';
+  const meta = [
+    \`<span class="tr-att-kind">\${trilhaAttentionLabel(item)}</span>\`,
+    where,
+    item.by ? trByline(item.by) : '',
+    \`<span class="tr-att-when">\${trilhaAgo(item.at)}</span>\`,
+  ].filter(Boolean).join('<i></i>');
+  const actions = item.signalId
+    ? \`<div class="tr-att-actions">
+        <button type="button" class="icon-btn tr-att-act tr-att-resolve"
+          onclick="event.stopPropagation();trSignalStartResolve('\${item.signalId}')"
+          title="Resolver bandeira" aria-label="Resolver bandeira">\${ICON('check')}</button>
+        <button type="button" class="icon-btn tr-att-act tr-att-del"
+          onclick="event.stopPropagation();deleteTrilhaSignal('\${item.signalId}')"
+          title="Apagar bandeira" aria-label="Apagar bandeira">\${ICON('trash')}</button>
+      </div>\`
+    : '';
+  const resolving = item.signalId && trResolvingId === item.signalId
+    ? trilhaSignalResolveForm(item)
+    : '';
+  return \`<div class="tr-att-item k-\${item.kind}" \${
+    item.nodeId ? \`onclick="focusTrilhaNode('\${item.nodeId}')"\` : ''
+  }>
+    <span class="tr-att-ico">\${ICON(TR_ATT_ICON[item.kind])}</span>
+    <div class="tr-att-main">
+      <div class="tr-att-text">\${escHtml(item.text)}</div>
+      <div class="tr-att-meta">\${meta}</div>
+      \${resolving}
+    </div>\${actions}
+  </div>\`;
+};
+
+const toggleResolvedSignals = () => {
+  trResolvedOpen = !trResolvedOpen;
+  renderTrilhaRail();
+};
+
+const trilhaResolvedSignalItem = (s) => {
+  const node = s.nodeId ? trilhaNodeById(s.nodeId) : null;
+  const meta = [
+    \`<span class="tr-att-kind">\${TR_SIGNAL_LABEL[s.kind] || s.kind}</span>\`,
+    node ? \`<span class="tr-att-node">\${escHtml(node.title)}</span>\` : '',
+    s.resolvedBy ? trByline(s.resolvedBy) : (s.by ? trByline(s.by) : ''),
+    \`<span class="tr-att-when">\${trilhaAgo(s.resolvedAt || s.createdAt)}</span>\`,
+  ].filter(Boolean).join('<i></i>');
+  return \`<div class="tr-att-item tr-sig-resolved-item k-\${s.kind}">
+    <span class="tr-att-ico">\${ICON(TR_ATT_ICON[s.kind] || 'check-circle')}</span>
+    <div class="tr-att-main">
+      <div class="tr-att-text">\${escHtml(s.text)}</div>
+      \${
+    s.resolution?.trim()
+      ? \`<div class="tr-sig-resolution">\${ICON('reply')}<span>\${escHtml(s.resolution)}</span></div>\`
+      : ''
+  }
+      <div class="tr-att-meta">\${meta}</div>
+    </div>
+    <div class="tr-att-actions">
+      <button type="button" class="icon-btn tr-att-act tr-att-reopen"
+        onclick="reopenTrilhaSignal('\${s.id}')" title="Reabrir bandeira"
+        aria-label="Reabrir bandeira">\${ICON('rotate-ccw')}</button>
+      <button type="button" class="icon-btn tr-att-act tr-att-del"
+        onclick="deleteTrilhaSignal('\${s.id}')" title="Apagar bandeira"
+        aria-label="Apagar bandeira">\${ICON('trash')}</button>
+    </div>
+  </div>\`;
+};
+
+const renderTrilhaNow = (body) => {
+  const all = currentTrilhaDetail.attention;
+  if (trAttFilter !== 'all' && !all.some((i) => trAttMatches(i, trAttFilter))) {
+    trAttFilter = 'all';
+  }
+  const items = all.filter((i) => trAttMatches(i, trAttFilter));
+  const resolved = (currentTrilhaDetail.signals || [])
+    .filter((s) => s.status === 'resolved')
+    .sort((a, b) =>
+      (b.resolvedAt || b.createdAt).localeCompare(a.resolvedAt || a.createdAt));
+  body.innerHTML = \`<div class="tr-now">
+    \${trNowPresenceSection()}
+    <section class="tr-now-sec tr-now-attention">
+      <div class="tr-now-head">
+        <span>Pedem atenção</span>
+        \${all.length ? \`<span class="tr-now-count">\${all.length}</span>\` : ''}
+      </div>
+      \${trNowBanner(all)}
+      \${items.length
+    ? \`<div class="tr-att-list">\${items.map(trilhaAttentionItem).join('')}</div>\`
+    : \`<div class="tr-att-empty">
+          <span class="tr-att-empty-ico">\${ICON('check-circle')}</span>
+          <div class="tr-att-empty-title">\${
+      all.length ? 'Nada neste filtro' : 'Tudo em ordem'
+    }</div>
+          <div class="tr-att-empty-hint">\${
+      all.length
+        ? 'Troque o filtro para ver o resto da fila.'
+        : 'Nada pede sua atenção agora. Abra uma bandeira abaixo se precisar parar o trabalho.'
+    }</div>
+        </div>\`}
+    </section>
+    \${
+    resolved.length
+      ? \`<section class="tr-now-sec">
+          <button type="button" class="tr-sig-resolved-toggle"
+            onclick="toggleResolvedSignals()"
+            aria-expanded="\${trResolvedOpen ? 'true' : 'false'}">
+            <span>Resolvidas</span>
+            <span class="tr-rail-count">\${resolved.length}</span>
+            <span class="tr-sig-chev">\${ICON('chevron-down')}</span>
+          </button>
+          <div class="tr-att-list tr-sig-resolved\${trResolvedOpen ? '' : ' closed'}">
+            \${resolved.map(trilhaResolvedSignalItem).join('')}
+          </div>
+        </section>\`
+      : ''
+  }
+  </div>
+  <div class="tr-now-compose">\${trilhaSignalComposer()}</div>\`;
+};
+
+// ── Memória: os dois documentos da trilha (abrem no modo documento) ──
+
+const trMemCard = (opts) => {
+  const has = !!opts.markdown.trim();
+  return \`<section class="tr-mem-card\${opts.primary ? ' primary' : ''}">
+    <div class="tr-mem-head">
+      <span class="tr-mem-ico">\${ICON(opts.icon)}</span>
+      <div class="tr-mem-headtext">
+        <div class="tr-mem-title">\${opts.title}</div>
+        <div class="tr-mem-meta">\${opts.meta}</div>
+      </div>
+      <button type="button" class="ghost-btn tr-mem-open"
+        onclick="openTrilhaDoc('\${opts.actionKind}')"
+        title="Abrir no modo documento">\${ICON('maximize')} Abrir</button>
+    </div>
+    \${
+    has
+      ? \`<div class="tr-mem-preview note-prose">\${renderMarkdown(opts.markdown)}</div>\`
+      : \`<div class="tr-mem-empty">\${opts.emptyHint}</div>\`
+  }
+  </section>\`;
+};
+
+const renderTrilhaMemory = (body) => {
+  const m = currentTrilhaMemory || emptyTrilhaMemory();
+  const meta = m.updatedAt
+    ? \`Atualizada por \${trByline(m.updatedBy || 'Você')} · \${
+      escHtml(trilhaAgo(m.updatedAt))
+    }\`
+    : 'Nenhuma memória ainda';
+  const ctx = currentTrilhaDetail.trilha.description || '';
+  body.innerHTML = \`<div class="tr-mem">
+    \${
+    trMemCard({
+      icon: 'notebook',
+      title: 'Memória viva',
+      meta,
+      actionKind: 'memory',
+      markdown: m.markdown,
+      primary: true,
+      emptyHint:
+        'Documento vivo da trilha — a IA lê no contexto e revisa ao concluir blocos. Abra para escrever estado atual, decisões e próximos passos.',
+    })
+  }
+    \${
+    trMemCard({
+      icon: 'flag',
+      title: 'Briefing',
+      meta: 'Contexto estável da trilha',
+      actionKind: 'context',
+      markdown: ctx,
+      emptyHint:
+        'Restrições, decisões e links. Também vai no pacote de contexto da IA. Abra para escrever.',
+    })
+  }
+  </div>\`;
+};
+
+// ── Alça de redimensionar o painel ──
+
+const initTrilhaRailResize = () => {
+  const handle = $('trilha-rail-resize');
+  const rail = $('trilha-rail');
+  if (!handle || !rail) return;
+  let dragging = false;
+  let startX = 0;
+  let startW = 0;
+  handle.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    dragging = true;
+    startX = e.clientX;
+    startW = rail.getBoundingClientRect().width;
+    try {
+      handle.setPointerCapture(e.pointerId);
+    } catch { /* segue sem capture */ }
+    document.body.classList.add('tr-resizing');
+  });
+  handle.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    const w = Math.min(560, Math.max(300, startW + (startX - e.clientX)));
+    rail.style.width = \`\${Math.round(w)}px\`;
+    trLocal.set('railW', String(Math.round(w)));
+  });
+  const end = () => {
+    if (!dragging) return;
+    dragging = false;
+    document.body.classList.remove('tr-resizing');
+  };
+  handle.addEventListener('pointerup', end);
+  handle.addEventListener('pointercancel', end);
+};
+
+initTrilhaRailResize();
+
+</script>
+    <script>
+// ════ Trilhas — atividade em sessões de trabalho ════
+// O log cru de eventos vira sessões: mesmo autor + pausa < 45 min. Cada
+// sessão tem cabeçalho com avatar, intervalo e contagem. Eventos com bloco
+// levam ao bloco; novos desde a última visita ganham destaque.
+
+let trilhaEventsCache = null; // null = nunca carregado
+let trilhaEventsFor = null; // id da trilha do cache
+let trActivityAuthor = 'all';
+let trActivityTrilha = null;
+let trCollapsedSessions = new Set();
+
+const TR_SESSION_GAP_MS = 45 * 60 * 1000;
+
 const TR_EVENT_TEXT = {
   'trilha.created': () => 'Trilha criada',
   'trilha.updated': (e) => \`Trilha atualizada\${e.detail ? \` (\${e.detail})\` : ''}\`,
-  'memory.updated': (e) =>
-    \`Memória atualizada\${e.by ? \` por \${e.by}\` : ''}\${
-      e.detail ? \` (\${e.detail})\` : ''
-    }\`,
+  'memory.updated': (e) => \`Memória atualizada\${e.detail ? \` (\${e.detail})\` : ''}\`,
   'node.created': (e) => \`Bloco criado: \${e.nodeTitle || ''}\`,
   'node.updated': (e) => \`Bloco editado: \${e.nodeTitle || ''}\`,
   'node.status': (e) => \`\${e.nodeTitle || 'Bloco'}: \${e.detail || ''}\`,
   'node.result': (e) => \`Relatório em: \${e.nodeTitle || ''}\`,
-  'node.claim': (e) => \`\${e.nodeTitle || 'Bloco'} assumido por \${e.by || '?'}\`,
+  'node.claim': (e) => \`\${e.nodeTitle || 'Bloco'} assumido\`,
   'node.takeover': (e) =>
-    \`\${e.nodeTitle || 'Bloco'} tomado por \${e.by || '?'}\${e.detail ? \` (\${e.detail})\` : ''}\`,
+    \`\${e.nodeTitle || 'Bloco'} tomado\${e.detail ? \` (\${e.detail})\` : ''}\`,
   'node.release': (e) => \`Trava liberada: \${e.nodeTitle || ''}\`,
   'edge.created': (e) => \`Seta: \${e.detail || ''}\`,
   'edge.removed': (e) => \`Seta removida: \${e.detail || ''}\`,
   'sticky.created': (e) => \`Sticker criado: \${(e.nodeTitle || '').slice(0, 60)}\`,
   'sticky.updated': (e) => \`Sticker editado: \${(e.nodeTitle || '').slice(0, 60)}\`,
   'sticky.removed': (e) => \`Sticker removido: \${(e.nodeTitle || '').slice(0, 60)}\`,
-  'signal.created': (e) => \`Bandeira aberta\${e.nodeTitle ? \` em \${e.nodeTitle}\` : ''}: \${e.detail || ''}\`,
-  'signal.resolved': (e) => \`Bandeira resolvida\${e.nodeTitle ? \` em \${e.nodeTitle}\` : ''}: \${e.detail || ''}\`,
-  'signal.reopened': (e) => \`Bandeira reaberta\${e.nodeTitle ? \` em \${e.nodeTitle}\` : ''}\`,
-  'ref.added': (e) => \`Anexado\${e.nodeTitle ? \`: \${e.nodeTitle}\` : ''}\${e.detail ? \` (\${e.detail})\` : ''}\`,
+  'signal.created': (e) =>
+    \`Bandeira aberta\${e.nodeTitle ? \` em \${e.nodeTitle}\` : ''}: \${e.detail || ''}\`,
+  'signal.resolved': (e) =>
+    \`Bandeira resolvida\${e.nodeTitle ? \` em \${e.nodeTitle}\` : ''}: \${e.detail || ''}\`,
+  'signal.reopened': (e) =>
+    \`Bandeira reaberta\${e.nodeTitle ? \` em \${e.nodeTitle}\` : ''}\`,
+  'ref.added': (e) =>
+    \`Anexado\${e.nodeTitle ? \`: \${e.nodeTitle}\` : ''}\${e.detail ? \` (\${e.detail})\` : ''}\`,
   'ref.removed': (e) => \`Desanexado\${e.nodeTitle ? \`: \${e.nodeTitle}\` : ''}\`,
   'macro.run': (e) => \`Macro \${e.nodeTitle || ''}: \${e.detail || ''}\`,
   'layout.applied': (e) => \`Blocos organizados (\${e.detail || ''})\`,
@@ -45343,225 +47169,96 @@ const TR_EVENT_ICON = {
 };
 
 const trilhaEventIcon = (type) => TR_EVENT_ICON[type] || 'circle';
+const trilhaEventAuthor = (e) => e.by || 'sistema';
+const trilhaEventText = (e) =>
+  (TR_EVENT_TEXT[e.type] || (() => e.type))(e);
 
-const setTrilhaRailTab = (tab) => {
-  trilhaRailTab = tab;
-  renderTrilhaRail();
+// ── Sessões: função pura ──
+// Recebe eventos DESC (servidor) e devolve sessões DESC; dentro da sessão os
+// eventos ficam em ordem cronológica para contar a história do trabalho.
+const groupTrilhaSessions = (events) => {
+  const asc = [...events].sort((a, b) =>
+    (a.createdAt || '').localeCompare(b.createdAt || ''));
+  const sessions = [];
+  let cur = null;
+  for (const e of asc) {
+    const author = trilhaEventAuthor(e);
+    const t = new Date(e.createdAt).getTime();
+    if (
+      !cur || cur.author !== author ||
+      t - new Date(cur.end).getTime() > TR_SESSION_GAP_MS
+    ) {
+      cur = {
+        key: \`\${author}|\${e.createdAt}\`,
+        author,
+        start: e.createdAt,
+        end: e.createdAt,
+        events: [],
+      };
+      sessions.push(cur);
+    }
+    cur.end = e.createdAt;
+    cur.events.push(e);
+  }
+  return sessions.reverse();
 };
 
-const renderTrilhaRailTabs = () => {
-  const count = currentTrilhaDetail.attention.length;
-  const hasNode = !!selectedTrilhaNodeId;
-  const tab = (key, label, icon, extra = '') =>
-    \`<button type="button" class="\${trilhaRailTab === key ? 'on' : ''}" onclick="setTrilhaRailTab('\${key}')">\${ICON(icon)}<span class="tr-rail-tab-label">\${label}</span>\${extra}</button>\`;
-  $('trilha-rail-tabs').innerHTML =
-    tab('attention', 'Atenção', 'alert-circle', count ? \`<span class="tr-tab-count">\${count}</span>\` : '') +
-    (hasNode ? tab('node', 'Bloco', 'layers') : '') +
-    tab('memory', 'Memória', 'notebook') +
-    tab('activity', 'Atividade', 'clock');
+const trilhaIsNewSince = (e, since) =>
+  since !== null && new Date(e.createdAt).getTime() > since;
+
+// ── Carregamento ──
+
+const trEventsSig = (list) =>
+  (list || []).map((e) => \`\${e.id}:\${e.type}\`).join('|');
+
+let trEventsSigLoaded = '';
+
+const loadTrilhaEvents = async () => {
+  const id = currentTrilhaDetail?.trilha.id;
+  if (!id) return null;
+  try {
+    const res = await fetch(\`/trilhas/\${id}/events?limit=120\`);
+    if (!res.ok) throw new Error(await res.text());
+    const list = await res.json();
+    if (currentTrilhaDetail?.trilha.id !== id) return null;
+    trilhaEventsCache = list;
+    trilhaEventsFor = id;
+    return list;
+  } catch {
+    return trilhaEventsFor === id ? trilhaEventsCache : null;
+  }
 };
 
-const renderTrilhaRail = () => {
-  if (!currentTrilhaDetail) return;
-  if (trilhaRailTab === 'node' && !selectedTrilhaNodeId) trilhaRailTab = 'attention';
-  renderTrilhaRailTabs();
-  renderTrilhaArsenal(); // o Arsenal acompanha o bloco selecionado
+// O editor do bloco pede a autoria da entrega sob demanda (sem loop: só
+// dispara quando o cache está vazio e re-renderiza uma vez ao chegar).
+let trEventsPending = false;
+const ensureTrilhaEvents = () => {
+  if (trilhaEventsCache || trEventsPending) return;
+  trEventsPending = true;
+  loadTrilhaEvents().finally(() => {
+    trEventsPending = false;
+    if (trilhaRailTab === 'node' && selectedTrilhaNodeId) renderTrilhaRail();
+  });
+};
+
+// ── Controles ──
+
+const toggleTrSession = (key) => {
+  if (trCollapsedSessions.has(key)) trCollapsedSessions.delete(key);
+  else trCollapsedSessions.add(key);
   const body = $('trilha-rail-body');
-  if (trilhaRailTab === 'activity') {
-    body.innerHTML = '<div id="trilha-activity-list" class="tr-act-list"><div class="tr-rail-loading">Carregando…</div></div>';
-    loadTrilhaActivity();
-  } else if (trilhaRailTab === 'node') {
-    renderTrilhaInspector(body);
-  } else if (trilhaRailTab === 'memory') {
-    renderTrilhaMemory(body);
-  } else {
-    renderTrilhaAttention(body);
-  }
-  hydrateIcons(body);
+  if (body && trilhaRailTab === 'activity') renderTrilhaActivityBody(body);
 };
 
-// ── Atenção ──
-
-const trilhaAttentionLabel = (item) =>
-  item.source === 'node' && item.kind === 'pending' ? 'Sua vez' : TR_ATT_LABEL[item.kind];
-
-const trilhaAttentionItem = (item) => {
-  const node = item.nodeId ? trilhaNodeById(item.nodeId) : null;
-  const where = node && item.text !== node.title
-    ? \`<span class="tr-att-node">\${escHtml(node.title)}</span>\` : '';
-  const meta = [
-    \`<span>\${trilhaAttentionLabel(item)}</span>\`,
-    where,
-    item.by ? \`<span>\${escHtml(item.by)}</span>\` : '',
-    \`<span>\${trilhaAgo(item.at)}</span>\`,
-  ].filter(Boolean).join('<i></i>');
-  const actions = item.signalId
-    ? \`<div class="tr-att-actions">
-        <button type="button" class="icon-btn tr-att-act tr-att-resolve" onclick="event.stopPropagation();resolveTrilhaSignal('\${item.signalId}','\${item.kind}')" title="Resolver bandeira" aria-label="Resolver bandeira">\${ICON('check')}</button>
-        <button type="button" class="icon-btn tr-att-act tr-att-del" onclick="event.stopPropagation();deleteTrilhaSignal('\${item.signalId}')" title="Apagar bandeira" aria-label="Apagar bandeira">\${ICON('trash')}</button>
-      </div>\`
-    : '';
-  return \`<div class="tr-att-item k-\${item.kind}" \${item.nodeId ? \`onclick="focusTrilhaNode('\${item.nodeId}')"\` : ''}>
-    <span class="tr-att-ico">\${ICON(TR_ATT_ICON[item.kind])}</span>
-    <div class="tr-att-main">
-      <div class="tr-att-text">\${escHtml(item.text)}</div>
-      <div class="tr-att-meta">\${meta}</div>
-    </div>\${actions}
-  </div>\`;
+const setTrActivityAuthor = (author) => {
+  trActivityAuthor = author || 'all';
+  const body = $('trilha-rail-body');
+  if (body && trilhaRailTab === 'activity') renderTrilhaActivityBody(body);
 };
 
-const toggleResolvedSignals = () => {
-  trResolvedOpen = !trResolvedOpen;
-  renderTrilhaRail();
-};
+// ── Formatação de tempo ──
 
-const trilhaResolvedSignalItem = (s) => {
-  const node = s.nodeId ? trilhaNodeById(s.nodeId) : null;
-  const meta = [
-    \`<span>\${TR_SIGNAL_LABEL[s.kind] || s.kind}</span>\`,
-    node ? \`<span class="tr-att-node">\${escHtml(node.title)}</span>\` : '',
-    s.resolvedBy
-      ? \`<span>por \${escHtml(s.resolvedBy)}</span>\`
-      : (s.by ? \`<span>\${escHtml(s.by)}</span>\` : ''),
-    \`<span>\${trilhaAgo(s.resolvedAt || s.createdAt)}</span>\`,
-  ].filter(Boolean).join('<i></i>');
-  return \`<div class="tr-att-item tr-sig-resolved-item k-\${s.kind}">
-    <span class="tr-att-ico">\${ICON(TR_ATT_ICON[s.kind] || 'check-circle')}</span>
-    <div class="tr-att-main">
-      <div class="tr-att-text">\${escHtml(s.text)}</div>
-      \${
-    s.resolution?.trim()
-      ? \`<div class="tr-sig-resolution">\${ICON('reply')}<span>\${escHtml(s.resolution)}</span></div>\`
-      : ''
-  }
-      <div class="tr-att-meta">\${meta}</div>
-    </div>
-    <div class="tr-att-actions">
-      <button type="button" class="icon-btn tr-att-act tr-att-reopen" onclick="reopenTrilhaSignal('\${s.id}')" title="Reabrir bandeira" aria-label="Reabrir bandeira">\${ICON('rotate-ccw')}</button>
-      <button type="button" class="icon-btn tr-att-act tr-att-del" onclick="deleteTrilhaSignal('\${s.id}')" title="Apagar bandeira" aria-label="Apagar bandeira">\${ICON('trash')}</button>
-    </div>
-  </div>\`;
-};
-
-const renderTrilhaAttention = (body) => {
-  const items = currentTrilhaDetail.attention;
-  const resolved = (currentTrilhaDetail.signals || [])
-    .filter((s) => s.status === 'resolved')
-    .sort((a, b) =>
-      (b.resolvedAt || b.createdAt).localeCompare(a.resolvedAt || a.createdAt)
-    );
-  body.innerHTML = \`\${trilhaSignalForm()}
-    <section class="tr-rail-section">
-      <div class="tr-rail-section-head">
-        <span>Pedem atenção</span>
-        \${items.length ? \`<span class="tr-rail-count">\${items.length}</span>\` : ''}
-      </div>
-      \${items.length
-        ? \`<div class="tr-att-list">\${items.map(trilhaAttentionItem).join('')}</div>\`
-        : \`<div class="tr-att-empty">
-            <span class="tr-att-empty-ico">\${ICON('check-circle')}</span>
-            <div class="tr-att-empty-title">Tudo em ordem</div>
-            <div class="tr-att-empty-hint">Nada pede sua atenção agora.</div>
-          </div>\`}
-    </section>
-    \${
-    resolved.length
-      ? \`<section class="tr-rail-section">
-          <button type="button" class="tr-sig-resolved-toggle"
-            onclick="toggleResolvedSignals()"
-            aria-expanded="\${trResolvedOpen ? 'true' : 'false'}">
-            <span>Resolvidas</span>
-            <span class="tr-rail-count">\${resolved.length}</span>
-            <span class="tr-sig-chev">\${ICON('chevron-down')}</span>
-          </button>
-          <div class="tr-att-list tr-sig-resolved\${trResolvedOpen ? '' : ' closed'}">
-            \${resolved.map(trilhaResolvedSignalItem).join('')}
-          </div>
-        </section>\`
-      : ''
-  }\`;
-};
-
-// Seleciona o bloco, abre o painel dele e leva o mapa até lá.
-const focusTrilhaNode = (id) => {
-  selectedTrilhaNodeId = id;
-  selectedTrilhaStickyId = null;
-  trilhaRailTab = 'node';
-  renderTrilhaMap();
-  renderTrilhaRail();
-  trilhaScrollToNode(id);
-};
-
-// ── Memória viva e briefing ──
-// Dois documentos markdown da trilha: a memória (mantida pela IA e por você)
-// e o contexto/briefing estável. Ambos abrem no editor em tela cheia.
-
-const trMemCard = (opts) => {
-  const has = !!opts.markdown.trim();
-  return \`<section class="tr-mem-card\${opts.primary ? ' primary' : ''}">
-    <div class="tr-mem-head">
-      <span class="tr-mem-ico">\${ICON(opts.icon)}</span>
-      <div class="tr-mem-headtext">
-        <div class="tr-mem-title">\${opts.title}</div>
-        <div class="tr-mem-meta">\${opts.meta}</div>
-      </div>
-      <button type="button" class="ghost-btn tr-mem-edit"
-        onclick="openTrilhaDoc('\${opts.actionKind}')"
-        title="Editar \${opts.title}">\${ICON('pencil')} Editar</button>
-    </div>
-    \${
-    has
-      ? \`<div class="tr-mem-preview note-prose">\${
-        renderMarkdown(opts.markdown)
-      }</div>\`
-      : \`<div class="tr-mem-empty">\${opts.emptyHint}</div>\`
-  }
-  </section>\`;
-};
-
-const renderTrilhaMemory = (body) => {
-  const m = currentTrilhaMemory || emptyTrilhaMemory();
-  const meta = m.updatedAt
-    ? \`Atualizada\${m.updatedBy ? \` por \${escHtml(m.updatedBy)}\` : ''} · \${
-      escHtml(trilhaAgo(m.updatedAt))
-    }\`
-    : 'Nenhuma memória ainda';
-  const ctx = currentTrilhaDetail.trilha.description || '';
-  body.innerHTML = \`<div class="tr-mem">
-    \${
-    trMemCard({
-      icon: 'notebook',
-      title: 'Memória viva',
-      meta,
-      actionKind: 'memory',
-      markdown: m.markdown,
-      primary: true,
-      emptyHint:
-        'Documento vivo da trilha — a IA lê no contexto e revisa ao concluir blocos. Escreva estado atual, decisões, aprendizados e próximos passos.',
-    })
-  }
-    \${
-    trMemCard({
-      icon: 'flag',
-      title: 'Briefing',
-      meta: 'Contexto estável da trilha',
-      actionKind: 'context',
-      markdown: ctx,
-      emptyHint:
-        'Restrições, decisões e links. Também vai no pacote de contexto da IA.',
-    })
-  }
-  </div>\`;
-};
-
-// ── Atividade ──
-
-const trilhaDayKey = (iso) => {
-  const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? '' : \`\${d.getFullYear()}-\${d.getMonth()}-\${d.getDate()}\`;
-};
-
-const trilhaDayLabel = (iso) => {
+const trActDayLabel = (iso) => {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return '';
   const today = new Date();
@@ -45579,161 +47276,236 @@ const trilhaDayLabel = (iso) => {
   });
 };
 
-const trilhaEventTime = (iso) => {
-  const full = trilhaTime(iso);
-  return full.includes(',') ? full.split(',').pop().trim() : full;
+const trActClock = (iso) => {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  return d.toLocaleTimeString('pt-BR', {
+    hour: '2-digit',
+    minute: '2-digit',
+  });
 };
 
-const loadTrilhaActivity = async () => {
-  if (!currentTrilhaDetail || trilhaRailTab !== 'activity') return;
-  const list = $('trilha-activity-list');
-  try {
-    const res = await fetch(\`/trilhas/\${currentTrilhaDetail.trilha.id}/events?limit=60\`);
-    if (!res.ok) throw new Error(await res.text());
-    const events = await res.json();
-    if (trilhaRailTab !== 'activity' || !list) return;
-    if (!events.length) {
-      list.innerHTML = \`<div class="tr-act-empty">
-        <span class="tr-act-empty-ico">\${ICON('clock')}</span>
-        <div class="tr-act-empty-title">Nada por aqui ainda</div>
-        <div class="tr-act-empty-hint">As mudanças da trilha aparecem aqui.</div>
-      </div>\`;
-      return;
-    }
-    let lastDay = '';
-    list.innerHTML = events.map((e) => {
-      const key = trilhaDayKey(e.createdAt);
-      const dayHeader = key !== lastDay
-        ? \`<div class="tr-act-day">\${escHtml(trilhaDayLabel(e.createdAt))}</div>\`
-        : '';
-      lastDay = key;
-      const text = (TR_EVENT_TEXT[e.type] || (() => e.type))(e);
-      return \`\${dayHeader}<div class="tr-act-item">
-        <span class="tr-act-ico">\${ICON(trilhaEventIcon(e.type))}</span>
-        <div class="tr-act-main">
-          <div class="tr-act-text">\${escHtml(text)}\${
-        e.by ? \` <span class="tr-activity-by">\${escHtml(e.by)}</span>\` : ''
-      }</div>
-          <div class="tr-act-time" title="\${escHtml(trilhaTime(e.createdAt))}">\${
-        escHtml(trilhaEventTime(e.createdAt))
-      }</div>
-        </div>
-      </div>\`;
-    }).join('');
-  } catch {
-    if (trilhaRailTab === 'activity' && list) {
-      list.innerHTML = '<div class="tr-rail-error">Falha ao carregar.</div>';
-    }
+const trSessionRange = (s) => {
+  const day = trActDayLabel(s.end);
+  const a = trActClock(s.start);
+  const b = trActClock(s.end);
+  const sameDay = trActDayLabel(s.start) === day;
+  if (!sameDay) return \`\${trActDayLabel(s.start)} \${a} – \${day} \${b}\`;
+  return a === b ? \`\${day} · \${a}\` : \`\${day} · \${a}–\${b}\`;
+};
+
+// ── Render ──
+
+const trActItem = (e, since) => {
+  const clickable = e.nodeId && trilhaNodeById(e.nodeId);
+  const tag = clickable ? 'button' : 'div';
+  const attrs = clickable
+    ? \`type="button" onclick="focusTrilhaNode('\${e.nodeId}')" title="Ir para o bloco"\`
+    : '';
+  const isNew = trilhaIsNewSince(e, since);
+  return \`<\${tag} class="tr-act-item\${isNew ? ' is-new' : ''}" \${attrs}>
+    <span class="tr-act-ico">\${ICON(trilhaEventIcon(e.type))}</span>
+    <div class="tr-act-main">
+      <div class="tr-act-text">\${escHtml(trilhaEventText(e))}</div>
+      <div class="tr-act-time">\${escHtml(trActClock(e.createdAt))}</div>
+    </div>
+    \${clickable ? \`<span class="tr-act-go">\${ICON('chevron-right')}</span>\` : ''}
+  </\${tag}>\`;
+};
+
+const trSessionBlock = (s, since) => {
+  const collapsed = trCollapsedSessions.has(s.key);
+  const count = s.events.length;
+  return \`<section class="tr-sess\${collapsed ? ' collapsed' : ''}"
+      data-session="\${escHtml(s.key)}">
+    <button type="button" class="tr-sess-head" aria-expanded="\${!collapsed}"
+      onclick="toggleTrSession('\${escHtml(s.key).replace(/'/g, '&#39;')}')">
+      <span class="tr-sess-chev">\${ICON(collapsed ? 'chevron-right' : 'chevron-down')}</span>
+      \${trAvatar(s.author)}
+      <span class="tr-sess-main">
+        <span class="tr-sess-name">\${escHtml(s.author)}</span>
+        <span class="tr-sess-range">\${escHtml(trSessionRange(s))}</span>
+      </span>
+      <span class="tr-sess-count">\${count} \${count === 1 ? 'ação' : 'ações'}</span>
+    </button>
+    <div class="tr-sess-body">\${
+    s.events.slice().reverse().map((e) => trActItem(e, since)).join('')
+  }</div>
+  </section>\`;
+};
+
+const renderTrilhaActivityBody = (body) => {
+  const id = currentTrilhaDetail?.trilha.id;
+  if (!id) return;
+  if (trActivityTrilha !== id) {
+    trActivityTrilha = id;
+    trActivityAuthor = 'all';
+    trCollapsedSessions = new Set();
   }
-};
-
-// ── Bloco (inspetor) ──
-// Enxuto de propósito: identidade, status e ações. Briefing, critérios,
-// resultado, anexos e sinais já vivem no cartão do mapa, no Arsenal, na aba
-// Atenção e na ficha completa (Editar) — aqui não se repete nada disso.
-
-const renderTrilhaInspector = (body) => {
-  const node = trilhaNodeById(selectedTrilhaNodeId);
-  if (!node) {
-    trilhaRailTab = 'attention';
-    renderTrilhaAttention(body);
+  const events = trilhaEventsCache || [];
+  if (!events.length) {
+    body.innerHTML = \`<div class="tr-act-empty">
+      <span class="tr-act-empty-ico">\${ICON('clock')}</span>
+      <div class="tr-act-empty-title">Nada por aqui ainda</div>
+      <div class="tr-act-empty-hint">Ações suas e da IA aparecem aqui, agrupadas por sessão.</div>
+    </div>\`;
     return;
   }
-  const a = node.assignee || { kind: 'ai', label: 'IA' };
-  const stale = node.claimedBy ? trilhaStaleText(node) : '';
-  body.innerHTML = \`<div class="tr-insp">
-    <div class="tr-insp-head">
-      <div class="tr-insp-id">
-        <span class="tr-insp-assignee \${a.kind}">\${
-    a.kind === 'ai' ? ICON('bot') : ICON('user')
-  }<span>\${escHtml(a.label)}</span></span>
-        \${
-    node.group ? \`<span class="chip tr-insp-group">\${escHtml(node.group)}</span>\` : ''
+  const authors = trilhaEventAuthors(events);
+  if (trActivityAuthor !== 'all' && !authors.includes(trActivityAuthor)) {
+    trActivityAuthor = 'all';
   }
-      </div>
-      <button class="tr-inspector-close icon-btn" onclick="closeTrilhaInspector()"
-        title="Fechar" aria-label="Fechar">\${ICON('x')}</button>
+  const since = trilhaLastSeen ? new Date(trilhaLastSeen).getTime() : null;
+  const filtered = trActivityAuthor === 'all'
+    ? events
+    : events.filter((e) => trilhaEventAuthor(e) === trActivityAuthor);
+  const sessions = groupTrilhaSessions(filtered);
+
+  let markerDone = false;
+  const blocks = sessions.map((s) => {
+    let marker = '';
+    if (since !== null && !markerDone && s.events.some((e) => trilhaIsNewSince(e, since))) {
+      marker = \`<div class="tr-act-since"><span>Novas desde sua última visita</span></div>\`;
+      markerDone = true;
+    }
+    return marker + trSessionBlock(s, since);
+  }).join('');
+
+  const authorChip = (name) => {
+    const on = name === trActivityAuthor;
+    const label = name === 'all' ? 'Todos' : escHtml(name);
+    const face = name === 'all' ? '' : trAvatar(name);
+    return \`<button type="button" class="tr-act-author\${on ? ' on' : ''}"
+      onclick="setTrActivityAuthor('\${escHtml(name).replace(/'/g, '&#39;')}')">\${face}<span>\${label}</span></button>\`;
+  };
+
+  body.innerHTML = \`
+    <div class="tr-act-filters" role="group" aria-label="Filtrar por autor">
+      \${authorChip('all')}\${authors.map(authorChip).join('')}
     </div>
-    <div class="tr-inspector-title" ondblclick="openNodeModal('\${node.id}')"
-      title="Duplo clique para editar">\${escHtml(node.title)}</div>
-    \${
-    node.claimedBy
-      ? \`<div class="tr-insp-claimbox\${stale ? ' stale' : ''}">\${ICON('lock')}<span>Em execução por <b>\${
-        escHtml(node.claimedBy)
-      }</b></span>\${
-        stale ? \`<span class="tr-insp-stale">sem sinal \${stale}</span>\` : ''
-      }</div>\`
-      : ''
-  }
-    <div class="tr-insp-block">
-      <div class="tr-insp-label">Status</div>
-      <div class="seg tr-inspector-row">
-        \${
-    ['todo', 'doing', 'done', 'blocked'].map((s) =>
-      \`<button class="tr-status-btn st-\${s}\${node.status === s ? ' on' : ''}"
-        onclick="setTrilhaNodeStatus('\${node.id}','\${s}')">\${
-        escHtml(TR_NODE_STATUS_LABEL[s])
-      }</button>\`
-    ).join('')
-  }
-      </div>
-    </div>
-    \${
-    node.status === 'blocked' && node.blockedReason
-      ? \`<div class="tr-inspector-blocked">\${ICON('alert-triangle')}<span><b>Bloqueio:</b> \${
-        escHtml(node.blockedReason)
-      }</span></div>\`
-      : ''
-  }
-    <div class="tr-inspector-actions">
-      \${
-    node.claimedBy
-      ? \`<button class="app-secondary-btn danger" onclick="releaseTrilhaNode()">\${ICON('unlink')} Liberar trava</button>\`
-      : \`<button class="app-primary-btn" onclick="claimTrilhaNode()">\${ICON('lock')} Assumir bloco</button>\`
-  }
-      <div class="tr-insp-tools">
-        <button type="button" class="tr-insp-tool" onclick="openNodeModal('\${node.id}')">\${ICON('pencil')} Editar</button>
-        <button type="button" class="tr-insp-tool" onclick="copyTrilhaNodePackage('\${node.id}')">\${ICON('copy')} Pacote IA</button>
-        <button type="button" class="icon-btn danger tr-insp-del" onclick="deleteSelectedTrilhaNode()" title="Excluir bloco" aria-label="Excluir bloco">\${ICON('trash')}</button>
-      </div>
-    </div>
-    <div class="tr-insp-hint">\${ICON('info')}<span>Briefing, critérios, resultado e anexos ficam em Editar.</span></div>
-  </div>\`;
+    <div class="tr-act-sessions" id="trilha-activity-list">\${blocks}</div>\`;
+  hydrateIcons(body);
 };
 
-const closeTrilhaInspector = () => {
-  selectedTrilhaNodeId = null;
-  selectedTrilhaStickyId = null;
-  trilhaRailTab = 'attention';
-  renderTrilhaMap();
-  renderTrilhaRail();
+const renderTrilhaActivity = (body) => {
+  const id = currentTrilhaDetail?.trilha.id;
+  if (!id) return;
+  if (trilhaEventsFor === id && trilhaEventsCache) {
+    renderTrilhaActivityBody(body);
+    // Revalida em segundo plano: só redesenha se algo novo chegou.
+    loadTrilhaEvents().then((fresh) => {
+      if (!fresh) return;
+      if (trEventsSig(fresh) !== trEventsSigLoaded) {
+        trEventsSigLoaded = trEventsSig(fresh);
+        if (trilhaRailTab === 'activity' && currentTrilhaDetail?.trilha.id === id) {
+          renderTrilhaActivityBody($('trilha-rail-body'));
+        }
+      }
+    });
+    return;
+  }
+  body.innerHTML = '<div class="tr-rail-loading">Carregando…</div>';
+  loadTrilhaEvents().then((list) => {
+    if (list) trEventsSigLoaded = trEventsSig(list);
+    if (trilhaRailTab === 'activity' && currentTrilhaDetail?.trilha.id === id) {
+      renderTrilhaActivityBody(body);
+    }
+  }).catch(() => {
+    if (trilhaRailTab === 'activity' && currentTrilhaDetail?.trilha.id === id) {
+      body.innerHTML = '<div class="tr-rail-error">Falha ao carregar.</div>';
+    }
+  });
 };
 
 </script>
     <script>
 // ════ Trilhas — bandeiras (sinais): bloqueio, aviso, pergunta, pendência ════
 // Humano e agente usam o mesmo canal. Bloqueio aberto trava o bloco;
-// resolver o último libera de volta. Na API o recurso continua /signals.
+// resolver o último libera de volta. A fila de atenção (rail) lê os sinais
+// abertos; aqui ficam o compositor, a resolução inline e o reabrir/apagar.
+// Na API o recurso continua /signals.
 
 let trSignalKind = 'warning';
-const TR_HUMAN = 'Você';
+let trSignalDest = 'node'; // 'node' (bloco selecionado) | 'trail'
+let trResolvingId = null;
 
-const trilhaSignalForm = () => {
-  const node = trilhaNodeById(selectedTrilhaNodeId);
-  const options = ['warning', 'blocker', 'question', 'pending'].map((k) =>
-    \`<option value="\${k}"\${trSignalKind === k ? ' selected' : ''}>\${TR_SIGNAL_LABEL[k]}</option>\`
-  ).join('');
-  return \`<form class="tr-sig-form" onsubmit="submitTrilhaSignal(event)">
+const TR_SIGNAL_KINDS = [
+  ['blocker', 'Bloqueio', 'x-circle'],
+  ['warning', 'Aviso', 'alert-triangle'],
+  ['question', 'Pergunta', 'alert-circle'],
+  ['pending', 'Pendência', 'clock'],
+];
+
+const trSignalNode = () => trilhaNodeById(selectedTrilhaNodeId);
+
+const trSignalTarget = () =>
+  trSignalNode() && trSignalDest !== 'trail' ? 'node' : 'trail';
+
+const setTrSignalKind = (kind) => {
+  if (!TR_SIGNAL_LABEL[kind]) return;
+  trSignalKind = kind;
+  const form = $('tr-sig-form');
+  if (!form) return;
+  form.dataset.kind = kind;
+  form.querySelectorAll('.tr-sig-kind').forEach((btn) => {
+    const on = btn.dataset.kind === kind;
+    btn.classList.toggle('on', on);
+    btn.setAttribute('aria-pressed', String(on));
+  });
+};
+
+const setTrSignalDest = (dest) => {
+  if (!trSignalNode()) {
+    trSignalDest = 'trail';
+    return;
+  }
+  trSignalDest = dest === 'trail' ? 'trail' : 'node';
+  const box = $('tr-sig-dest');
+  if (!box) return;
+  box.querySelectorAll('.tr-sig-dest-btn').forEach((btn) => {
+    const on = btn.dataset.dest === trSignalDest;
+    btn.classList.toggle('on', on);
+    btn.setAttribute('aria-pressed', String(on));
+  });
+};
+
+// Compositor no rodapé de "Agora": tipo em chips, texto e destino explícito.
+const trilhaSignalComposer = () => {
+  const node = trSignalNode();
+  const dest = trSignalTarget();
+  const kinds = TR_SIGNAL_KINDS.map(([k, label, icon]) => {
+    const on = trSignalKind === k;
+    return \`<button type="button" class="tr-sig-kind k-\${k}\${on ? ' on' : ''}"
+        data-kind="\${k}" aria-pressed="\${on}" onclick="setTrSignalKind('\${k}')"
+        title="\${label}">\${ICON(icon)}<span>\${label}</span></button>\`;
+  }).join('');
+  const destBox = node
+    ? \`<div class="tr-sig-dest" id="tr-sig-dest" role="group" aria-label="Onde registrar a bandeira">
+        <button type="button" class="tr-sig-dest-btn\${dest === 'node' ? ' on' : ''}"
+          data-dest="node" aria-pressed="\${dest === 'node'}"
+          onclick="setTrSignalDest('node')" title="Neste bloco">
+          \${ICON('layers')}<span>\${escHtml(node.title)}</span></button>
+        <button type="button" class="tr-sig-dest-btn\${dest === 'trail' ? ' on' : ''}"
+          data-dest="trail" aria-pressed="\${dest === 'trail'}"
+          onclick="setTrSignalDest('trail')" title="Na trilha inteira">
+          \${ICON('flag')}<span>Trilha</span></button>
+      </div>\`
+    : \`<div class="tr-sig-dest-note">\${ICON('flag')} Na trilha inteira</div>\`;
+  return \`<form class="tr-sig-form" id="tr-sig-form" data-kind="\${trSignalKind}"
+      onsubmit="submitTrilhaSignal(event)">
     <div class="tr-sig-head">
-      <span class="tr-sig-title">Nova bandeira</span>
-      <select id="trilha-sig-kind" class="sel tr-sig-kind-sel" aria-label="Tipo da bandeira" onchange="trSignalKind=this.value">\${options}</select>
+      <span class="tr-sig-title">\${ICON('flag')} Abrir bandeira</span>
+      <span class="tr-sig-by">\${trByline(TR_HUMAN_NAME)}</span>
     </div>
+    <div class="tr-sig-kinds" role="group" aria-label="Tipo da bandeira">\${kinds}</div>
     <div class="tr-sig-compose">
-      <input id="trilha-sig-text" class="field" maxlength="500" autocomplete="off"
-        placeholder="O que precisa de atenção?" aria-label="Texto da bandeira">
-      <button class="tr-sig-send" type="submit" title="Registrar bandeira" aria-label="Registrar bandeira">\${ICON('send')}</button>
+      <textarea id="trilha-sig-text" class="tr-sig-text" rows="2" maxlength="500"
+        placeholder="O que precisa de atenção?" aria-label="Texto da bandeira"
+        onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();submitTrilhaSignal(event);}"></textarea>
+      <button class="tr-sig-send" type="submit" title="Registrar bandeira"
+        aria-label="Registrar bandeira">\${ICON('send')}</button>
     </div>
-    <div class="tr-sig-target">\${node ? \`\${ICON('layers')} Em: \${escHtml(node.title)}\` : \`\${ICON('flag')} Na trilha inteira\`}</div>
+    <div class="tr-sig-foot">\${destBox}</div>
   </form>\`;
 };
 
@@ -45741,49 +47513,87 @@ const trilhaSignalById = (id) =>
   (currentTrilhaDetail?.signals || []).find((s) => s.id === id);
 
 const submitTrilhaSignal = async (e) => {
-  e.preventDefault();
+  e?.preventDefault();
   if (!currentTrilhaDetail) return;
-  const text = $('trilha-sig-text').value.trim();
+  const field = $('trilha-sig-text');
+  const text = (field?.value || '').trim();
   if (!text) {
     toast('Descreva a bandeira');
+    field?.focus();
     return;
   }
-  const body = { kind: trSignalKind, text, by: TR_HUMAN };
-  if (selectedTrilhaNodeId) body.nodeId = selectedTrilhaNodeId;
+  const body = { kind: trSignalKind, text, by: TR_HUMAN_NAME };
+  if (trSignalTarget() === 'node' && selectedTrilhaNodeId) {
+    body.nodeId = selectedTrilhaNodeId;
+  }
   try {
-    const res = await fetch(\`/trilhas/\${currentTrilhaDetail.trilha.id}/signals\`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-    });
+    const res = await fetch(
+      \`/trilhas/\${currentTrilhaDetail.trilha.id}/signals\`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      },
+    );
     if (!res.ok) throw new Error(await res.text());
     await refreshCurrentTrilha();
+    toast('Bandeira registrada');
   } catch (err) {
     toast(err.message || 'Falha ao registrar bandeira');
   }
 };
 
-const resolveTrilhaSignal = async (signalId, kind) => {
-  if (!currentTrilhaDetail) return;
-  let resolution = '';
-  if (kind === 'question' || kind === 'pending') {
-    const answer = await promptDialog(
-      kind === 'question' ? 'Sua resposta (opcional)' : 'Como foi resolvido? (opcional)',
-      { okLabel: 'Resolver', placeholder: 'Ex: pode seguir com a v2' },
-    );
-    if (answer === null) return;
-    resolution = answer.trim();
+// ── Resolução inline: abre um campo no próprio item da fila ──
+
+const trSignalStartResolve = (id) => {
+  trResolvingId = trResolvingId === id ? null : id;
+  renderTrilhaRail();
+  if (trResolvingId) {
+    setTimeout(() => $('tr-sig-resolve-input')?.focus(), 40);
   }
+};
+
+const cancelTrilhaSignalResolve = () => {
+  trResolvingId = null;
+  renderTrilhaRail();
+};
+
+const trilhaSignalResolveForm = (item) => \`<form class="tr-sig-resolve"
+    onclick="event.stopPropagation()"
+    onsubmit="submitTrilhaSignalResolve(event,'\${item.signalId}')">
+    <input id="tr-sig-resolve-input" class="field tr-sig-resolve-input" type="text"
+      maxlength="300" autocomplete="off"
+      placeholder="\${item.kind === 'question'
+    ? 'Sua resposta (opcional)'
+    : 'Como resolveu? (opcional)'}"
+      aria-label="Resolução da bandeira">
+    <div class="tr-sig-resolve-actions">
+      <button type="button" class="ghost-btn"
+        onclick="event.stopPropagation();cancelTrilhaSignalResolve()">Cancelar</button>
+      <button type="submit" class="tool-btn primary"
+        onclick="event.stopPropagation()">\${ICON('check')} Resolver</button>
+    </div>
+  </form>\`;
+
+const submitTrilhaSignalResolve = async (e, signalId) => {
+  e?.preventDefault();
+  e?.stopPropagation();
+  if (!currentTrilhaDetail) return;
+  const resolution = ($('tr-sig-resolve-input')?.value || '').trim();
   try {
     const res = await fetch(
       \`/trilhas/\${currentTrilhaDetail.trilha.id}/signals/\${signalId}\`,
       {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...(resolution ? { resolution } : {}), by: TR_HUMAN }),
+        body: JSON.stringify({
+          ...(resolution ? { resolution } : {}),
+          by: TR_HUMAN_NAME,
+        }),
       },
     );
     if (!res.ok) throw new Error(await res.text());
+    trResolvingId = null;
     trResolvedOpen = true;
     await refreshCurrentTrilha();
     toast('Bandeira resolvida');
@@ -46001,7 +47811,7 @@ const trilhaScopeBar = (node) => \`
     <div class="tr-scope-row"><span class="tr-scope-pill">Trilha</span><span>vale para todos os blocos</span></div>
     <div class="tr-scope-row \${node ? 'on' : ''}"><span class="tr-scope-pill">Bloco</span>
       \${node
-        ? \`<span class="tr-scope-node" title="\${escHtml(node.title)}">\${escHtml(node.title)}</span><button type="button" class="icon-btn" onclick="closeTrilhaInspector()" title="Soltar bloco">\${ICON('x')}</button>\`
+        ? \`<span class="tr-scope-node" title="\${escHtml(node.title)}">\${escHtml(node.title)}</span><button type="button" class="icon-btn" onclick="clearTrilhaSelection()" title="Soltar bloco">\${ICON('x')}</button>\`
         : '<span>selecione um bloco no mapa</span>'}
     </div>
   </div>\`;
@@ -46189,16 +47999,6 @@ const deleteTrilhaGuardrail = async (gid) => {
   toast('Regra apagada');
 };
 
-// Linha de vínculo no painel do bloco (herdado = vem da trilha inteira).
-const trilhaRefRow = (ref, inherited = false) => \`
-  <div class="tr-ref-row\${ref.missing ? ' missing' : ''}\${inherited ? ' inherited' : ''}">
-    <button type="button" class="tr-dock-open" \${ref.missing ? 'disabled' : \`onclick="openTrilhaArtifact('\${ref.kind}','\${ref.targetId}')"\`} title="\${escHtml(ref.title)}">
-      \${ICON(ref.role === 'guardrail' ? 'shield' : TR_REF_ICON[ref.kind])}<span>\${escHtml(ref.title)}</span>
-    </button>
-    \${ref.kind === 'macro' && !ref.missing ? \`<button type="button" class="icon-btn" onclick="runTrilhaMacro('\${ref.targetId}','\${ref.nodeId || ''}', this)" title="Executar macro">\${ICON('play')}</button>\` : ''}
-    <button type="button" class="icon-btn danger" onclick="unlinkTrilhaRef('\${ref.id}','\${inherited ? 'a trilha' : 'o bloco'}')" title="\${inherited ? 'Remover da trilha inteira' : 'Remover do bloco'}">\${ICON('x')}</button>
-  </div>\`;
-
 const trilhaFindMacro = (id) => {
   const pool = Object.values(trilhaArsenalData || {}).flat();
   const hit = pool.find((i) => i.kind === 'macro' && i.id === id);
@@ -46209,10 +48009,11 @@ const trilhaFindMacro = (id) => {
 
 </script>
     <script>
-// ════ Trilhas — artefatos em modal (embed) e execução de macros ════
-// O modal NÃO reimplementa nota, skill, macro ou podcast: carrega o próprio
-// app em modo embed (/?embed=<tipo>:<id>). A tela original é a única fonte
-// da verdade — quando ela evolui, o modal evolui junto, sem duplicar código.
+// ════ Trilhas — artefatos no palco (embed) e execução de macros ════
+// O palco NÃO reimplementa nota, skill, macro ou podcast: carrega o próprio
+// app em modo embed (/?embed=<tipo>:<id>) e troca o contexto do palco
+// (mapa ↔ artefato), com a barra de volta ao mapa. A tela original é a única
+// fonte da verdade — quando ela evolui, o embed evolui junto.
 
 const TR_EMBED_OPEN = {
   note: (id) => openNote(id),
@@ -46227,31 +48028,60 @@ const TR_EMBED_OPEN = {
 
 let trilhaEmbed = null;
 
+const TR_ARTIFACT_KIND_LABEL = {
+  note: 'Nota',
+  skill: 'Skill',
+  macro: 'Macro',
+  podcast: 'Podcast',
+  source: 'Tema de Fontes',
+  favorite: 'Favorito',
+  guardrail: 'Guardrail',
+};
+
 const trilhaArtifactMeta = (kind, id) => {
   const pool = Object.values(trilhaArsenalData || {}).flat();
   const hit = pool.find((i) => i.kind === kind && i.id === id) ||
-    (currentTrilhaDetail?.refs || []).find((r) => r.kind === kind && r.targetId === id);
-  return { title: hit?.title || 'Artefato', url: hit?.extra?.url || '' };
+    (currentTrilhaDetail?.refs || []).find((r) =>
+      r.kind === kind && r.targetId === id
+    );
+  return {
+    title: hit?.title || TR_ARTIFACT_KIND_LABEL[kind] || 'Artefato',
+    url: hit?.extra?.url || '',
+  };
 };
 
-const openTrilhaArtifact = (kind, id) => {
+// Desmonta o iframe sem mexer no palco (para quem vai trocar de contexto).
+const trilhaEmbedReset = () => {
+  const body = $('trilha-embed-body');
+  if (body) body.innerHTML = ''; // descarrega o iframe (para áudio)
+  trilhaEmbed = null;
+};
+
+const openTrilhaArtifact = async (kind, id) => {
   const meta = trilhaArtifactMeta(kind, id);
   if (kind === 'favorite') {
     openExternalUrl(meta.url);
     return;
   }
+  if (trilhaStage === 'doc' && trilhaDocIsOpen()) {
+    const canLeave = await closeTrilhaDoc();
+    if (!canLeave) return;
+  }
+  if (trilhaStage === 'artifact') trilhaEmbedReset();
   trilhaEmbed = { kind, id };
   $('trilha-embed-title').textContent = meta.title;
   $('trilha-embed-body').innerHTML =
-    \`<iframe id="trilha-embed-frame" title="\${escHtml(meta.title)}" src="/?embed=\${kind}:\${id}"></iframe>\`;
-  $('trilha-embed-modal-overlay').classList.add('visible');
+    \`<iframe id="trilha-embed-frame" title="\${
+      escHtml(meta.title)
+    }" src="/?embed=\${kind}:\${id}"></iframe>\`;
+  setTrilhaStage('artifact');
+  hydrateIcons($('trilha-stage-artifact'));
 };
 
-const closeTrilhaEmbed = (e) => {
-  if (e && e.target !== $('trilha-embed-modal-overlay')) return;
-  $('trilha-embed-modal-overlay').classList.remove('visible');
-  $('trilha-embed-body').innerHTML = ''; // descarrega o iframe (para áudio)
-  trilhaEmbed = null;
+const closeTrilhaEmbed = () => {
+  if (!trilhaEmbed && trilhaStage !== 'artifact') return;
+  trilhaEmbedReset();
+  setTrilhaStage('map');
   if (currentTrilhaDetail) {
     refreshCurrentTrilha();
     loadTrilhaArsenal();
@@ -46261,9 +48091,22 @@ const closeTrilhaEmbed = (e) => {
 const openTrilhaEmbedFull = () => {
   const target = trilhaEmbed;
   if (!target) return;
-  closeTrilhaEmbed();
+  trilhaEmbedReset();
+  setTrilhaStage('map');
   TR_EMBED_OPEN[target.kind]?.(target.id);
 };
+
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape' || trilhaStage !== 'artifact') return;
+  if (
+    document.querySelector(
+      '#modal-overlay.visible, .app-modal-overlay.visible, ' +
+      '#trilha-macro-pop:not([hidden])',
+    )
+  ) return;
+  e.preventDefault();
+  closeTrilhaEmbed();
+});
 
 // ── Macro: popover ancorado no botão (entrada opcional + saída) ──
 
@@ -46343,14 +48186,18 @@ const submitTrilhaMacro = async (e) => {
         body: JSON.stringify({
           input: $('trilha-macro-input').value,
           nodeId: ctx.nodeId || undefined,
-          by: TR_HUMAN,
+          by: TR_HUMAN_NAME,
         }),
       },
     );
     const data = await res.json();
     const ok = res.ok && data.ok;
     status.className = \`status \${ok ? 'ok' : 'danger'}\`;
-    status.textContent = data.blocked ? \`Bloqueada: \${data.reason}\` : ok ? 'Concluída' : \`Falhou (código \${data.code ?? res.status})\`;
+    status.textContent = data.blocked
+      ? \`Bloqueada: \${data.reason}\`
+      : ok
+      ? 'Concluída'
+      : \`Falhou (código \${data.code ?? res.status})\`;
     $('trilha-macro-output').textContent = data.output || '(sem saída)';
     $('trilha-macro-run-label').textContent = 'Executar de novo';
   } catch (err) {
@@ -46459,12 +48306,12 @@ const trDocMetaText = () => {
   }
   const m = currentTrilhaMemory;
   if (!m?.updatedAt) return 'Sem memória ainda · documento vivo da trilha';
-  const who = m.updatedBy ? \` por \${m.updatedBy}\` : '';
-  return \`Atualizada\${who} · \${trilhaTime(m.updatedAt)}\`;
+  const who = m.updatedBy ? \` · \${trByline(m.updatedBy)}\` : '';
+  return \`Atualizada\${who} · \${escHtml(trilhaTime(m.updatedAt))}\`;
 };
 
 const renderTrilhaDocMeta = () => {
-  $('trilha-doc-meta').textContent = trDocMetaText();
+  $('trilha-doc-meta').innerHTML = trDocMetaText();
   $('trilha-doc-save-btn').disabled = trilhaDoc.saving;
 };
 
@@ -46477,6 +48324,7 @@ const openTrilhaDoc = async (kind) => {
       currentTrilhaMemory = await fetchTrilhaMemory(id);
     } catch { /* usa o que já estiver em memória */ }
   }
+  if (trilhaStage === 'artifact') trilhaEmbedReset();
   const md = trilhaDoc.kind === 'memory'
     ? currentTrilhaMemory?.markdown || ''
     : currentTrilhaDetail.trilha.description || '';
@@ -46490,28 +48338,31 @@ const openTrilhaDoc = async (kind) => {
   trDocSetMarkdown(md);
   renderTrilhaDocMeta();
   trilhaDoc.open = true;
-  $('trilha-doc-overlay').classList.add('visible');
+  setTrilhaStage('doc');
+  hydrateIcons($('trilha-stage-doc'));
   setTimeout(() => {
     if (trilhaDoc.source) trDocTextarea().focus();
     else trDocSurface().focus();
   }, 60);
 };
 
-const closeTrilhaDoc = async (e) => {
-  if (e && e.target !== $('trilha-doc-overlay')) return;
-  if (!trilhaDoc.open) return;
+// Devolve true quando fechou (ou já estava fechado) e false se o humano
+// cancelou o descarte das alterações.
+const closeTrilhaDoc = async () => {
+  if (!trilhaDoc.open) return true;
   if (trilhaDoc.dirty) {
     const ok = await confirmDialog('Descartar as alterações não salvas?', {
       okLabel: 'Descartar',
       danger: true,
     });
-    if (!ok) return;
+    if (!ok) return false;
   }
   trilhaDoc.open = false;
   trilhaDoc.dirty = false;
   trilhaDoc.source = false;
-  $('trilha-doc-overlay').classList.remove('visible');
+  setTrilhaStage('map');
   renderCurrentTrilha();
+  return true;
 };
 
 const trilhaDocSave = async () => {
@@ -46526,7 +48377,7 @@ const trilhaDocSave = async () => {
       const res = await fetch(\`/trilhas/\${id}/memory\`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(trilhaBody({ markdown: md, by: trilhaMe || 'você' })),
+        body: JSON.stringify(trilhaBody({ markdown: md, by: TR_HUMAN_NAME })),
       });
       if (!res.ok) throw new Error(await res.text());
       saved = await res.json();
@@ -46964,7 +48815,8 @@ document.addEventListener('keydown', (e) => {
   if (!trilhaDoc.open) return;
   if (e.key === 'Escape') {
     const otherModals = document.querySelector(
-      '#modal-overlay.visible, #trilha-embed-modal-overlay.visible',
+      '#modal-overlay.visible, .app-modal-overlay.visible, ' +
+      '#trilha-macro-pop:not([hidden])',
     );
     if (otherModals) return;
     e.preventDefault();
@@ -47011,7 +48863,7 @@ if (trDocSurfaceEl) {
     const btn = e.target.closest('[data-fmt]');
     if (btn) trDocFormat(btn.dataset.fmt);
   });
-  hydrateIcons($('trilha-doc-overlay'));
+  hydrateIcons($('trilha-stage-doc'));
 }
 
 </script>
@@ -47023,7 +48875,7 @@ if (trDocSurfaceEl) {
 // Nunca redesenha durante arrasto, modal aberto, digitação ou requisição em voo.
 
 const TR_FALLBACK_POLL_MS = 15000;
-const TR_EDITING_FORMS = '#trilha-modal-form, #trilha-node-modal-form, #trilha-rail-body, #trilha-arsenal, #trilha-stickies, #trilha-objective, #trilha-doc-overlay';
+const TR_EDITING_FORMS = '#trilha-rail-body, #trilha-arsenal, #trilha-stickies, #trilha-objective, #trilha-stage-doc, #trilha-new, #trilha-title-row input, #trilha-tags-edit';
 
 let trilhaStream = null;
 let trilhaFallbackTimer = null;
@@ -47043,7 +48895,7 @@ const trilhaSignature = (detail) => JSON.stringify({
 });
 
 const trilhaModalOpen = () => !!document.querySelector(
-  '#trilha-modal-overlay.visible, #trilha-node-modal-overlay.visible, #trilha-embed-modal-overlay.visible, #trilha-doc-overlay.visible, #modal-overlay.visible, #fav-modal-overlay.visible',
+  '#modal-overlay.visible, #fav-modal-overlay.visible, .app-modal-overlay.visible',
 );
 
 const trilhaMemorySig = (m) =>
@@ -47059,7 +48911,8 @@ const pollTrilhaOnce = async () => {
   if (!currentTrilhaDetail || currentMode !== 'trilhas') return true;
   if (
     trBusy || trDragging || trilhaModalOpen() || trilhaTypingNow() ||
-    editingTrilhaStickyId !== null || trilhaGuardrailDraft !== null
+    trilhaStageBusy() || editingTrilhaStickyId !== null ||
+    trilhaGuardrailDraft !== null
   ) return false;
   trBusy = true;
   try {

@@ -36,7 +36,10 @@
     <link rel="stylesheet" href="/styles/tasks.css">
     <link rel="stylesheet" href="/styles/trilhas.css">
     <link rel="stylesheet" href="/styles/trilhas-shell.css">
+    <link rel="stylesheet" href="/styles/trilhas-identity.css">
+    <link rel="stylesheet" href="/styles/trilhas-stage.css">
     <link rel="stylesheet" href="/styles/trilhas-map.css">
+    <link rel="stylesheet" href="/styles/trilhas-block.css">
     <link rel="stylesheet" href="/styles/trilhas-rail.css">
     <link rel="stylesheet" href="/styles/trilhas-arsenal.css">
     <link rel="stylesheet" href="/styles/embed.css">
@@ -847,7 +850,7 @@
                 <div id="trilha-sidebar-title">Trilhas</div>
                 <div id="trilha-sidebar-count">0 trilhas</div>
               </div>
-              <button id="trilha-new-btn" onclick="openTrilhaModal()"
+              <button id="trilha-new-btn" onclick="openTrilhaComposer()"
                 title="Nova trilha" data-icon="plus"></button>
             </div>
             <div id="trilha-search-wrap">
@@ -881,28 +884,70 @@
               <div class="empty-hint">Escolha uma trilha na lista ou crie uma
                 nova. Blocos e dependências formam um mapa que você e a IA
                 enxergam juntos.</div>
-              <button class="app-primary-btn" onclick="openTrilhaModal()">
+              <button class="app-primary-btn" onclick="openTrilhaComposer()">
                 <span data-icon="plus"></span> Nova trilha
               </button>
             </div>
+
+            <!-- Nova trilha: compositor no palco, em fluxo — nada de modal -->
+            <section id="trilha-new" hidden>
+              <form class="tr-new-card" id="trilha-new-form"
+                onsubmit="saveTrilhaFromComposer(event)">
+                <span class="tr-new-kicker"><span data-icon="route"></span>Nova trilha</span>
+                <input id="trilha-new-title" class="tr-new-title" required
+                  maxlength="140" placeholder="Nomeie a missão — ex: Mapear app admin"
+                  autocomplete="off" spellcheck="false">
+                <textarea id="trilha-new-objective" class="tr-new-objective"
+                  required rows="3"
+                  placeholder="O que precisa sair pronto no fim — uma frase ou um parágrafo curto"></textarea>
+                <div class="tr-new-tags">
+                  <span class="tr-new-tags-label">Tags</span>
+                  <input id="trilha-new-tags" placeholder="Ligar ao acervo por tags…">
+                  <span class="tr-field-hint">Notas, skills e macros com a mesma
+                    tag entram no Arsenal da trilha.</span>
+                </div>
+                <div class="tr-new-actions">
+                  <button type="button" class="app-secondary-btn"
+                    onclick="closeTrilhaComposer()">Cancelar</button>
+                  <button type="submit" class="app-primary-btn">
+                    <span data-icon="check"></span> Criar e começar
+                  </button>
+                </div>
+                <div class="tr-new-hint">Depois você quebra o objetivo em
+                  blocos, dá contexto pelo Arsenal e chama a IA para executar.</div>
+              </form>
+            </section>
 
             <div id="trilha-active" style="display:none">
               <header id="trilha-head">
                 <div id="trilha-head-main">
                   <div id="trilha-head-titles">
                     <div id="trilha-title-row">
-                      <h2 id="trilha-toolbar-title" class="display"></h2>
-                      <button id="trilha-copy-id-btn" class="tr-title-copy"
-                        onclick="copyTrilhaId()" title="Copiar ID da trilha">
-                        <span data-icon="copy"></span>
-                      </button>
+                      <h2 id="trilha-toolbar-title" class="display"
+                        onclick="editTrilhaTitle()" title="Clique para renomear"></h2>
+                      <span id="trilha-status-slot"></span>
                       <span id="trilha-head-tags"></span>
+                      <button id="trilha-tag-edit-btn" class="tr-title-icon"
+                        onclick="editTrilhaTags()" title="Editar tags"
+                        data-icon="tag"></button>
+                    </div>
+                    <div id="trilha-tags-edit" hidden>
+                      <input id="trilha-tags-input"
+                        placeholder="Selecionar tags…">
+                      <button type="button" class="icon-btn ok"
+                        onclick="saveTrilhaTags()" title="Salvar tags"
+                        data-icon="check"></button>
+                      <button type="button" class="icon-btn"
+                        onclick="cancelTrilhaTags()" title="Cancelar"
+                        data-icon="x"></button>
                     </div>
                     <button id="trilha-objective" type="button"
                       onclick="editTrilhaObjective()"
                       title="Editar objetivo"></button>
                   </div>
                   <div id="trilha-toolbar-actions">
+                    <span id="trilha-presence" class="tr-presence"
+                      aria-label="Quem está trabalhando agora"></span>
                     <button class="tool-btn" onclick="openTrilhaDoc('context')"
                       title="Briefing da trilha (contexto em markdown)">
                       <span data-icon="notebook"></span>
@@ -913,8 +958,8 @@
                       <span data-icon="sparkles"></span>
                       <span class="tr-btn-label">Prompt IA</span>
                     </button>
-                    <button class="tool-btn primary" onclick="openNodeModal()"
-                      title="Novo bloco">
+                    <button class="tool-btn primary" onclick="createTrilhaNodeBlank()"
+                      title="Novo bloco (ou duplo clique no mapa)">
                       <span data-icon="plus"></span>
                       <span class="tr-btn-label">Novo bloco</span>
                     </button>
@@ -929,15 +974,24 @@
                       data-icon="panel-left"></button>
                     <button class="icon-btn" id="trilha-rail-btn"
                       onclick="toggleTrilhaRail()"
-                      title="Painel de atenção e bloco"
+                      title="Painel de trabalho"
                       data-icon="panel-right"></button>
                     <span class="tr-tool-sep"></span>
-                    <button class="icon-btn"
-                      onclick="openTrilhaModal(currentTrilhaDetail?.trilha.id)"
-                      title="Editar trilha" data-icon="pencil"></button>
-                    <button class="icon-btn danger"
-                      onclick="deleteCurrentTrilha()"
-                      title="Excluir trilha" data-icon="trash"></button>
+                    <button class="icon-btn" id="trilha-overflow-btn"
+                      onclick="toggleTrilhaOverflow(event)" title="Mais ações"
+                      data-icon="more"></button>
+                    <div id="trilha-overflow-menu" hidden>
+                      <button type="button" onclick="copyTrilhaId();hideTrilhaOverflow()">
+                        <span data-icon="copy"></span> Copiar ID da trilha
+                      </button>
+                      <button type="button" onclick="organizeTrilha();hideTrilhaOverflow()">
+                        <span data-icon="move"></span> Organizar o mapa
+                      </button>
+                      <button type="button" class="danger"
+                        onclick="deleteCurrentTrilha()">
+                        <span data-icon="trash"></span> Excluir trilha
+                      </button>
+                    </div>
                   </div>
                 </div>
                 <div id="trilha-health"></div>
@@ -959,337 +1013,155 @@
                 </aside>
 
                 <div id="trilha-stage">
-                  <div id="trilha-map-wrap">
-                    <div id="trilha-canvas">
-                      <div id="trilha-groups"></div>
-                      <svg id="trilha-edges"></svg>
-                      <div id="trilha-nodes"></div>
-                      <div id="trilha-stickies"></div>
+                  <div id="trilha-stage-map">
+                    <div id="trilha-map-wrap">
+                      <div id="trilha-canvas">
+                        <div id="trilha-groups"></div>
+                        <svg id="trilha-edges"></svg>
+                        <div id="trilha-nodes"></div>
+                        <div id="trilha-stickies"></div>
+                      </div>
                     </div>
+                    <div id="trilha-focus" class="seg" role="tablist"
+                      aria-label="Foco do mapa"></div>
+                    <div id="trilha-zoom-controls">
+                      <button class="tr-zoom-btn" onclick="trilhaZoomOut()"
+                        title="Reduzir zoom" data-icon="minus"></button>
+                      <button id="trilha-zoom-label" onclick="trilhaZoomReset()"
+                        title="Restaurar zoom 100%">100%</button>
+                      <button class="tr-zoom-btn" onclick="trilhaZoomIn()"
+                        title="Aumentar zoom" data-icon="plus"></button>
+                      <span class="tr-tool-sep"></span>
+                      <button class="tr-zoom-btn" onclick="trilhaZoomFit()"
+                        title="Ajustar à tela" data-icon="fit"></button>
+                      <button class="tr-zoom-btn" onclick="organizeTrilha()"
+                        title="Organizar o mapa (auto-layout)"
+                        data-icon="move"></button>
+                    </div>
+                    <div id="trilha-canvas-hint">
+                      <span>Arraste o fundo para mover</span>
+                      <span>Duplo clique no fundo cria bloco</span>
+                      <span>Arraste da bolinha para ligar</span>
+                    </div>
+                    <div id="trilha-onboard" hidden></div>
                   </div>
-                  <div id="trilha-focus" class="seg" role="tablist"
-                    aria-label="Foco do mapa"></div>
-                  <div id="trilha-zoom-controls">
-                    <button class="tr-zoom-btn" onclick="trilhaZoomOut()"
-                      title="Reduzir zoom" data-icon="minus"></button>
-                    <button id="trilha-zoom-label" onclick="trilhaZoomReset()"
-                      title="Restaurar zoom 100%">100%</button>
-                    <button class="tr-zoom-btn" onclick="trilhaZoomIn()"
-                      title="Aumentar zoom" data-icon="plus"></button>
-                    <span class="tr-tool-sep"></span>
-                    <button class="tr-zoom-btn" onclick="trilhaZoomFit()"
-                      title="Ajustar à tela" data-icon="fit"></button>
-                  </div>
-                  <div id="trilha-canvas-hint">
-                    <span>Arraste o fundo para mover</span>
-                    <span><kbd>Ctrl</kbd> + rolagem para zoom</span>
-                    <span>Duplo clique para editar</span>
-                  </div>
-                  <div id="trilha-onboard" hidden></div>
+
+                  <!-- Documento (briefing/memória) ocupa o palco — sem overlay -->
+                  <section id="trilha-stage-doc" hidden>
+                    <header class="tr-stage-bar">
+                      <button type="button" class="icon-btn"
+                        onclick="closeTrilhaDoc()" title="Voltar ao mapa (Esc)"
+                        aria-label="Voltar ao mapa" data-icon="arrow-left"></button>
+                      <div class="tr-stage-titles">
+                        <span class="tr-doc-kicker" id="trilha-doc-kind">Briefing</span>
+                        <h2 id="trilha-doc-title" class="display"></h2>
+                        <span class="tr-doc-meta" id="trilha-doc-meta"></span>
+                      </div>
+                      <div class="tr-doc-actions">
+                        <button type="button" class="ghost-btn" id="trilha-doc-source-btn"
+                          onclick="trilhaDocToggleSource()" aria-pressed="false"
+                          title="Editar o markdown puro">
+                          <span data-icon="code"></span>
+                          <span id="trilha-doc-source-label">Markdown</span>
+                        </button>
+                        <button type="button" class="tool-btn primary"
+                          id="trilha-doc-save-btn" onclick="trilhaDocSave()"
+                          title="Salvar (Ctrl/Cmd+S)">Salvar</button>
+                      </div>
+                    </header>
+                    <div id="trilha-doc-fmt-bar" role="toolbar"
+                      aria-label="Formatação">
+                      <button type="button" data-fmt="bold" title="Negrito (Ctrl/Cmd+B)" aria-label="Negrito"><span data-icon="bold"></span></button>
+                      <button type="button" data-fmt="italic" title="Itálico (Ctrl/Cmd+I)" aria-label="Itálico"><span data-icon="italic"></span></button>
+                      <button type="button" data-fmt="strike" title="Tachado" aria-label="Tachado"><span data-icon="strike"></span></button>
+                      <button type="button" data-fmt="code" title="Código inline (Ctrl/Cmd+E)" aria-label="Código inline"><span data-icon="code"></span></button>
+                      <span class="fmt-sep"></span>
+                      <button type="button" data-fmt="h1" title="Título 1" aria-label="Título 1"><span class="fmt-txt">H1</span></button>
+                      <button type="button" data-fmt="h2" title="Título 2" aria-label="Título 2"><span class="fmt-txt">H2</span></button>
+                      <button type="button" data-fmt="h3" title="Título 3" aria-label="Título 3"><span class="fmt-txt">H3</span></button>
+                      <span class="fmt-sep"></span>
+                      <button type="button" data-fmt="ul" title="Lista com marcadores" aria-label="Lista com marcadores"><span data-icon="list"></span></button>
+                      <button type="button" data-fmt="ol" title="Lista numerada" aria-label="Lista numerada"><span data-icon="list-ordered"></span></button>
+                      <button type="button" data-fmt="task" title="Lista de tarefas" aria-label="Lista de tarefas"><span data-icon="check-square"></span></button>
+                      <button type="button" data-fmt="quote" title="Citação" aria-label="Citação"><span data-icon="quote"></span></button>
+                      <button type="button" data-fmt="codeblock" title="Bloco de código" aria-label="Bloco de código"><span data-icon="code-block"></span></button>
+                      <span class="fmt-sep"></span>
+                      <button type="button" data-fmt="link" title="Link (Ctrl/Cmd+K)" aria-label="Link"><span data-icon="link"></span></button>
+                      <button type="button" data-fmt="table" title="Tabela" aria-label="Tabela"><span data-icon="table"></span></button>
+                      <button type="button" data-fmt="hr" title="Linha horizontal" aria-label="Linha horizontal"><span data-icon="hr"></span></button>
+                    </div>
+                    <div class="tr-doc-body" id="trilha-doc-body">
+                      <div id="trilha-doc-surface" class="note-prose is-empty"
+                        contenteditable="true" spellcheck="true"
+                        data-placeholder="Escreva em markdown — use #, -, 1., &gt;, [] ou ``` no início da linha"></div>
+                      <textarea id="trilha-doc-textarea" spellcheck="false"
+                        placeholder="Markdown"></textarea>
+                    </div>
+                  </section>
+
+                  <!-- Artefato (nota/skill/macro/podcast) ocupa o palco -->
+                  <section id="trilha-stage-artifact" hidden>
+                    <header class="tr-stage-bar">
+                      <button type="button" class="icon-btn"
+                        onclick="closeTrilhaEmbed()" title="Voltar ao mapa (Esc)"
+                        aria-label="Voltar ao mapa" data-icon="arrow-left"></button>
+                      <div class="tr-stage-titles">
+                        <span class="tr-doc-kicker">Artefato do Arsenal</span>
+                        <h2 id="trilha-embed-title" class="display">Artefato</h2>
+                      </div>
+                      <div class="tr-doc-actions">
+                        <button type="button" class="ghost-btn"
+                          onclick="openTrilhaEmbedFull()">
+                          <span data-icon="external-link"></span> Abrir no modo completo
+                        </button>
+                      </div>
+                    </header>
+                    <div id="trilha-embed-body"></div>
+                  </section>
                 </div>
 
                 <aside id="trilha-rail">
                   <div id="trilha-rail-tabs" class="seg" role="tablist"
-                    aria-label="Painel lateral"></div>
+                    aria-label="Painel de trabalho"></div>
                   <div id="trilha-rail-body"></div>
+                  <div id="trilha-rail-resize"
+                    title="Arraste para ajustar a largura"></div>
                 </aside>
               </div>
             </div>
           </section>
+
+          <!-- Macro: popover ancorado no botão (entrada opcional + saída) -->
+          <div class="tr-macro-pop" id="trilha-macro-pop" hidden>
+            <form id="trilha-macro-modal-form"
+              onsubmit="submitTrilhaMacro(event)">
+              <div class="tr-macro-pop-head">
+                <span id="trilha-macro-title">Macro</span>
+                <button type="button" onclick="closeTrilhaMacro()"
+                  title="Fechar" aria-label="Fechar" data-icon="x"></button>
+              </div>
+              <div class="tr-macro-pop-body">
+                <label id="trilha-macro-input-wrap">
+                  <span id="trilha-macro-input-label">Entrada</span>
+                  <input id="trilha-macro-input" autocomplete="off">
+                </label>
+                <div id="trilha-macro-result" hidden>
+                  <span class="status" id="trilha-macro-status"></span>
+                  <pre id="trilha-macro-output"></pre>
+                </div>
+              </div>
+              <div class="tr-macro-pop-actions">
+                <button type="button" class="app-secondary-btn"
+                  onclick="closeTrilhaMacro()">Fechar</button>
+                <button type="submit" class="app-primary-btn"
+                  id="trilha-macro-run-btn">
+                  <span data-icon="play"></span>
+                  <span id="trilha-macro-run-label">Executar</span>
+                </button>
+              </div>
+            </form>
+          </div>
         </main>
-
-        <!-- Trilha modal: criar/editar objetivo -->
-        <div class="app-modal-overlay" id="trilha-modal-overlay"
-          onclick="closeTrilhaModal(event)">
-          <form class="app-modal tr-form-modal" id="trilha-modal-form"
-            onsubmit="saveTrilhaFromModal(event)">
-            <div class="app-modal-head">
-              <span id="trilha-modal-title-label">Nova trilha</span>
-              <button type="button" onclick="closeTrilhaModal()"
-                title="Fechar" data-icon="x"></button>
-            </div>
-            <div class="app-modal-body">
-              <input id="trilha-modal-edit-id" type="hidden" value="">
-              <label>
-                <span>Título</span>
-                <input id="trilha-modal-title" required maxlength="140"
-                  placeholder="Ex: Mapear app admin">
-              </label>
-              <label>
-                <span>Objetivo</span>
-                <textarea id="trilha-modal-objective" class="tr-form-objective"
-                  required rows="4"
-                  placeholder="O que precisa sair pronto no fim — uma frase ou um parágrafo curto"></textarea>
-                <span class="tr-field-hint">Resumo do resultado esperado.
-                  O contexto detalhado em markdown fica no Briefing da trilha.</span>
-              </label>
-              <div class="app-form-grid">
-                <label>
-                  <span>Status</span>
-                  <select id="trilha-modal-status">
-                    <option value="draft">Rascunho</option>
-                    <option value="running">Em execução</option>
-                    <option value="done">Concluída</option>
-                    <option value="cancelled">Cancelada</option>
-                  </select>
-                </label>
-                <label>
-                  <span>Tags</span>
-                  <input id="trilha-modal-tags" placeholder="Selecionar tags…">
-                  <span class="tr-field-hint">A tag liga a trilha ao acervo:
-                    notas, skills e macros com a mesma tag entram no
-                    Arsenal. Novas tags nascem em Ajustes › Tags.</span>
-                </label>
-              </div>
-            </div>
-            <div class="app-modal-actions">
-              <button type="button" class="app-secondary-btn"
-                onclick="closeTrilhaModal()">Cancelar</button>
-              <button type="submit" class="app-primary-btn">
-                <span data-icon="check"></span>
-                <span id="trilha-modal-submit-label">Criar trilha</span>
-              </button>
-            </div>
-          </form>
-        </div>
-
-        <!-- Bloco: ficha em folha de tela cheia (criar/editar nó) -->
-        <div class="app-modal-overlay tr-sheet-overlay" id="trilha-node-modal-overlay"
-          onclick="closeNodeModal(event)">
-          <form class="app-modal tr-sheet" id="trilha-node-modal-form"
-            onsubmit="saveNodeFromModal(event)">
-            <div class="app-modal-head">
-              <span id="trilha-node-modal-title-label">Novo bloco</span>
-              <button type="button" onclick="closeNodeModal()"
-                title="Fechar" data-icon="x"></button>
-            </div>
-            <div class="app-modal-body">
-              <input id="trilha-node-edit-id" type="hidden" value="">
-              <label>
-                <span>Título</span>
-                <input id="trilha-node-title" required maxlength="140"
-                  placeholder="Ex: Investigar front-end-admin">
-              </label>
-              <div class="tr-tabs" role="tablist" aria-label="Seções do bloco">
-                <button type="button" id="trilha-node-tabbtn-conteudo"
-                  class="tr-tab-btn on" role="tab" aria-selected="true"
-                  onclick="setTrilhaNodeTab('conteudo')">Conteúdo</button>
-                <button type="button" id="trilha-node-tabbtn-entrega"
-                  class="tr-tab-btn" role="tab" aria-selected="false"
-                  onclick="setTrilhaNodeTab('entrega')">Entrega</button>
-                <button type="button" id="trilha-node-tabbtn-config"
-                  class="tr-tab-btn" role="tab" aria-selected="false"
-                  onclick="setTrilhaNodeTab('config')">Config</button>
-              </div>
-              <div id="trilha-node-tab-conteudo" class="tr-tab-panel on"
-                role="tabpanel">
-                <div class="tr-field-row">
-                  <div class="tr-field-text">
-                    <span class="app-field-label">Briefing</span>
-                    <span class="tr-field-hint">Você e a IA editam aqui, em
-                      markdown.</span>
-                  </div>
-                  <div class="seg" role="tablist"
-                    aria-label="Modo dos detalhes">
-                    <button type="button" id="trilha-node-tab-preview"
-                      onclick="setTrilhaDetailsMode('preview')">Ler</button>
-                    <button type="button" id="trilha-node-tab-edit"
-                      onclick="setTrilhaDetailsMode('edit')">Editar</button>
-                  </div>
-                </div>
-                <textarea id="trilha-node-details" rows="14"
-                  placeholder="Passos, arquivos, critérios, links (markdown)"
-                  oninput="onTrilhaDetailsInput()"></textarea>
-                <div id="trilha-node-details-preview"></div>
-              </div>
-              <div id="trilha-node-tab-entrega" class="tr-tab-panel"
-                role="tabpanel">
-                <label>
-                  <span>Resultado da entrega</span>
-                  <textarea id="trilha-node-result" rows="8"
-                    placeholder="O que foi feito, evidências, arquivos alterados"></textarea>
-                  <span class="tr-field-hint">Relatório que a IA preenche ao
-                    concluir.</span>
-                </label>
-                <div class="tr-crit-box">
-                  <div class="tr-field-text">
-                    <span class="app-field-label">Critérios de pronto</span>
-                    <span class="tr-field-hint">Para marcar como pronto, o
-                      bloco precisa de um relatório.</span>
-                  </div>
-                  <div id="trilha-node-criteria-list"></div>
-                  <button type="button" class="tr-crit-add"
-                    onclick="addTrilhaCriterionDraft()">
-                    <span data-icon="plus"></span> Adicionar critério
-                  </button>
-                </div>
-              </div>
-              <div id="trilha-node-tab-config" class="tr-tab-panel"
-                role="tabpanel">
-                <div class="app-form-grid">
-                  <label>
-                    <span>Status</span>
-                    <select id="trilha-node-status">
-                      <option value="todo">A fazer</option>
-                      <option value="doing">Fazendo</option>
-                      <option value="done">Pronto</option>
-                      <option value="blocked">Bloqueado</option>
-                    </select>
-                  </label>
-                  <label>
-                    <span>Responsável</span>
-                    <select id="trilha-node-assignee-kind">
-                      <option value="ai">IA</option>
-                      <option value="human">Humano</option>
-                    </select>
-                  </label>
-                </div>
-                <label>
-                  <span>Nome do responsável</span>
-                  <input id="trilha-node-assignee-label" maxlength="60"
-                    placeholder="Ex: Você, codex, claude">
-                </label>
-                <label>
-                  <span>Grupo (frente)</span>
-                  <input id="trilha-node-group" maxlength="60"
-                    list="trilha-group-list"
-                    placeholder="Ex: nome da app ou frente">
-                  <datalist id="trilha-group-list"></datalist>
-                  <span class="tr-field-hint">Blocos do mesmo grupo ficam
-                    juntos no mapa.</span>
-                </label>
-                <label>
-                  <span>Motivo do bloqueio</span>
-                  <input id="trilha-node-blocked-reason" maxlength="280"
-                    placeholder="Ex: aguardando acesso ao staging">
-                  <span class="tr-field-hint">Usado quando o status é
-                    Bloqueado.</span>
-                </label>
-                <div id="trilha-node-deps-wrap">
-                  <span class="app-field-label">Depende de</span>
-                  <div id="trilha-node-deps"></div>
-                </div>
-              </div>
-            </div>
-            <div class="app-modal-actions">
-              <button type="button" class="app-secondary-btn"
-                onclick="closeNodeModal()">Cancelar</button>
-              <button type="submit" class="app-primary-btn">
-                <span data-icon="check"></span>
-                <span id="trilha-node-modal-submit-label">Criar bloco</span>
-              </button>
-            </div>
-          </form>
-        </div>
-
-        <!-- Briefing / Memória: editor markdown em tela cheia da trilha -->
-        <div class="app-modal-overlay tr-doc-overlay" id="trilha-doc-overlay"
-          onclick="closeTrilhaDoc(event)">
-          <div class="tr-doc-sheet" id="trilha-doc-sheet" role="dialog"
-            aria-modal="true" aria-labelledby="trilha-doc-kind">
-            <header class="tr-doc-head">
-              <div class="tr-doc-titles">
-                <span class="tr-doc-kicker" id="trilha-doc-kind">Briefing</span>
-                <h2 id="trilha-doc-title" class="display"></h2>
-                <span class="tr-doc-meta" id="trilha-doc-meta"></span>
-              </div>
-              <div class="tr-doc-actions">
-                <button type="button" class="ghost-btn" id="trilha-doc-source-btn"
-                  onclick="trilhaDocToggleSource()" aria-pressed="false"
-                  title="Editar o markdown puro">
-                  <span data-icon="code"></span>
-                  <span id="trilha-doc-source-label">Markdown</span>
-                </button>
-                <button type="button" class="tool-btn primary"
-                  id="trilha-doc-save-btn" onclick="trilhaDocSave()"
-                  title="Salvar (Ctrl/Cmd+S)">Salvar</button>
-                <button type="button" class="icon-btn"
-                  onclick="closeTrilhaDoc()" title="Fechar (Esc)"
-                  aria-label="Fechar" data-icon="x"></button>
-              </div>
-            </header>
-            <div class="tr-doc-bar" id="trilha-doc-fmt-bar" role="toolbar"
-              aria-label="Formatação">
-              <button type="button" data-fmt="bold" title="Negrito (Ctrl/Cmd+B)" aria-label="Negrito"><span data-icon="bold"></span></button>
-              <button type="button" data-fmt="italic" title="Itálico (Ctrl/Cmd+I)" aria-label="Itálico"><span data-icon="italic"></span></button>
-              <button type="button" data-fmt="strike" title="Tachado" aria-label="Tachado"><span data-icon="strike"></span></button>
-              <button type="button" data-fmt="code" title="Código inline (Ctrl/Cmd+E)" aria-label="Código inline"><span data-icon="code"></span></button>
-              <span class="fmt-sep"></span>
-              <button type="button" data-fmt="h1" title="Título 1" aria-label="Título 1"><span class="fmt-txt">H1</span></button>
-              <button type="button" data-fmt="h2" title="Título 2" aria-label="Título 2"><span class="fmt-txt">H2</span></button>
-              <button type="button" data-fmt="h3" title="Título 3" aria-label="Título 3"><span class="fmt-txt">H3</span></button>
-              <span class="fmt-sep"></span>
-              <button type="button" data-fmt="ul" title="Lista com marcadores" aria-label="Lista com marcadores"><span data-icon="list"></span></button>
-              <button type="button" data-fmt="ol" title="Lista numerada" aria-label="Lista numerada"><span data-icon="list-ordered"></span></button>
-              <button type="button" data-fmt="task" title="Lista de tarefas" aria-label="Lista de tarefas"><span data-icon="check-square"></span></button>
-              <button type="button" data-fmt="quote" title="Citação" aria-label="Citação"><span data-icon="quote"></span></button>
-              <button type="button" data-fmt="codeblock" title="Bloco de código" aria-label="Bloco de código"><span data-icon="code-block"></span></button>
-              <span class="fmt-sep"></span>
-              <button type="button" data-fmt="link" title="Link (Ctrl/Cmd+K)" aria-label="Link"><span data-icon="link"></span></button>
-              <button type="button" data-fmt="table" title="Tabela" aria-label="Tabela"><span data-icon="table"></span></button>
-              <button type="button" data-fmt="hr" title="Linha horizontal" aria-label="Linha horizontal"><span data-icon="hr"></span></button>
-            </div>
-            <div class="tr-doc-body" id="trilha-doc-body">
-              <div id="trilha-doc-surface" class="note-prose is-empty"
-                contenteditable="true" spellcheck="true"
-                data-placeholder="Escreva em markdown — use #, -, 1., &gt;, [] ou ``` no início da linha"></div>
-              <textarea id="trilha-doc-textarea" spellcheck="false"
-                placeholder="Markdown"></textarea>
-            </div>
-          </div>
-        </div>
-
-        <!-- Embed: abre nota/skill/macro/podcast do próprio app em tela cheia -->
-        <div class="app-modal-overlay tr-sheet-overlay" id="trilha-embed-modal-overlay"
-          onclick="closeTrilhaEmbed(event)">
-          <div class="app-modal embed tr-sheet" id="trilha-embed-modal">
-            <div class="app-modal-head">
-              <span id="trilha-embed-title">Artefato</span>
-              <div class="tr-embed-actions">
-                <button type="button" class="ghost-btn"
-                  onclick="openTrilhaEmbedFull()">
-                  <span data-icon="external-link"></span> Abrir no modo completo
-                </button>
-                <button type="button" onclick="closeTrilhaEmbed()"
-                  title="Fechar" data-icon="x"></button>
-              </div>
-            </div>
-            <div id="trilha-embed-body"></div>
-          </div>
-        </div>
-
-        <!-- Macro: popover ancorado no botão (entrada opcional + saída) -->
-        <div class="tr-macro-pop" id="trilha-macro-pop" hidden>
-          <form id="trilha-macro-modal-form"
-            onsubmit="submitTrilhaMacro(event)">
-            <div class="tr-macro-pop-head">
-              <span id="trilha-macro-title">Macro</span>
-              <button type="button" onclick="closeTrilhaMacro()"
-                title="Fechar" aria-label="Fechar" data-icon="x"></button>
-            </div>
-            <div class="tr-macro-pop-body">
-              <label id="trilha-macro-input-wrap">
-                <span id="trilha-macro-input-label">Entrada</span>
-                <input id="trilha-macro-input" autocomplete="off">
-              </label>
-              <div id="trilha-macro-result" hidden>
-                <span class="status" id="trilha-macro-status"></span>
-                <pre id="trilha-macro-output"></pre>
-              </div>
-            </div>
-            <div class="tr-macro-pop-actions">
-              <button type="button" class="app-secondary-btn"
-                onclick="closeTrilhaMacro()">Fechar</button>
-              <button type="submit" class="app-primary-btn"
-                id="trilha-macro-run-btn">
-                <span data-icon="play"></span>
-                <span id="trilha-macro-run-label">Executar</span>
-              </button>
-            </div>
-          </form>
-        </div>
-
-        <!-- ═══ MODE: AGENT CHATS ═══ -->
         <main id="mode-agentchats" class="mode">
           <aside id="ac-sidebar">
             <div id="ac-sidebar-head">
@@ -2454,11 +2326,16 @@
     <script src="/scripts/skills.js"></script>
     <script src="/scripts/tasks.js"></script>
     <script src="/scripts/trilhas.js"></script>
+    <script src="/scripts/trilhas-identity.js"></script>
+    <script src="/scripts/trilhas-stage.js"></script>
     <script src="/scripts/trilhas-head.js"></script>
     <script src="/scripts/trilhas-map.js"></script>
     <script src="/scripts/trilhas-canvas.js"></script>
+    <script src="/scripts/trilhas-link.js"></script>
     <script src="/scripts/trilhas-nodes.js"></script>
+    <script src="/scripts/trilhas-block.js"></script>
     <script src="/scripts/trilhas-rail.js"></script>
+    <script src="/scripts/trilhas-activity.js"></script>
     <script src="/scripts/trilhas-signals.js"></script>
     <script src="/scripts/trilhas-arsenal.js"></script>
     <script src="/scripts/trilhas-embed.js"></script>

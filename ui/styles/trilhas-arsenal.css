@@ -1,5 +1,5 @@
 /* ════════════════════════════════════════════════════════════════
-   Trilhas — Arsenal (coluna esquerda) e modais de embed e macro.
+   Trilhas — Arsenal (coluna esquerda) e saída de macro.
    ════════════════════════════════════════════════════════════════ */
 .tr-dock-head {
   display: flex;
@@ -272,29 +272,6 @@
   color: var(--text-3);
 }
 
-/* ── Embed: o app inteiro dentro do modal ── */
-.app-modal.embed {
-  width: min(1180px, 100%);
-  height: min(88vh, 940px);
-  max-height: calc(100vh - 48px);
-}
-.tr-embed-actions {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-#trilha-embed-body {
-  flex: 1;
-  min-height: 0;
-  border-top: 1px solid var(--border);
-}
-#trilha-embed-frame {
-  width: 100%;
-  height: 100%;
-  border: 0;
-  background: var(--bg);
-}
-
 /* ── Saída da macro ── */
 #trilha-macro-result {
   display: flex;
@@ -317,19 +294,4 @@
   line-height: 1.55;
   white-space: pre-wrap;
   word-break: break-word;
-}
-.app-modal-head .tr-embed-actions .ghost-btn {
-  display: inline-flex;
-  flex-direction: row;
-  gap: 6px;
-  width: auto;
-  height: 34px;
-  padding: 0 12px;
-  white-space: nowrap;
-  font-size: var(--fs-sm);
-  color: var(--text-2);
-}
-.app-modal-head .tr-embed-actions .ghost-btn:hover {
-  background: var(--surface-3);
-  color: var(--text);
 }

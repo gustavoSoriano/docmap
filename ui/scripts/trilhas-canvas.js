@@ -119,6 +119,17 @@ const bindTrilhaPan = () => {
   };
   wrap.addEventListener('pointerup', endPan);
   wrap.addEventListener('pointercancel', endPan);
+  // Duplo clique no fundo cria um bloco no ponto (fora de cartões, controles e grupos).
+  wrap.addEventListener('dblclick', (e) => {
+    if (
+      e.target.closest(
+        '.tr-node, .tr-sticky, .tr-edge, button, input, textarea, select, ' +
+        '.tr-group, .tr-group-pill, [data-group-toggle], #trilha-zoom-controls, ' +
+        '#trilha-focus, #trilha-onboard',
+      )
+    ) return;
+    createTrilhaNodeBlank(trNodeCoordsFromEvent(e));
+  });
   // Ctrl/cmd + scroll = zoom ancorado no cursor (pinch do trackpad incluso).
   wrap.addEventListener('wheel', (e) => {
     if (!(e.ctrlKey || e.metaKey)) return;
@@ -207,7 +218,7 @@ const bindTrilhaMap = () => {
     });
     el.addEventListener('dblclick', (e) => {
       if (e.target.closest('button')) return;
-      openTrilhaNode(id);
+      onTrilhaNodeDblClick(id);
     });
     bindTrilhaDrop(el, id);
   });
@@ -231,14 +242,20 @@ const bindTrilhaDrop = (el, nodeId) => {
   });
 };
 
-const openTrilhaNode = (id) => {
-  if (selectedTrilhaNodeId !== id) {
-    selectedTrilhaNodeId = id;
-    trilhaRailTab = 'node';
-    renderTrilhaMap();
-    renderTrilhaRail();
-  }
-  openNodeModal(id);
+const focusTrilhaBlockTitle = () => {
+  setTimeout(() => {
+    const input = document.querySelector('.tr-blk-title');
+    if (!input) return;
+    input.focus();
+    input.select();
+  }, 70);
+};
+
+// Duplo clique no cartão abre o bloco no painel e já foca o título.
+const onTrilhaNodeDblClick = async (id) => {
+  await focusTrilhaNode(id);
+  if (selectedTrilhaNodeId !== id) return;
+  focusTrilhaBlockTitle();
 };
 
 const redrawTrilhaEdges = () => {
@@ -257,33 +274,43 @@ const redrawTrilhaEdges = () => {
 const saveTrilhaNodePosition = async (nodeId, position) => {
   const { trilha } = currentTrilhaDetail;
   try {
-    await fetch(`/trilhas/${trilha.id}/nodes/${nodeId}`, {
+    const res = await fetch(`/trilhas/${trilha.id}/nodes/${nodeId}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(trilhaBody({ position })),
     });
+    if (res.status === 409) {
+      toast(`${await res.text()} — recarregando`);
+      await refreshCurrentTrilha();
+      return;
+    }
+    if (!res.ok) throw new Error(await res.text());
   } catch (err) {
-    console.error('Erro ao salvar posição:', err);
+    toast(err.message || 'Falha ao salvar posição');
+    await refreshCurrentTrilha();
   }
 };
 
-// Clique simples só seleciona (idempotente): sem isso o duplo clique
-// piscava — 1º clique selecionava, 2º desselecionava, e o dblclick
-// precisava reselecionar. Desselecionar é pelo X do inspetor.
+// Clique simples seleciona e abre o editor no painel (idempotente). Trocar
+// de bloco com rascunho sujo pede confirmação antes de descartar.
 const onTrilhaNodeClick = async (id) => {
+  if (selectedTrilhaNodeId !== id) {
+    if (!(await trBlockCanLeave())) return;
+    selectedTrilhaNodeId = id;
+  }
   selectedTrilhaStickyId = null;
   trilhaRailTab = 'node';
-  if (selectedTrilhaNodeId !== id) {
-    selectedTrilhaNodeId = id;
-    renderTrilhaMap();
-  }
+  renderTrilhaMap();
   renderTrilhaRail();
 };
 
 // ── Stickers: post-it solto (sem status, sem setas, fora do next) ──
 
-const onTrilhaStickyClick = (id) => {
-  selectedTrilhaNodeId = null;
+const onTrilhaStickyClick = async (id) => {
+  if (selectedTrilhaNodeId) {
+    if (!(await trBlockCanLeave())) return;
+    selectedTrilhaNodeId = null;
+  }
   if (selectedTrilhaStickyId !== id) {
     selectedTrilhaStickyId = id;
     renderTrilhaMap();
@@ -312,8 +339,9 @@ const focusTrilhaStickyEditor = () => {
   }, 40);
 };
 
-const startTrilhaStickyEdit = (id) => {
+const startTrilhaStickyEdit = async (id) => {
   if (!trilhaStickyById(id)) return;
+  if (selectedTrilhaNodeId && !(await trBlockCanLeave())) return;
   editingTrilhaStickyId = id;
   selectedTrilhaNodeId = null;
   selectedTrilhaStickyId = id;

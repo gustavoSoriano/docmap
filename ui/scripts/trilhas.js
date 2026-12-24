@@ -23,6 +23,7 @@ const TR_STATUS_CLS = { draft: '', running: 'info', done: 'ok', cancelled: 'warn
 const TR_NODE_STATUS_CLS = { todo: '', doing: 'info', done: 'ok', blocked: 'danger' };
 
 const TR_NODE_W = 232; // casa com LAYOUT.nodeW do servidor (src/trilhas/layout.ts)
+const TR_NODE_H_EST = 116; // altura estimada do cartão ao procurar vaga livre
 
 let allTrilhas = [];
 let currentTrilhaDetail = null;
@@ -30,7 +31,7 @@ let currentTrilhaMemory = { markdown: '', updatedAt: null, updatedBy: null };
 let selectedTrilhaNodeId = null;
 let selectedTrilhaStickyId = null;
 let trilhaNodeHeights = new Map();
-let trilhaMe = null;
+let trilhaLastSeen = null; // stamp da visita anterior — base do "novo desde então"
 let trBusy = false;
 let trDragging = false;
 
@@ -43,7 +44,11 @@ const TRILHA_ZOOM_MAX = 1.75;
 const TRILHA_ZOOM_STEP = 0.15;
 let trilhaPanBound = false;
 
-const trilhaBody = (body) => trilhaMe ? { ...body, by: trilhaMe } : body;
+// A UI age sempre como o humano da mesa ("Você"): reservas, edições de bloco
+// e memória feitas pela tela carregam autoria humana — os agentes chegam
+// pela API com o próprio nome. TR_HUMAN_NAME vive em trilhas-identity.js
+// (carregado depois), por isso só é lido dentro de funções em runtime.
+const trilhaBody = (body) => ({ ...body, by: TR_HUMAN_NAME });
 
 const trilhaStaleText = (node) => {
   const beat = node.lastHeartbeatAt || node.claimedAt;
@@ -193,6 +198,15 @@ const openTrilha = async (id) => {
   if (currentMode !== 'trilhas') setMode('trilhas');
   trBusy = true;
   try {
+    // "Novo desde sua última visita": lê o stamp anterior e já grava o desta.
+    trilhaLastSeen = trLocal.get(`${id}.seenAt`, null);
+    trLocal.set(`${id}.seenAt`, new Date().toISOString());
+    trBlockDiscard(true);
+    trilhaDoc.open = false;
+    trilhaDoc.dirty = false;
+    trilhaDoc.source = false;
+    trilhaEmbedReset();
+    setTrilhaStage('map');
     const [detail, memory] = await Promise.all([
       fetchTrilhaDetail(id),
       fetchTrilhaMemory(id).catch(emptyTrilhaMemory),
@@ -201,7 +215,6 @@ const openTrilha = async (id) => {
     currentTrilhaMemory = memory;
     selectedTrilhaNodeId = null;
     selectedTrilhaStickyId = null;
-    trilhaMe = null;
     resetTrilhaViewState();
     renderTrilhasList();
     renderCurrentTrilha();
@@ -248,6 +261,8 @@ const renderCurrentTrilha = () => {
   }
   $('trilha-empty').style.display = 'none';
   $('trilha-active').style.display = '';
+  if (!$('trilha-new').hidden) $('trilha-new').hidden = true;
+  setTrilhaStage(trilhaStage); // ressincroniza os painéis do palco
   renderTrilhaHead();
   renderTrilhaMap();
   renderTrilhaRail();
@@ -302,57 +317,60 @@ const copyTrilhaNodePackage = (nodeId) => {
   ].join('\n'), 'Pacote do bloco copiado');
 };
 
-// ── Modal trilha ──
+// ── Nova trilha: compositor no palco (fluxo, não modal) ──
+// Um cartão no centro do palco: nomeie → objetivo → tags → criar. Editar
+// depois é inline no cabeçalho (título, objetivo, status e tags).
 
-const openTrilhaModal = (id) => {
-  const trilha = id
-    ? allTrilhas.find((t) => t.id === id) || currentTrilhaDetail?.trilha
-    : null;
-  $('trilha-modal-edit-id').value = trilha?.id || '';
-  $('trilha-modal-title').value = trilha?.title || '';
-  $('trilha-modal-objective').value = trilha?.objective || '';
-  $('trilha-modal-status').value = trilha?.status || 'draft';
-  Tags.set($('trilha-modal-tags'), trilha?.tags || []);
-  $('trilha-modal-title-label').textContent = trilha ? 'Editar trilha' : 'Nova trilha';
-  $('trilha-modal-submit-label').textContent = trilha ? 'Salvar' : 'Criar trilha';
-  $('trilha-modal-overlay').classList.add('visible');
-  setTimeout(() => $('trilha-modal-title')?.focus(), 60);
+let trilhaComposerReturn = 'empty'; // para onde voltar ao cancelar
+
+const openTrilhaComposer = () => {
+  if (currentMode !== 'trilhas') setMode('trilhas');
+  trilhaComposerReturn = currentTrilhaDetail ? 'active' : 'empty';
+  $('trilha-empty').style.display = 'none';
+  $('trilha-active').style.display = 'none';
+  $('trilha-new').hidden = false;
+  $('trilha-new-title').value = '';
+  $('trilha-new-objective').value = '';
+  Tags.set($('trilha-new-tags'), []);
+  setTimeout(() => $('trilha-new-title')?.focus(), 60);
 };
 
-// Sugestões de tag: a seleção vem do vocabulário no modal do componente Tags.
-
-const closeTrilhaModal = (e) => {
-  if (e && e.target !== $('trilha-modal-overlay')) return;
-  $('trilha-modal-overlay').classList.remove('visible');
+const closeTrilhaComposer = () => {
+  $('trilha-new').hidden = true;
+  if (trilhaComposerReturn === 'active' && currentTrilhaDetail) {
+    $('trilha-active').style.display = '';
+  } else {
+    $('trilha-empty').style.display = '';
+  }
 };
 
-const saveTrilhaFromModal = async (e) => {
+const saveTrilhaFromComposer = async (e) => {
   e.preventDefault();
-  const id = $('trilha-modal-edit-id').value;
   const body = {
-    title: $('trilha-modal-title').value.trim(),
-    objective: $('trilha-modal-objective').value.trim(),
-    status: $('trilha-modal-status').value,
-    tags: Tags.value($('trilha-modal-tags')),
+    title: $('trilha-new-title').value.trim(),
+    objective: $('trilha-new-objective').value.trim(),
+    status: 'draft',
+    tags: Tags.value($('trilha-new-tags')),
   };
   try {
-    const res = await fetch(id ? `/trilhas/${id}` : '/trilhas', {
-      method: id ? 'PUT' : 'POST',
+    const res = await fetch('/trilhas', {
+      method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
     });
     if (!res.ok) throw new Error(await res.text());
     const saved = await res.json();
-    $('trilha-modal-overlay').classList.remove('visible');
+    $('trilha-new').hidden = true;
     await loadTrilhas();
     await openTrilha(saved.id);
   } catch (err) {
-    toast(err.message || 'Falha ao salvar trilha');
+    toast(err.message || 'Falha ao criar trilha');
   }
 };
 
 const deleteCurrentTrilha = async () => {
   if (!currentTrilhaDetail) return;
+  hideTrilhaOverflow();
   const { trilha } = currentTrilhaDetail;
   const ok = await confirmDialog(
     `Excluir a trilha "${trilha.title}" e todos os blocos?`,
@@ -367,6 +385,11 @@ const deleteCurrentTrilha = async () => {
   currentTrilhaDetail = null;
   selectedTrilhaNodeId = null;
   selectedTrilhaStickyId = null;
+  trBlockDiscard(true);
+  trilhaDoc.open = false;
+  trilhaDoc.dirty = false;
+  trilhaEmbedReset();
+  setTrilhaStage('map');
   renderCurrentTrilha();
   await loadTrilhas();
   toast('Trilha excluída');

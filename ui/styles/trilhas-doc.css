@@ -1,14 +1,15 @@
 /* ════════════════════════════════════════════════════════════════
-   Trilhas — briefing e memória viva: editor markdown em tela cheia,
-   cards de leitura no painel lateral e edição inline do objetivo.
-   Cores só por tokens; prosa reaproveita .note-prose (notes.css).
+   Trilhas — objetivo inline no cabeçalho, regra da trilha (Arsenal)
+   e popover de macro. O palco de documento vive em trilhas-stage.css;
+   memória no painel, em trilhas-rail.css; sticker no mapa, em
+   trilhas-map.css. Cores só por tokens.
    ════════════════════════════════════════════════════════════════ */
 
 /* ── Objetivo inline no cabeçalho ── */
 #trilha-objective .tr-obj-pencil {
+  flex-shrink: 0;
   opacity: 0;
   transition: opacity var(--dur);
-  flex-shrink: 0;
 }
 #trilha-objective:hover .tr-obj-pencil,
 #trilha-objective:focus-visible .tr-obj-pencil {
@@ -17,8 +18,8 @@
 #trilha-objective.editing {
   width: 100%;
   align-items: center;
-  cursor: default;
   color: var(--text);
+  cursor: default;
 }
 #trilha-objective.editing .ico {
   margin-top: 0;
@@ -33,115 +34,10 @@
   outline: 0;
   background: var(--surface-2);
   color: var(--text);
-  font-size: var(--fs-sm);
-  line-height: 1.5;
-  box-shadow: 0 0 0 3px var(--info-dim);
-}
-
-/* ── Modal de criar/editar trilha: mais larga e com objetivo confortável ── */
-.app-modal.tr-form-modal {
-  width: min(720px, 100%);
-}
-.app-modal.tr-form-modal .app-modal-body {
-  gap: 18px;
-  padding-bottom: 24px;
-}
-.app-modal.tr-form-modal .tr-form-objective {
-  min-height: 116px;
-  line-height: 1.6;
-  resize: vertical;
-}
-
-/* ── Folha de trabalho em tela cheia (bloco, embed) ──
-   Mesmo padrão do editor de briefing/memória, para os formulários longos
-   da trilha — sem desperdiçar tela em modal centralizado. */
-.app-modal-overlay.tr-sheet-overlay {
-  z-index: 225;
-  padding: clamp(10px, 2vw, 28px);
-}
-.app-modal-overlay.tr-sheet-overlay .app-modal.tr-sheet {
-  width: min(1040px, 100%);
-  height: 100%;
-  max-height: 100%;
-  border-radius: var(--r-xl);
-  animation: popIn .22s var(--ease);
-}
-.app-modal-overlay.tr-sheet-overlay .app-modal.tr-sheet.embed {
-  width: min(1240px, 100%);
-}
-.app-modal-overlay.tr-sheet-overlay .app-modal.tr-sheet .app-modal-body {
-  flex: 1;
-  min-height: 0;
-}
-.app-modal-overlay.tr-sheet-overlay .app-modal.tr-sheet .app-modal-actions {
-  flex-shrink: 0;
-}
-.app-modal-overlay.tr-sheet-overlay #trilha-node-details {
-  min-height: 220px;
-}
-
-/* ── Sticker: edição inline no próprio cartão do mapa ── */
-.tr-sticky.editing {
-  width: 300px;
-  cursor: default;
-  user-select: auto;
-  touch-action: auto;
-  z-index: 6;
-  box-shadow: var(--sh-md);
-}
-.tr-sticky-edit {
-  width: 100%;
-  min-height: 96px;
-  padding: 8px 9px;
-  border: 1px solid var(--border-mid);
-  border-radius: var(--r-sm);
-  outline: 0;
-  resize: vertical;
-  background: var(--surface);
-  color: var(--text);
   font-family: inherit;
   font-size: var(--fs-sm);
   line-height: 1.5;
-}
-.tr-sticky-edit:focus {
-  border-color: var(--info-line);
   box-shadow: 0 0 0 3px var(--info-dim);
-}
-.tr-sticky-edit-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 8px;
-}
-.tr-sticky-edit-color {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--text-3);
-  font-size: var(--fs-xs);
-}
-.tr-sticky-edit-color select {
-  height: 28px;
-  padding: 0 6px;
-  border: 1px solid var(--border-mid);
-  border-radius: var(--r-sm);
-  background: var(--surface);
-  color: var(--text);
-  font-size: var(--fs-xs);
-}
-.tr-sticky-edit-actions {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  margin-left: auto;
-}
-.tr-sticky-edit-actions .ghost-btn,
-.tr-sticky-edit-actions .tool-btn {
-  height: 28px;
-  padding: 0 8px;
-  font-size: var(--fs-xs);
 }
 
 /* ── Regra da trilha: formulário inline no Arsenal ── */
@@ -164,6 +60,7 @@
   resize: vertical;
   background: var(--surface);
   color: var(--text);
+  font-family: inherit;
   font-size: var(--fs-sm);
   line-height: 1.5;
 }
@@ -175,6 +72,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 8px;
 }
 .tr-guard-editor-foot .tr-field-hint {
@@ -185,8 +83,9 @@
 .tr-guard-editor-actions {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
   flex-shrink: 0;
+  gap: 4px;
+  margin-left: auto;
 }
 .tr-guard-editor-actions .ghost-btn,
 .tr-guard-editor-actions .tool-btn {
@@ -197,8 +96,8 @@
 .tr-guard-editor-preview {
   padding-top: 6px;
   border-top: 1px solid var(--border);
-  font-size: var(--fs-xs);
   color: var(--text-2);
+  font-size: var(--fs-xs);
 }
 .tr-guard-editor-preview:empty {
   display: none;
@@ -229,9 +128,9 @@
   gap: 8px;
   padding: 10px 10px 8px 14px;
   border-bottom: 1px solid var(--border);
+  color: var(--text);
   font-size: var(--fs-md);
   font-weight: 650;
-  color: var(--text);
 }
 .tr-macro-pop-head button {
   width: 28px;
@@ -252,8 +151,8 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 12px 14px;
   max-height: min(420px, calc(100vh - 160px));
+  padding: 12px 14px;
   overflow-y: auto;
 }
 .tr-macro-pop-body label {
@@ -275,6 +174,7 @@
   outline: 0;
   background: var(--surface-2);
   color: var(--text);
+  font-family: inherit;
   font-size: var(--fs-sm);
 }
 .tr-macro-pop-body input:focus {
@@ -294,244 +194,4 @@
   height: 32px;
   padding: 0 12px;
   font-size: var(--fs-sm);
-}
-
-/* ── Editor em tela cheia (briefing / memória) ── */
-.app-modal-overlay.tr-doc-overlay {
-  z-index: 225;
-  padding: clamp(10px, 2vw, 28px);
-}
-.tr-doc-sheet {
-  --doc-pad: max(28px, calc((100% - 760px) / 2));
-  width: min(1040px, 100%);
-  height: 100%;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  border: 1px solid var(--border-mid);
-  border-radius: var(--r-xl);
-  background: var(--surface);
-  box-shadow: var(--sh-lg);
-  animation: popIn .22s var(--ease);
-}
-.tr-doc-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 16px 18px 14px 22px;
-  border-bottom: 1px solid var(--border);
-  flex-shrink: 0;
-}
-.tr-doc-titles {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.tr-doc-kicker {
-  color: var(--text-3);
-  font-size: var(--fs-xs);
-  font-weight: 600;
-  letter-spacing: .01em;
-}
-.tr-doc-titles h2 {
-  margin: 0;
-  font-size: var(--fs-xl);
-  line-height: 1.3;
-  color: var(--text);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.tr-doc-meta {
-  color: var(--text-3);
-  font-size: var(--fs-xs);
-}
-.tr-doc-actions {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-shrink: 0;
-}
-#trilha-doc-save-btn.dirty {
-  box-shadow: 0 0 0 3px var(--accent-dim, var(--info-dim));
-}
-
-/* ── Barra de formatação (pílula como a das notas) ── */
-#trilha-doc-fmt-bar {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 2px;
-  margin: 10px 22px 0;
-  padding: 3px;
-  flex-shrink: 0;
-  align-self: flex-start;
-  border: 1px solid var(--border);
-  border-radius: var(--r-md);
-  background: var(--surface-2);
-}
-#trilha-doc-fmt-bar button {
-  width: 30px;
-  height: 30px;
-  border: 0;
-  border-radius: var(--r-sm);
-  background: transparent;
-  color: var(--text-2);
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-  transition: background var(--dur), color var(--dur);
-}
-#trilha-doc-fmt-bar button:hover {
-  background: var(--surface-3);
-  color: var(--text);
-}
-#trilha-doc-fmt-bar button.on {
-  background: var(--info-dim);
-  color: var(--info);
-}
-#trilha-doc-fmt-bar .ico {
-  width: 17px;
-  height: 17px;
-}
-#trilha-doc-fmt-bar .fmt-txt {
-  font-size: var(--fs-xs);
-  font-weight: 700;
-  letter-spacing: -.01em;
-}
-#trilha-doc-fmt-bar .fmt-sep {
-  width: 1px;
-  height: 16px;
-  margin: 0 5px;
-  background: var(--border-mid);
-}
-.tr-doc-body.source #trilha-doc-fmt-bar {
-  visibility: hidden;
-}
-
-/* ── Corpo: superfície WYSIWYG ou textarea markdown ── */
-.tr-doc-body {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  display: block;
-  padding: 0 var(--doc-pad);
-}
-#trilha-doc-surface {
-  position: relative;
-  min-height: 100%;
-  padding: 18px 0 120px;
-  outline: none;
-  caret-color: var(--info);
-}
-#trilha-doc-surface.is-empty::before {
-  content: attr(data-placeholder);
-  position: absolute;
-  top: 18px;
-  left: 0;
-  right: 0;
-  color: var(--text-4);
-  pointer-events: none;
-}
-#trilha-doc-surface:focus-visible {
-  box-shadow: none;
-}
-#trilha-doc-surface pre {
-  white-space: pre-wrap;
-  tab-size: 2;
-}
-.tr-doc-body.source #trilha-doc-surface {
-  display: none;
-}
-.tr-doc-body:not(.source) #trilha-doc-textarea {
-  display: none;
-}
-#trilha-doc-textarea {
-  width: 100%;
-  min-height: 100%;
-  padding: 18px 0 80px;
-  border: 0;
-  outline: 0;
-  resize: none;
-  background: transparent;
-  color: var(--text);
-  font-family: var(--font-mono);
-  font-size: var(--fs-md);
-  line-height: 1.8;
-  tab-size: 2;
-  caret-color: var(--info);
-}
-#trilha-doc-textarea::placeholder {
-  color: var(--text-4);
-}
-
-/* ── Painel lateral: memória viva e briefing ── */
-.tr-mem {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding-bottom: 14px;
-}
-.tr-mem-card {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 12px;
-  border: 1px solid var(--border);
-  border-radius: var(--r-md);
-  background: var(--surface-2);
-}
-.tr-mem-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-.tr-mem-title {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  min-width: 0;
-  color: var(--text);
-  font-size: var(--fs-sm);
-  font-weight: 600;
-}
-.tr-mem-title .ico {
-  width: 15px;
-  height: 15px;
-  color: var(--text-3);
-  flex-shrink: 0;
-}
-.tr-mem-head .ghost-btn {
-  flex-shrink: 0;
-}
-.tr-mem-meta {
-  color: var(--text-3);
-  font-size: var(--fs-xs);
-}
-.tr-mem-preview {
-  max-height: 420px;
-  overflow-y: auto;
-  padding-top: 4px;
-  border-top: 1px solid var(--border);
-  font-size: var(--fs-sm);
-}
-
-@media (max-width: 700px) {
-  .tr-doc-head {
-    flex-wrap: wrap;
-  }
-  .tr-doc-actions {
-    width: 100%;
-    justify-content: flex-end;
-  }
-  #trilha-doc-fmt-bar {
-    margin: 10px 16px 0;
-  }
-  .tr-doc-sheet {
-    --doc-pad: 18px;
-  }
 }

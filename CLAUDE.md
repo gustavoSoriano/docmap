@@ -179,12 +179,29 @@ baseline; sem `by` não há diff). Mudanças de status de bloco feitas pela AI A
 em `memoryPending` no `/next` (aviso, não bloqueia). `trilhasHandler(kv, side)`
 recebe `'ui'|'api'` para separar a origem. Tempo real: `logEvent`
 avisa os assinantes de `GET /trilhas/:id/stream` (SSE sem payload); a UI refaz
-o GET. UI em módulos (`ui/scripts/trilhas-*.js`: head, map, canvas, nodes,
-rail, signals, arsenal, embed, live). O modal de artefatos NÃO duplica telas:
-carrega o próprio app em `/?embed=<note|skill|macro|podcast>:<id>`
-(`workspace.js` + `embed.css`), então evolui junto com a tela original.
-Para testar sem tocar no app real: `DOCMAP_UI_PORT`/`DOCMAP_API_PORT`/
-`DOCMAP_MOCK_PORT` mudam as portas e `HOME` isola os dados.
+o GET. A UI segue "A Mesa": o mapa fica ao centro, o Arsenal à esquerda e
+um painel vivo à direita com abas estáveis (Agora, Bloco, Memória,
+Atividade); não há modais de trilha/bloco/artefato. O palco troca de
+contexto (`map|doc|artifact`) com barra de volta: briefing e memória abrem
+em modo documento (o mesmo editor markdown/visual, sem overlay), artefatos
+carregam o próprio app em `/?embed=<note|skill|macro|podcast>:<id>`
+(`workspace.js` + `embed.css`); o compositor de nova trilha também vive no
+palco e título/objetivo/status/tags editam inline no cabeçalho.
+`trilhas-identity.js` separa autoria na hora: "Você" (`TR_HUMAN_NAME`) fica
+no âmbar reservado e cada agente ganha matiz estável + iniciais (o agente
+genérico "IA" vira ícone de bot); a UI age como o humano (grava `by:"Você"`),
+agentes entram pela API. O bloco tem editor vivo no painel (rascunho local
+com Salvar/Ctrl+S/Descartar; status, critérios, claim, responsável,
+dependências e anexos persistem na hora); claim stale de outro agente oferece
+"Assumir" (force) e o próprio oferece "Renovar". A aba Atividade agrupa o
+log em sessões (mesmo autor, pausa <45 min), com colapso, filtro por autor e
+divisor "Novas desde sua última visita" (`localStorage` `seenAt`). O macro
+abre popover ancorado no botão; guardrails têm formulário inline no Arsenal.
+Módulos em `ui/scripts/trilhas-*.js` (identity, stage, head, map, canvas,
+link, nodes, block, rail, activity, signals, arsenal, embed, doc, live) e
+CSS em `ui/styles/trilhas*.css`. Para testar sem tocar no app real:
+`DOCMAP_UI_PORT`/`DOCMAP_API_PORT`/`DOCMAP_MOCK_PORT` mudam as portas e
+`HOME` isola os dados.
 
 **Monitors (vigias autônomos):** `src/monitors/` é relógio + ledger, não um
 motor de IA. O docmap nunca chama LLM: agentes externos fazem long-poll em

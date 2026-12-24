@@ -93,12 +93,12 @@ const trDocMetaText = () => {
   }
   const m = currentTrilhaMemory;
   if (!m?.updatedAt) return 'Sem memória ainda · documento vivo da trilha';
-  const who = m.updatedBy ? ` por ${m.updatedBy}` : '';
-  return `Atualizada${who} · ${trilhaTime(m.updatedAt)}`;
+  const who = m.updatedBy ? ` · ${trByline(m.updatedBy)}` : '';
+  return `Atualizada${who} · ${escHtml(trilhaTime(m.updatedAt))}`;
 };
 
 const renderTrilhaDocMeta = () => {
-  $('trilha-doc-meta').textContent = trDocMetaText();
+  $('trilha-doc-meta').innerHTML = trDocMetaText();
   $('trilha-doc-save-btn').disabled = trilhaDoc.saving;
 };
 
@@ -111,6 +111,7 @@ const openTrilhaDoc = async (kind) => {
       currentTrilhaMemory = await fetchTrilhaMemory(id);
     } catch { /* usa o que já estiver em memória */ }
   }
+  if (trilhaStage === 'artifact') trilhaEmbedReset();
   const md = trilhaDoc.kind === 'memory'
     ? currentTrilhaMemory?.markdown || ''
     : currentTrilhaDetail.trilha.description || '';
@@ -124,28 +125,31 @@ const openTrilhaDoc = async (kind) => {
   trDocSetMarkdown(md);
   renderTrilhaDocMeta();
   trilhaDoc.open = true;
-  $('trilha-doc-overlay').classList.add('visible');
+  setTrilhaStage('doc');
+  hydrateIcons($('trilha-stage-doc'));
   setTimeout(() => {
     if (trilhaDoc.source) trDocTextarea().focus();
     else trDocSurface().focus();
   }, 60);
 };
 
-const closeTrilhaDoc = async (e) => {
-  if (e && e.target !== $('trilha-doc-overlay')) return;
-  if (!trilhaDoc.open) return;
+// Devolve true quando fechou (ou já estava fechado) e false se o humano
+// cancelou o descarte das alterações.
+const closeTrilhaDoc = async () => {
+  if (!trilhaDoc.open) return true;
   if (trilhaDoc.dirty) {
     const ok = await confirmDialog('Descartar as alterações não salvas?', {
       okLabel: 'Descartar',
       danger: true,
     });
-    if (!ok) return;
+    if (!ok) return false;
   }
   trilhaDoc.open = false;
   trilhaDoc.dirty = false;
   trilhaDoc.source = false;
-  $('trilha-doc-overlay').classList.remove('visible');
+  setTrilhaStage('map');
   renderCurrentTrilha();
+  return true;
 };
 
 const trilhaDocSave = async () => {
@@ -160,7 +164,7 @@ const trilhaDocSave = async () => {
       const res = await fetch(`/trilhas/${id}/memory`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(trilhaBody({ markdown: md, by: trilhaMe || 'você' })),
+        body: JSON.stringify(trilhaBody({ markdown: md, by: TR_HUMAN_NAME })),
       });
       if (!res.ok) throw new Error(await res.text());
       saved = await res.json();
@@ -598,7 +602,8 @@ document.addEventListener('keydown', (e) => {
   if (!trilhaDoc.open) return;
   if (e.key === 'Escape') {
     const otherModals = document.querySelector(
-      '#modal-overlay.visible, #trilha-embed-modal-overlay.visible',
+      '#modal-overlay.visible, .app-modal-overlay.visible, ' +
+      '#trilha-macro-pop:not([hidden])',
     );
     if (otherModals) return;
     e.preventDefault();
@@ -645,5 +650,5 @@ if (trDocSurfaceEl) {
     const btn = e.target.closest('[data-fmt]');
     if (btn) trDocFormat(btn.dataset.fmt);
   });
-  hydrateIcons($('trilha-doc-overlay'));
+  hydrateIcons($('trilha-stage-doc'));
 }

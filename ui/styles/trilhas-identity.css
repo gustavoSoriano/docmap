@@ -1,0 +1,214 @@
+/* ════════════════════════════════════════════════════════════════
+   Trilhas — autoria: identidade visual de quem faz.
+   Humano = âmbar reservado do app; agente = matiz próprio via --au-h.
+   Tudo por color-mix com tokens, sem hex solto.
+   ════════════════════════════════════════════════════════════════ */
+
+/* A bolinha com iniciais */
+.tr-au-face {
+  --au-bg: var(--surface-3);
+  --au-fg: var(--text-2);
+  flex-shrink: 0;
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--au-bg);
+  color: var(--au-fg);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: .02em;
+}
+.tr-au-face.k-agent {
+  --au-bg: color-mix(in srgb, hsl(var(--au-h, 210) 55% 55%) 22%, var(--surface));
+  --au-fg: hsl(var(--au-h, 210) 65% 62%);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, hsl(var(--au-h, 210) 55% 55%) 45%, transparent);
+}
+.tr-au-face.k-human {
+  --au-bg: var(--accent-dim);
+  --au-fg: var(--accent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+.tr-au-face.tr-au-bot .ico {
+  width: 11px;
+  height: 11px;
+}
+.tr-au .tr-au-face.tr-au-bot .ico {
+  width: 9px;
+  height: 9px;
+}
+
+/* Bolinha + nome (byline) */
+.tr-au {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: var(--fs-xs);
+  font-weight: 560;
+  color: var(--text-2);
+}
+.tr-au .tr-au-face {
+  width: 18px;
+  height: 18px;
+  font-size: 8.5px;
+}
+.tr-au-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tr-au.k-agent .tr-au-name {
+  color: hsl(var(--au-h, 210) 55% 68%);
+}
+.tr-au.k-human .tr-au-name {
+  color: var(--accent);
+}
+.tr-au-kind {
+  width: 11px;
+  height: 11px;
+  color: var(--text-3);
+}
+
+/* Claim no cartão do mapa: pill com a cor do autor */
+.tr-claim {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  height: 20px;
+  padding: 0 8px 0 4px;
+  border-radius: 999px;
+  font-size: var(--fs-xs);
+  font-weight: 620;
+  background: var(--surface-3);
+  color: var(--text-2);
+}
+.tr-claim .ico {
+  width: 10px;
+  height: 10px;
+  color: var(--text-3);
+}
+.tr-claim .tr-au-face {
+  width: 14px;
+  height: 14px;
+  font-size: 7px;
+}
+.tr-claim.k-agent {
+  background: color-mix(in srgb, hsl(var(--au-h, 210) 55% 55%) 16%, var(--surface-2));
+  color: hsl(var(--au-h, 210) 60% 66%);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, hsl(var(--au-h, 210) 55% 55%) 35%, transparent);
+}
+.tr-claim.k-agent .ico {
+  color: hsl(var(--au-h, 210) 50% 58%);
+}
+.tr-claim.k-human {
+  background: var(--accent-dim);
+  color: var(--accent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent);
+}
+.tr-claim.k-human .ico {
+  color: var(--accent);
+}
+.tr-claim.stale {
+  background: var(--warn-dim);
+  color: var(--warn);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--warn) 35%, transparent);
+}
+.tr-claim.stale .ico {
+  color: var(--warn);
+}
+.tr-claim .tr-stale {
+  font-weight: 500;
+  opacity: .85;
+}
+.tr-claim > span:not(.tr-au-face):not(.tr-stale) {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tr-assignee-face {
+  width: 16px;
+  height: 16px;
+  font-size: 7.5px;
+}
+.tr-assignee-bot {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 50%;
+  background: color-mix(in srgb, hsl(var(--au-h, 210) 55% 55%) 22%, var(--surface));
+  color: hsl(var(--au-h, 210) 65% 62%);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, hsl(var(--au-h, 210) 55% 55%) 45%, transparent);
+}
+.tr-assignee-bot .ico {
+  width: 10px;
+  height: 10px;
+}
+.tr-node-assignee.k-agent .tr-assignee-name {
+  color: hsl(var(--au-h, 210) 55% 68%);
+}
+.tr-node-assignee.k-human .tr-assignee-name {
+  color: var(--accent);
+}
+
+/* Presença no header: avatares vivos empilhados */
+.tr-presence {
+  display: inline-flex;
+  align-items: center;
+}
+.tr-presence .tr-presence-btn {
+  position: relative;
+  border: 0;
+  background: none;
+  padding: 0;
+  margin-left: -6px;
+  cursor: pointer;
+  border-radius: 50%;
+  transition: transform var(--dur);
+}
+.tr-presence .tr-presence-btn:first-child {
+  margin-left: 0;
+}
+.tr-presence .tr-presence-btn:hover {
+  transform: translateY(-2px);
+  z-index: 2;
+}
+.tr-presence .tr-au-face {
+  width: 26px;
+  height: 26px;
+  font-size: 10px;
+  box-shadow: 0 0 0 2px var(--surface), inset 0 0 0 1px color-mix(in srgb, hsl(var(--au-h, 210) 55% 55%) 45%, transparent);
+}
+.tr-presence .tr-au-face.k-human {
+  box-shadow: 0 0 0 2px var(--surface), inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+/* Pulso "trabalhando agora" */
+.tr-presence-btn::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ok);
+  box-shadow: 0 0 0 2px var(--surface);
+}
+.tr-presence-btn.stale::after {
+  background: var(--warn);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tr-presence-btn:not(.stale)::after {
+    animation: tr-pulse 2.2s ease-out infinite;
+  }
+}
+@keyframes tr-pulse {
+  0% { box-shadow: 0 0 0 2px var(--surface), 0 0 0 2px color-mix(in srgb, var(--ok) 55%, transparent); }
+  70% { box-shadow: 0 0 0 2px var(--surface), 0 0 0 7px transparent; }
+  100% { box-shadow: 0 0 0 2px var(--surface), 0 0 0 2px transparent; }
+}

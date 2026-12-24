@@ -5,7 +5,7 @@
 // Nunca redesenha durante arrasto, modal aberto, digitação ou requisição em voo.
 
 const TR_FALLBACK_POLL_MS = 15000;
-const TR_EDITING_FORMS = '#trilha-modal-form, #trilha-node-modal-form, #trilha-rail-body, #trilha-arsenal, #trilha-stickies, #trilha-objective, #trilha-doc-overlay';
+const TR_EDITING_FORMS = '#trilha-rail-body, #trilha-arsenal, #trilha-stickies, #trilha-objective, #trilha-stage-doc, #trilha-new, #trilha-title-row input, #trilha-tags-edit';
 
 let trilhaStream = null;
 let trilhaFallbackTimer = null;
@@ -25,7 +25,7 @@ const trilhaSignature = (detail) => JSON.stringify({
 });
 
 const trilhaModalOpen = () => !!document.querySelector(
-  '#trilha-modal-overlay.visible, #trilha-node-modal-overlay.visible, #trilha-embed-modal-overlay.visible, #trilha-doc-overlay.visible, #modal-overlay.visible, #fav-modal-overlay.visible',
+  '#modal-overlay.visible, #fav-modal-overlay.visible, .app-modal-overlay.visible',
 );
 
 const trilhaMemorySig = (m) =>
@@ -41,7 +41,8 @@ const pollTrilhaOnce = async () => {
   if (!currentTrilhaDetail || currentMode !== 'trilhas') return true;
   if (
     trBusy || trDragging || trilhaModalOpen() || trilhaTypingNow() ||
-    editingTrilhaStickyId !== null || trilhaGuardrailDraft !== null
+    trilhaStageBusy() || editingTrilhaStickyId !== null ||
+    trilhaGuardrailDraft !== null
   ) return false;
   trBusy = true;
   try {
